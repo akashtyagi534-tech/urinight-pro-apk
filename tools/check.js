@@ -339,6 +339,23 @@ const artChar = fs.readFileSync(path.join(WEB, 'js/art-character.js'), 'utf8');
 const artProps = fs.readFileSync(path.join(WEB, 'js/art-props.js'), 'utf8');
 ok(/neon/.test(artProps) && /fire/.test(artProps), 'art-props.js supports neon + fire stream trails');
 ok(/reels-mode/.test(css) && /update-banner/.test(css) && /cosmetic-card/.test(css), 'styles.css has reels mode, update banner and outfit cards');
+/* 8. full-screen edge-to-edge layout, manual HOLD FIRE, update banner copy */
+ok(/\.game-screen\s*\{[^}]*width:\s*100vw[^}]*height:\s*100vh/s.test(css) && /\.game-screen\s*\{[^}]*inset:\s*0/s.test(css), 'game screen fills 100vw x 100vh');
+ok(/\.stage-wrap\s*\{[^}]*width:\s*100vw[^}]*height:\s*100vh/s.test(css) && /\.stage-wrap\s*\{[^}]*inset:\s*0/s.test(css), 'stage-wrap fills viewport');
+ok(/\.stage\s*\{[^}]*border:\s*0/s.test(css) && /#gameCanvas\s*\{[^}]*width:\s*100vw[^}]*height:\s*100vh/s.test(css), 'canvas stage has no borders and fills viewport');
+ok(/env\(safe-area-inset-top/.test(css) && /calc\(8px \+ var\(--sat\)\)/.test(css) && /calc\(14px \+ var\(--sab\)\)/.test(css), 'HUD + FIRE use safe-area insets');
+ok(/function fitCanvas\(\)[\s\S]*?Math\.min\(cw \/ W\.W, ch \/ W\.H\)[\s\S]*?state\.canvasSize = \{[\s\S]*?scale: scale[\s\S]*?ox: ox[\s\S]*?oy: oy/.test(game), 'fitCanvas computes uniform contain scale with extended offsets');
+ok(/function renderGame\(\)[\s\S]*?setTransform\(scale \* dpr, 0, 0, scale \* dpr, ox \* dpr, oy \* dpr\)/.test(game), 'renderGame maps canvas with uniform scale and offset');
+const upMatch = game.match(/function onCanvasUp\(e\) \{[\s\S]*?\n  \}/);
+ok(!!upMatch && !/startFiring\(/.test(upMatch[0]), 'onCanvasUp never auto-fires');
+ok(/hold FIRE|Hold FIRE|HOLD FIRE/.test(game) && /Drag to Aim • Hold FIRE to Pour/.test(game) && /Drag to Aim • Hold FIRE to Pour/.test(html), 'manual HOLD FIRE hint copy present');
+ok(/id="hintPill">Drag to Aim • Hold FIRE to Pour</.test(html), 'hint pill static copy updated');
+ok(html.indexOf('🚀 NEW UPDATE AVAILABLE! Tap to Download APK') >= 0, 'update banner has exact tap-to-download copy');
+const artCommon = fs.readFileSync(path.join(WEB, 'js/art-common.js'), 'utf8');
+ok(/A\.getBackdrop = function \(themeName, ext\)/.test(artCommon) && /function drawBackdrop\(ctx, T, theme, bounds\)/.test(artCommon), 'backdrop renders beyond the 1600x900 arena');
+ok(/A\.drawVignette = function \(ctx, themeName, ext\)/.test(artProps), 'vignette accepts extended bounds');
+ok(html.indexOf('id="levelPager"') >= 0 && /LEVELS_PER_PAGE/.test(game), 'level select is paginated and scales to any level count');
+ok(/\.level-card\.is-offpage\s*\{\s*display:\s*none/.test(css), 'off-page level cards hidden');
 
 console.log('Checks: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

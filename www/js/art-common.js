@@ -144,38 +144,61 @@
     ctx.strokeStyle = color; ctx.lineWidth = lw || 4; ctx.lineCap = 'round'; ctx.stroke();
   };
 
-  /* ---------- static backdrop cache ---------- */
+  /* ---------- static backdrop cache (extends past the 1600x900 arena for full-screen) ---------- */
   const cache = {};
-  A.getBackdrop = function (themeName) {
+  A.getBackdrop = function (themeName, ext) {
     const key = themeName || 'day';
-    if (cache[key]) return cache[key];
-    const c = document.createElement('canvas'); c.width = W.W; c.height = W.H;
+    let X0 = 0, Y0 = 0, X1 = W.W, Y1 = W.H;
+    if (ext) {
+      X0 = Math.floor((ext.x0 != null ? ext.x0 : 0) / 100) * 100;
+      Y0 = Math.floor((ext.y0 != null ? ext.y0 : 0) / 100) * 100;
+      X1 = Math.ceil((ext.x1 != null ? ext.x1 : W.W) / 100) * 100;
+      Y1 = Math.ceil((ext.y1 != null ? ext.y1 : W.H) / 100) * 100;
+    }
+    const ck = key + '|' + X0 + '|' + Y0 + '|' + X1 + '|' + Y1;
+    if (cache[ck]) return cache[ck];
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, X1 - X0); c.height = Math.max(1, Y1 - Y0);
+    c.__x0 = X0; c.__y0 = Y0; c.__x1 = X1; c.__y1 = Y1;
     const ctx = c.getContext('2d');
-    drawBackdrop(ctx, A.THEMES[key] || A.THEMES.day, key);
-    cache[key] = c;
+    ctx.save(); ctx.translate(-X0, -Y0);
+    drawBackdrop(ctx, A.THEMES[key] || A.THEMES.day, key, { L: X0, T: Y0, R: X1, B: Y1 });
+    ctx.restore();
+    cache[ck] = c;
     return c;
   };
 
-  function drawBackdrop(ctx, T, theme) {
+  function drawBackdrop(ctx, T, theme, bounds) {
     const INK = theme === 'night' ? '#081121' : A.INK;
     const FLOOR = W.FLOOR_Y;
+    const X0 = bounds && bounds.L != null ? bounds.L : 0;
+    const Y0 = bounds && bounds.T != null ? bounds.T : 0;
+    const X1 = bounds && bounds.R != null ? bounds.R : W.W;
+    const Y1 = bounds && bounds.B != null ? bounds.B : W.H;
+    const XW = X1 - X0;
+    const TILE_TOP = Math.min(Y0, 62);
 
     /* wall */
-    const wg = ctx.createLinearGradient(0, 0, 0, FLOOR);
+    const wg = ctx.createLinearGradient(0, Math.min(Y0, 0), 0, FLOOR);
     wg.addColorStop(0, T.wallTop); wg.addColorStop(1, T.wallBottom);
-    ctx.fillStyle = wg; ctx.fillRect(0, 0, W.W, FLOOR);
+    ctx.fillStyle = wg; ctx.fillRect(X0, Y0, XW, FLOOR - Y0);
 
-    /* ceramic tiles */
+    /* ceramic tiles (looped over the full extended bounds so wide screens never show side bars) */
     ctx.save();
-    ctx.beginPath(); ctx.rect(0, 62, W.W, 666); ctx.clip();
+    ctx.beginPath(); ctx.rect(X0, TILE_TOP, XW, FLOOR - TILE_TOP); ctx.clip();
     const tw = 120, th = 94, top = 62;
-    for (let row = 0; row < 8; row++) {
+    const rowStart = Math.floor((TILE_TOP - top) / th);
+    const rowEnd = Math.ceil((FLOOR - top) / th);
+    for (let row = rowStart; row < rowEnd; row++) {
       const y = top + row * th;
-      const off = row % 2 === 0 ? 0 : -tw / 2;
-      for (let col = -1; col < 15; col++) {
+      const off = ((row % 2) + 2) % 2 === 0 ? 0 : -tw / 2;
+      let colStart = Math.floor((X0 - off) / tw) - 1;
+      for (let col = colStart; ; col++) {
         const x = col * tw + off;
+        if (x >= X1 + tw) break;
+        if (x + tw <= X0) continue;
         const seed = Math.abs(Math.sin((row * 17.3 + col * 9.1 + 1.7) * 12.9898)) % 1;
-        let fill = (row + col) % 2 === 0 ? T.tileA : T.tileB;
+        let fill = ((row + col) % 2 + 2) % 2 === 0 ? T.tileA : T.tileB;
         if (seed > 0.82) fill = T.tileC;
         if (seed < 0.12) fill = A.mix(T.tileA, T.tileB, 0.75);
         ctx.fillStyle = fill; ctx.fillRect(x, y, tw, th);
@@ -197,36 +220,39 @@
     }
     // grout lines
     ctx.strokeStyle = T.grout; ctx.lineWidth = 5;
-    for (let row = 0; row <= 8; row++) { ctx.beginPath(); ctx.moveTo(0, top + row * th); ctx.lineTo(W.W, top + row * th); ctx.stroke(); }
-    for (let row = 0; row < 8; row++) {
-      const y = top + row * th, off = row % 2 === 0 ? 0 : -tw / 2;
-      for (let col = -1; col < 15; col++) {
+    for (let row = rowStart; row <= rowEnd; row++) { ctx.beginPath(); ctx.moveTo(X0, top + row * th); ctx.lineTo(X1, top + row * th); ctx.stroke(); }
+    for (let row = rowStart; row < rowEnd; row++) {
+      const y = top + row * th, off = ((row % 2) + 2) % 2 === 0 ? 0 : -tw / 2;
+      const colStart = Math.floor((X0 - off) / tw) - 1;
+      for (let col = colStart; ; col++) {
         const x = col * tw + off;
+        if (x > X1) break;
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + th); ctx.stroke();
       }
     }
     // thin grout highlights
     ctx.strokeStyle = theme === 'night' ? 'rgba(130,180,240,.12)' : 'rgba(255,255,255,.28)'; ctx.lineWidth = 2;
-    for (let row = 0; row <= 8; row++) { ctx.beginPath(); ctx.moveTo(0, top + row * th + 3.5); ctx.lineTo(W.W, top + row * th + 3.5); ctx.stroke(); }
+    for (let row = rowStart; row <= rowEnd; row++) { ctx.beginPath(); ctx.moveTo(X0, top + row * th + 3.5); ctx.lineTo(X1, top + row * th + 3.5); ctx.stroke(); }
     ctx.restore();
 
     // wall ambience gradient
     const shade = ctx.createLinearGradient(0, 62, 0, FLOOR);
     if (theme === 'night') { shade.addColorStop(0, 'rgba(12,30,70,.1)'); shade.addColorStop(0.7, 'rgba(2,8,24,.26)'); shade.addColorStop(1, 'rgba(0,0,0,.38)'); }
     else { shade.addColorStop(0, 'rgba(255,255,255,.12)'); shade.addColorStop(0.72, 'rgba(15,80,95,.04)'); shade.addColorStop(1, 'rgba(10,60,80,.16)'); }
-    ctx.fillStyle = shade; ctx.fillRect(0, 62, W.W, FLOOR - 62);
+    ctx.fillStyle = shade; ctx.fillRect(X0, TILE_TOP, XW, FLOOR - TILE_TOP);
 
-    /* crown moulding + ceiling strip */
-    ctx.fillStyle = T.crown; ctx.fillRect(0, 0, W.W, 62);
-    ctx.fillStyle = T.ceiling; ctx.fillRect(0, 0, W.W, 20);
-    ctx.fillStyle = 'rgba(255,255,255,.24)'; ctx.fillRect(0, 20, W.W, 7);
-    ctx.fillStyle = T.crownShade; ctx.fillRect(0, 46, W.W, 8);
-    A.line(ctx, 0, 22, W.W, 22, A.rgba('#000000', theme === 'night' ? 0.25 : 0.08), 3);
-    A.line(ctx, 0, 62, W.W, 62, INK, 6);
-    A.line(ctx, 0, 55, W.W, 55, 'rgba(255,255,255,.22)', 3);
+    /* crown moulding + ceiling strip (extended upward on taller-than-16:9 screens) */
+    ctx.fillStyle = T.crown; ctx.fillRect(X0, Y0, XW, 62 - Y0);
+    ctx.fillStyle = T.ceiling; ctx.fillRect(X0, Y0, XW, 20 - Y0);
+    ctx.fillStyle = 'rgba(255,255,255,.24)'; ctx.fillRect(X0, 20, XW, 7);
+    ctx.fillStyle = T.crownShade; ctx.fillRect(X0, 46, XW, 8);
+    A.line(ctx, X0, 22, X1, 22, A.rgba('#000000', theme === 'night' ? 0.25 : 0.08), 3);
+    A.line(ctx, X0, 62, X1, 62, INK, 6);
+    A.line(ctx, X0, 55, X1, 55, 'rgba(255,255,255,.22)', 3);
     if (theme === 'night') {
-      // tiny crown stars
-      for (let i = 0; i < 14; i++) { const x = 60 + i * 112; ctx.fillStyle = 'rgba(255,225,150,.35)'; A.starPath(ctx, x, 36, 5, 2.2, 4, 0); ctx.fill(); }
+      // tiny crown stars across the extended span
+      const iStart = Math.floor((X0 - 60) / 112), iEnd = Math.ceil((X1 - 60) / 112);
+      for (let i = iStart; i <= iEnd; i++) { const x = 60 + i * 112; ctx.fillStyle = 'rgba(255,225,150,.35)'; A.starPath(ctx, x, 36, 5, 2.2, 4, 0); ctx.fill(); }
     }
 
     /* framed poster "AIM HIGH!" */
@@ -264,41 +290,54 @@
     A.ell(ctx, 1308, 146, 4, 4, 0); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fill();
 
     /* baseboard */
-    ctx.fillStyle = T.baseboard; ctx.fillRect(0, 722, W.W, 42);
-    ctx.fillStyle = T.baseHi; ctx.fillRect(0, 722, W.W, 8);
-    for (let x = 0; x <= W.W; x += 200) { A.line(ctx, x, 730, x, 764, A.rgba('#000000', 0.2), 3); }
-    A.line(ctx, 0, 722, W.W, 722, INK, 6);
-    A.line(ctx, 0, 764, W.W, 764, INK, 6);
+    ctx.fillStyle = T.baseboard; ctx.fillRect(X0, 722, XW, 42);
+    ctx.fillStyle = T.baseHi; ctx.fillRect(X0, 722, XW, 8);
+    for (let x = Math.floor(X0 / 200) * 200; x <= X1; x += 200) { A.line(ctx, x, 730, x, 764, A.rgba('#000000', 0.2), 3); }
+    A.line(ctx, X0, 722, X1, 722, INK, 6);
+    A.line(ctx, X0, 764, X1, 764, INK, 6);
 
     /* floor */
-    const fg = ctx.createLinearGradient(0, FLOOR, 0, W.H);
+    const fg = ctx.createLinearGradient(0, FLOOR, 0, Math.max(W.H, Y1));
     fg.addColorStop(0, T.floorA); fg.addColorStop(1, T.floorB);
-    ctx.fillStyle = fg; ctx.fillRect(0, FLOOR, W.W, W.H - FLOOR);
+    ctx.fillStyle = fg; ctx.fillRect(X0, FLOOR, XW, Y1 - FLOOR);
     ctx.save();
-    ctx.beginPath(); ctx.rect(0, FLOOR, W.W, W.H - FLOOR); ctx.clip();
-    ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(0, FLOOR, W.W, 10);
-    // floor tile rows (perspective-ish)
+    ctx.beginPath(); ctx.rect(X0, FLOOR, XW, Y1 - FLOOR); ctx.clip();
+    ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(X0, FLOOR, XW, 10);
+    // floor tile rows (perspective-ish), extended downward if the screen is taller than 16:9
     const rows = [{ y: FLOOR, h: 36, tw: 128, off: 20 }, { y: FLOOR + 36, h: 48, tw: 156, off: -36 }, { y: FLOOR + 84, h: 60, tw: 190, off: 28 }];
-    rows.forEach(function (r, ri) {
-      for (let x = r.off - r.tw * 2, i = 0; x < W.W + r.tw; x += r.tw, i++) {
-        ctx.fillStyle = i % 2 === 0 ? A.rgba('#ffffff', theme === 'night' ? 0.035 : 0.07) : 'rgba(0,0,0,.045)';
+    let extraRow = 0;
+    while (rows[rows.length - 1].y + rows[rows.length - 1].h < Y1 && extraRow < 16) {
+      const prev = rows[rows.length - 1];
+      extraRow++;
+      rows.push({ y: prev.y + prev.h, h: 62, tw: 190 + extraRow * 34, off: extraRow % 2 ? -52 : 36 });
+    }
+    rows.forEach(function (r) {
+      let sx = r.off - r.tw * 2;
+      while (sx > X0 - r.tw * 2) sx -= r.tw;
+      const iBase = Math.round((sx - (r.off - r.tw * 2)) / r.tw);
+      for (let x = sx, i = iBase; x < X1 + r.tw; x += r.tw, i++) {
+        if (x + r.tw < X0) continue;
+        ctx.fillStyle = ((i % 2) + 2) % 2 === 0 ? A.rgba('#ffffff', theme === 'night' ? 0.035 : 0.07) : 'rgba(0,0,0,.045)';
         ctx.fillRect(x, r.y, r.tw, r.h);
       }
     });
     ctx.strokeStyle = T.floorLine; ctx.lineWidth = 5;
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
-      ctx.beginPath(); ctx.moveTo(0, r.y); ctx.lineTo(W.W, r.y); ctx.stroke();
-      for (let x = r.off - r.tw * 2; x < W.W + r.tw; x += r.tw) { ctx.beginPath(); ctx.moveTo(x, r.y); ctx.lineTo(x, r.y + r.h); ctx.stroke(); }
+      ctx.beginPath(); ctx.moveTo(X0, r.y); ctx.lineTo(X1, r.y); ctx.stroke();
+      let sx = r.off - r.tw * 2;
+      while (sx > X0 - r.tw * 2) sx -= r.tw;
+      for (let x = sx; x < X1 + r.tw; x += r.tw) { ctx.beginPath(); ctx.moveTo(x, r.y); ctx.lineTo(x, r.y + r.h); ctx.stroke(); }
       // top gloss
       ctx.strokeStyle = T.floorHi; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(0, r.y + 4); ctx.lineTo(W.W, r.y + 4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(X0, r.y + 4); ctx.lineTo(X1, r.y + 4); ctx.stroke();
       ctx.strokeStyle = T.floorLine; ctx.lineWidth = 5;
     }
-    // big soft floor reflections
+    // big soft floor reflections across the extended width
     ctx.fillStyle = theme === 'night' ? 'rgba(140,190,255,.07)' : 'rgba(255,255,255,.16)';
-    for (let i = 0; i < 5; i++) {
-      ctx.save(); ctx.translate(210 + i * 310, 842 + (i % 2) * 16); ctx.rotate(-0.08);
+    const reflStart = Math.floor((X0 - 210) / 310), reflEnd = Math.ceil((X1 - 210) / 310);
+    for (let i = reflStart; i <= reflEnd; i++) {
+      ctx.save(); ctx.translate(210 + i * 310, 842 + (((i % 2) + 2) % 2) * 16); ctx.rotate(-0.08);
       A.ell(ctx, 0, 0, 92, 13, 0); ctx.fill(); ctx.restore();
     }
     // window light pool on floor
@@ -306,13 +345,13 @@
     pool.addColorStop(0, T.ray); pool.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = pool; ctx.beginPath(); ctx.moveTo(660, FLOOR); ctx.lineTo(930, FLOOR); ctx.lineTo(1010, W.H); ctx.lineTo(580, W.H); ctx.closePath(); ctx.fill();
     ctx.restore();
-    A.line(ctx, 0, FLOOR, W.W, FLOOR, INK, 7);
+    A.line(ctx, X0, FLOOR, X1, FLOOR, INK, 7);
 
     // soft wall light blooms near window
     const bloom = ctx.createRadialGradient(740, 214, 40, 740, 214, 520);
     bloom.addColorStop(0, theme === 'night' ? 'rgba(140,185,255,.12)' : 'rgba(255,252,225,.25)');
     bloom.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = bloom; ctx.fillRect(0, 0, W.W, W.H);
+    ctx.fillStyle = bloom; ctx.fillRect(X0, Y0, XW, Y1 - Y0);
   }
 
   function drawWindow(ctx, T, theme, INK) {

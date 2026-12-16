@@ -53,30 +53,21 @@
           <div class="level-banner" id="levelBanner" aria-live="polite">
             <span class="level-banner-kicker" id="bannerKicker">LEVEL 01</span>
             <strong class="level-banner-title" id="bannerTitle">First Flow</strong>
-            <span class="level-banner-tip" id="bannerTip">Drag, release, and let the golden stream fly.</span>
+            <span class="level-banner-tip" id="bannerTip">Drag to aim, then hold FIRE to pour the golden stream.</span>
           </div>
 
-          <div class="hint-pill" id="hintPill">DRAG TO AIM · RELEASE TO POUR</div>
-
-          <div class="aim-badge" id="aimBadge">
-            <span class="aim-dot" id="aimDot"></span>
-            <span class="aim-item"><small>ANGLE</small><b id="aimAngle">46°</b></span>
-            <span class="aim-sep"></span>
-            <span class="aim-item"><small>PRESSURE</small><b id="aimPower">82%</b></span>
-          </div>
+          <div class="hint-pill" id="hintPill">Drag to Aim • Hold FIRE to Pour</div>
 
           <button class="fire-btn" id="fireBtn" type="button" aria-label="Hold to fire the stream">
             <span class="fire-pulse"></span>
             <span class="fire-icon"><svg><use href="#i-drop"></use></svg></span>
             <span class="fire-label"><b>HOLD</b><small>FIRE</small></span>
           </button>
-
         </div>
       </div>
 
       <header class="hud" id="hud">
         <div class="hud-group hud-left">
-          <button class="hud-btn" id="btnHome" type="button" title="Pause (Esc)" aria-label="Pause and open menu"><svg><use href="#i-pause"></use></svg></button>
           <div class="level-chip">
             <div class="level-chip-top"><span id="hudKicker">LEVEL</span><b id="hudLevel">01</b></div>
             <span class="level-name" id="hudLevelName">First Flow</span>
@@ -84,6 +75,12 @@
           <div class="score-chip is-hidden" id="scoreChip">
             <small>SCORE</small>
             <b id="hudScore">0</b>
+          </div>
+          <div class="aim-badge" id="aimBadge">
+            <span class="aim-dot" id="aimDot"></span>
+            <span class="aim-item"><small>ANGLE</small><b id="aimAngle">46°</b></span>
+            <span class="aim-sep"></span>
+            <span class="aim-item"><small>PRESSURE</small><b id="aimPower">82%</b></span>
           </div>
         </div>
 
@@ -117,6 +114,7 @@
           <button class="hud-btn reels-btn" id="btnReels" type="button" title="Clean Reels Mode (C)" aria-label="Toggle Clean Reels Mode" aria-pressed="false"><svg><use href="#i-video"></use></svg><span class="reels-dot" aria-hidden="true"></span></button>
           <button class="hud-btn" id="btnRestart" type="button" title="Restart level (R)" aria-label="Restart level"><svg><use href="#i-restart"></use></svg></button>
           <button class="hud-btn sound-btn" id="btnMuteHud" type="button" title="Mute (M)" aria-label="Mute sound"><svg><use href="#i-sound"></use></svg></button>
+          <button class="hud-btn" id="btnHome" type="button" title="Pause (Esc)" aria-label="Pause and open menu"><svg><use href="#i-pause"></use></svg></button>
         </div>
       </header>
 
@@ -125,13 +123,13 @@
           <span class="objective-icon"><svg><use href="#i-target"></use></svg></span>
           <div>
             <small id="objectiveKicker">LEVEL 01 · WARM-UP</small>
-            <p id="objectiveTip">Drag anywhere on the bathroom to aim. Let go to pour!</p>
+            <p id="objectiveTip">Drag anywhere to aim, then hold FIRE to pour!</p>
           </div>
         </div>
         <div class="gesture-row">
-          <div class="gesture"><span class="gesture-num">1</span><b>DRAG</b><small>angle + pressure</small></div>
-          <div class="gesture"><span class="gesture-num">2</span><b>RELEASE</b><small>pour it all</small></div>
-          <div class="gesture"><span class="gesture-num">3</span><b>HOLD FIRE</b><small>controlled bursts</small></div>
+          <div class="gesture"><span class="gesture-num">1</span><b>DRAG</b><small>set angle + pressure</small></div>
+          <div class="gesture"><span class="gesture-num">2</span><b>LIFT</b><small>aim stays locked</small></div>
+          <div class="gesture"><span class="gesture-num">3</span><b>HOLD FIRE</b><small>pour · release to pause</small></div>
         </div>
         <div class="portrait-aim" id="portraitAim">
           <span class="aim-dot" id="aimDotMobile"></span>
@@ -154,9 +152,8 @@
 
       <div class="title-wrap">
         <div class="hero-copy">
-          <button class="update-banner is-hidden" id="updateBanner" type="button" aria-label="New update available. Tap to download the latest APK">
-            <span class="update-icon">🚀</span>
-            <span class="update-copy"><strong>NEW UPDATE AVAILABLE!</strong><small>Tap to Download Latest APK</small></span>
+          <button class="update-banner is-hidden" id="updateBanner" type="button" aria-label="🚀 NEW UPDATE AVAILABLE! Tap to Download APK">
+            <span class="update-icon">🚀</span> <span class="update-copy"><strong>NEW UPDATE AVAILABLE!</strong> <small>Tap to Download APK</small></span>
             <span class="update-cta">DOWNLOAD<svg><use href="#i-next"></use></svg></span>
           </button>
           <div class="eyebrow"><span class="eyebrow-dot"></span>AMIT EDITION<span class="eyebrow-sep">•</span>40 WILD LEVELS<span class="eyebrow-sep">•</span>ENDLESS ARCADE</div>
@@ -202,20 +199,20 @@
             <canvas id="heroCanvas" aria-label="Live gameplay demo"></canvas>
             <div class="hero-live"><span class="live-dot"></span>LIVE DEMO</div>
             <div class="hero-fps">60 FPS · CANVAS 2D</div>
-            <div class="hero-caption"><span class="caption-dot"></span><span id="heroCaption">Aim. Release. Flush your doubts away.</span></div>
+            <div class="hero-caption"><span class="caption-dot"></span><span id="heroCaption">Drag to aim. Hold FIRE to flush your doubts away.</span></div>
           </div>
           <div class="how-strip">
             <div class="how-step"><span class="how-num">1</span><div><b>DRAG</b><small>Set angle &amp; pressure</small></div></div>
             <div class="how-arrow"><svg><use href="#i-next"></use></svg></div>
-            <div class="how-step"><span class="how-num">2</span><div><b>RELEASE</b><small>Pour a golden stream</small></div></div>
+            <div class="how-step"><span class="how-num">2</span><div><b>LIFT</b><small>Aim locks in place</small></div></div>
             <div class="how-arrow"><svg><use href="#i-next"></use></svg></div>
-            <div class="how-step"><span class="how-num">3</span><div><b>HOLD FIRE</b><small>Stop &amp; re-aim anytime</small></div></div>
+            <div class="how-step"><span class="how-num">3</span><div><b>HOLD FIRE</b><small>Pour · release to pause</small></div></div>
           </div>
         </div>
       </div>
 
       <footer class="title-footer">
-        <span><kbd>DRAG</kbd> aim &amp; power</span><span><kbd>FIRE</kbd> hold to pour</span><span><kbd>R</kbd> restart</span><span><kbd>M</kbd> mute</span><span class="footer-note">Auto-update ready · Saves automatically</span>
+        <span><kbd>DRAG</kbd> aim &amp; lock</span><span><kbd>HOLD FIRE</kbd> pour</span><span><kbd>SPACE</kbd> hold to pour</span><span><kbd>R</kbd> restart</span><span><kbd>M</kbd> mute</span><span class="footer-note">Auto-update ready · Saves automatically</span>
       </footer>
     </section>
 
@@ -232,6 +229,7 @@
         </div>
         <div class="chapter-strip" id="chapterStrip"></div>
         <div class="level-grid" id="levelGrid"></div>
+        <div class="level-pager" id="levelPager" aria-label="Level pages"></div>
         <div class="panel-foot">
           <span><svg><use href="#i-star"></use></svg> Earn up to 3 stars per level: keep spills low for a perfect rating.</span>
           <span class="panel-foot-tip">Clear Level 3 to unlock Endless Mode.</span>
@@ -277,9 +275,9 @@
           <div class="pause-level" id="pauseLevel">LEVEL 01 · FIRST FLOW</div>
         </div>
         <div class="pause-tips">
-          <div class="pause-tip"><span class="how-num">1</span><div><b>DRAG ANYWHERE</b><small>Direction sets the angle, drag length sets the pressure. The dotted arc predicts the path — including mirror bounces.</small></div></div>
-          <div class="pause-tip"><span class="how-num">2</span><div><b>RELEASE TO POUR</b><small>Letting go starts a continuous golden stream. While pouring, drag again to steer your aim.</small></div></div>
-          <div class="pause-tip"><span class="how-num">3</span><div><b>HOLD FIRE FOR CONTROL</b><small>Keep FIRE pressed to pour only while you hold it. Let go to pause, re-aim and save stream for the perfect window.</small></div></div>
+          <div class="pause-tip"><span class="how-num">1</span><div><b>DRAG TO AIM</b><small>Drag anywhere on the bathroom: direction sets the angle, drag length sets the pressure. Lift your finger and the aim locks in place.</small></div></div>
+          <div class="pause-tip"><span class="how-num">2</span><div><b>HOLD FIRE TO POUR</b><small>Press and hold the FIRE button (or Spacebar) to pour only while held. Release to pause the stream, then drag to re-aim.</small></div></div>
+          <div class="pause-tip"><span class="how-num">3</span><div><b>SHORT BURSTS WIN</b><small>The dotted arc predicts the full path including bounces. Fire controlled bursts to save stream for the perfect window.</small></div></div>
         </div>
         <div class="pause-actions">
           <button class="btn btn-primary" id="btnResume" type="button"><svg><use href="#i-play"></use></svg>RESUME</button>

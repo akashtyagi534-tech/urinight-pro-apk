@@ -951,12 +951,14 @@
     ctx.restore();
   };
 
-  A.drawVignette = function (ctx, themeName) {
+  A.drawVignette = function (ctx, themeName, ext) {
     const night = themeName === 'night';
-    const g = ctx.createRadialGradient(W.W / 2, W.H * 0.48, W.H * 0.34, W.W / 2, W.H * 0.52, W.W * 0.66);
+    const X0 = ext ? ext.x0 : 0, Y0 = ext ? ext.y0 : 0;
+    const X1 = ext ? ext.x1 : W.W, Y1 = ext ? ext.y1 : W.H;
+    const g = ctx.createRadialGradient(W.W / 2, W.H * 0.48, W.H * 0.34, W.W / 2, W.H * 0.52, Math.max(W.W * 0.66, (X1 - X0) * 0.52));
     g.addColorStop(0, 'rgba(0,0,0,0)');
     g.addColorStop(1, night ? 'rgba(2,6,22,.46)' : 'rgba(6,22,38,.22)');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W.W, W.H);
+    ctx.fillStyle = g; ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
   };
 
   /* =========================================================

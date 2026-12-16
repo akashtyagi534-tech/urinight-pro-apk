@@ -10,7 +10,7 @@ Aim a golden stream across a glossy tiled bathroom, beat gravity, wind, rolling 
 - **Direct APK (v1.1 — Amit Edition):** <https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v1.1/UrinightPro-v1.1.apk>
 - **SHA-256 checksum:** <https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v1.1/UrinightPro-v1.1.apk.sha256>
 
-**Updating from v1.0:** v1.1 is signed with the same release key, so it installs straight over v1.0 — no uninstall and no lost stars or progress. Inside the app, the title screen checks GitHub Releases and shows a glowing **“🚀 NEW UPDATE AVAILABLE! Tap to Download Latest APK”** banner whenever a newer version is published (it fails silently when offline).
+**Updating from v1.0:** v1.1 is signed with the same release key, so it installs straight over v1.0 — no uninstall and no lost stars or progress. Inside the app, the title screen checks GitHub Releases and shows a glowing **“🚀 NEW UPDATE AVAILABLE! Tap to Download APK”** banner whenever a newer version is published (it fails silently when offline).
 
 The APK is a signed release build for **Android 8.0+ (API 26+)**, runs fully offline, locks to landscape, uses sticky full-screen immersive mode (status + navigation bars hidden, notch area used) and a hardware-accelerated WebView with Web Audio enabled.
 
@@ -37,17 +37,18 @@ The server prints a LAN address you can open on a phone. It is a single zero-dep
 
 | Action | Touch / mouse | Keyboard |
 | --- | --- | --- |
-| Set angle + pressure | Drag anywhere on the bathroom and release | `↑/↓` or `W/S` / `A/D` angle, `Q/E` pressure (hold `Shift` for small steps) |
-| Pour continuously (auto) | Release the drag | — |
+| Set angle + pressure | Drag anywhere on the bathroom, then lift your finger — the aim locks in place | `↑/↓` or `W/S` / `A/D` angle, `Q/E` pressure (hold `Shift` for small steps) |
+| Pour (manual only) | Press and **hold FIRE** — the stream pours only while held; release to pause, re-aim and fire again | Hold `Space` |
 | Steer while pouring | Drag again while the stream is firing | Arrow keys |
-| Controlled burst (manual) | Press and **hold FIRE** — release to stop, re-aim and fire again | Hold `Space` |
 | Restart | Restart button | `R` |
-| Pause / menu | Pause button (top-left) | `Esc` |
+| Pause / menu | Pause button (top-right) | `Esc` |
 | Mute | Speaker button on title or HUD | `M` |
 | Back (Android) | System Back button / gesture | `Esc` in browser |
 | Clean Reels Mode | Small video button on the HUD | `C` |
 
 **Goal:** fill the toilet to **100%** before the stream meter hits 0% and without letting spill reach the limit for that level.
+
+**Two-step control:** dragging the bathroom only aims (angle + pressure) and shows the dotted preview arc; lifting your finger leaves the aim locked. The stream pours **only while you hold the HOLD FIRE button or Spacebar** — let go to pause the flow at any moment.
 
 - A shorter drag = lower pressure, longer drag = higher pressure. The dotted preview arc turns **green → yellow → red** with pressure and already includes gravity, wind, fans, mirrors and bounces.
 - Pressure drops as the bladder empties, so late in a level the same drag gives a weaker, lower shot — aim higher or hold FIRE to save stream for a clean finish.
@@ -72,7 +73,7 @@ The server prints a LAN address you can open on a phone. It is a single zero-dep
 - **Aim Points & unlockables:** every first clear and new star banks Aim Points (100 + 150 per new star; Endless personal-best increases bank the difference). Spend them visually on **outfits** — Olive Overshirt Default, Golden King Amit (8,000 pts), Astronaut Amit (20,000 pts) — and **stream trails** — Gold (free), Neon (4,000 pts), Fire (12,000 pts). Everything is saved in `localStorage`.
 - **Clean Reels Mode:** one tap on the HUD toggle (or `C`) hides extra HUD buttons and banners for clean YouTube Shorts / Instagram Reels recordings; the setting persists.
 - **Endless Arcade:** unlockable by clearing Level 3. Randomized distances, heights, wind, moving toilets, timed lids, baskets, bouncers, fans and optional night-time Pro Bowls ramp up each round. Each cleared round banks bonus points (3★ spill / 2★ spill / speed / leftover stream), you can bank & end a run at any round result, and the best score is saved.
-- **Title screen** with the **AMIT EDITION** badge, update banner, PLAY (continues at your next level), LEVEL SELECT (1–40 with chapter progress and every star), OUTFITS & TRAILS, ENDLESS MODE, lifetime stats (cleared, stars, Aim Points, endless best), and a live, playable attract demo running real physics.
+- **Title screen** with the **AMIT EDITION** badge, update banner, PLAY (continues at your next level), paginated LEVEL SELECT (10 cards per page, 1–40, with chapter progress and every star), OUTFITS & TRAILS, ENDLESS MODE, lifetime stats (cleared, stars, Aim Points, endless best), and a live, playable attract demo running real physics.
 
 ### Presentation
 
@@ -164,7 +165,7 @@ urinight-pro/
 
 Design notes:
 
-- The playfield uses a fixed logical **1600×900** coordinate space that scales to fit any viewport; canvases are DPR-aware (up to 2.5× on the game stage) so line art stays crisp on phones and desktops.
+- **True edge-to-edge full-screen:** the canvas fills **100vw × 100vh** with no letterboxing or black bars on tall 20:9 / 21:9 phones. The fixed logical **1600×900** gameplay arena scales uniformly and the bathroom wall/floor tiles extend past it to cover the whole screen, while the compact translucent HUD floats inside `env(safe-area-inset-*)` margins (HOLD FIRE sits thumb-friendly in the bottom-right). Canvases are DPR-aware (up to 2.5×) so line art stays crisp.
 - Physics runs in fixed `1/60 s` steps with a seeded RNG, decoupled from rendering. The renderer is stateless, so the title-screen demo reuses the exact same art pipeline and engine.
 - Rendering is procedural Canvas 2D: the static bathroom backdrop is painted once per theme into an offscreen canvas and cached, while curtains, water, fans, lids, steam, etc. animate on top each frame. HUD DOM writes are cached and only applied when a value actually changes.
 - The game itself needs no network: the only optional request is the title-screen GitHub Releases update check (with a timeout, and any failure is silent). Progress stays on the device in `localStorage`.
@@ -193,7 +194,7 @@ UP_FONT_DISPLAY=/path/to/LuckiestGuy-Regular.ttf UP_FONT_BODY=/path/to/Nunito-Bo
   NODE_PATH=./node_modules node tools/make-assets.js
 ```
 
-`tools/smoke.js` exercises title/attract demo, 40-card level select, outfits & trails modal (locked/equip), Clean Reels Mode toggle + `C` hotkey, update banner (newer release, direct APK link, latest version hidden, offline silent), drag-to-aim → release-to-fire, steering while firing, FIRE hold/release, keyboard controls, pause/resume, win/lose overlays, level 40 finale, star persistence, unlock notices, endless round/final flows, share-to-clipboard and mute — 220 assertions. `tools/oracle.js` confirms all 40 levels are completable under engine physics and earn 3★ with individually tuned spill thresholds.
+`tools/smoke.js` exercises title/attract demo, 40-card level select, outfits & trails modal (locked/equip), Clean Reels Mode toggle + `C` hotkey, update banner (newer release, direct APK link, latest version hidden, offline silent), drag-to-aim with locked aim on release, HOLD FIRE press/release, steering while firing, edge-to-edge canvas scale, paginated level select, keyboard controls, pause/resume, win/lose overlays, level 40 finale, star persistence, unlock notices, endless round/final flows, share-to-clipboard and mute — 238 assertions. `tools/oracle.js` confirms all 40 levels are completable under engine physics and earn 3★ with individually tuned spill thresholds.
 
 ## Browser support
 

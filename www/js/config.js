@@ -97,8 +97,8 @@
     {
       id: 1, name: 'First Flow', theme: 'day',
       toiletX: 1000, elevation: 0, spillLimit: 55,
-      intro: 'Drag, release, and let the golden stream fly.',
-      tip: 'Drag anywhere on the bathroom to aim. Let go to pour!'
+      intro: 'Drag to aim, then hold FIRE to pour the golden stream.',
+      tip: 'Drag anywhere to aim — lift to lock it — then hold FIRE to pour!'
     },
     {
       id: 2, name: 'Step Right Up', theme: 'day',
@@ -227,7 +227,7 @@
         { kind: 'tray', x1: 974, y1: 668, x2: 1128, y2: 606, rest: 0.98, thickness: 20 }
       ],
       intro: 'Two ricochets: mirror first, then the metal tray, then glory.',
-      tip: 'Follow the dotted preview. It traces every mirror bounce before you release.'
+      tip: 'Follow the dotted preview. It traces every mirror bounce before you hold FIRE.'
     },
     {
       id: 16, name: 'Midnight Dizzy', theme: 'night',
@@ -286,7 +286,7 @@
       move: { amp: 94, speed: 1.46, phase: 0.4 },
       lid: { mode: 'timed', period: 4.9, openTime: 3.4, startOpen: false, phase: 3.1 },
       intro: 'The lid starts shut and the room will not stop rolling.',
-      tip: 'Wait for the lid to swing fully open before you release the stream.'
+      tip: 'Wait for the lid to swing fully open before you hold FIRE.'
     },
     {
       id: 22, name: 'Gust & Go', theme: 'day',
@@ -296,7 +296,7 @@
       move: { amp: 110, speed: 1.58, phase: 1.2 },
       lid: { mode: 'timed', period: 5.4, openTime: 3.8, startOpen: true },
       intro: 'Two gusts tug-of-war over a quick rolling bowl.',
-      tip: 'Fire short bursts — let go the moment the bowl drifts back into line.'
+      tip: 'Fire short bursts with HOLD FIRE — release the moment the bowl drifts back into line.'
     },
     {
       id: 23, name: 'Crossfire', theme: 'dusk',
@@ -459,7 +459,7 @@
       move: { amp: 78, speed: 1.8, phase: 0.8 },
       lid: { mode: 'timed', period: 5.2, openTime: 3.8, startOpen: true },
       intro: 'GRAND BOSS 2 — The wind flips mid-stream on a raised rolling Pro Bowl.',
-      tip: 'Release in short controlled bursts and stop before the lid shuts.'
+      tip: 'Hold FIRE in short controlled bursts and release before the lid shuts.'
     },
     {
       id: 38, name: 'Quake Bowl', theme: 'night',

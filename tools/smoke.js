@@ -139,6 +139,14 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   eq($('levelsStarTotal').textContent, '0 / 120', 'star total text');
   ok(cards[0].classList.contains('current'), 'level 1 marked current');
   ok(cards[39].textContent.indexOf('40') >= 0, '40th level card rendered');
+  eq($('levelGrid').querySelectorAll('.level-card:not(.is-offpage)').length, 10, 'paginated level select shows 10 cards per page');
+  eq($('levelPager').querySelectorAll('.pager-num').length, 4, '40 levels paginate into 4 pages');
+  ok(/PAGE 1 \/ 4/.test($('levelPager').textContent), 'pager info shows page 1 / 4');
+  $('levelPager').querySelector('[data-page="4"]').click(); frames(1);
+  eq($('levelGrid').querySelectorAll('.level-card:not(.is-offpage)').length, 10, 'page 4 shows 10 cards');
+  ok(!$('levelGrid').querySelector('.level-card[data-level="40"]').classList.contains('is-offpage'), 'level 40 on page 4');
+  ok(/PAGE 4 \/ 4/.test($('levelPager').textContent), 'pager info shows page 4 / 4');
+  $('levelPager').querySelector('[data-page="1"]').click(); frames(1);
   click('btnLevelsBack'); frames(2);
   ok(!visible('levelSelect'), 'level select closes');
 
@@ -186,10 +194,13 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   near(eng.aimPower, 0.82, 0.001, 'default power');
   frames(10);
   ok(G.canvasSize.w > 300, 'stage sized (' + G.canvasSize.w + 'x' + G.canvasSize.h + ')');
+  ok(G.canvasSize.scale > 0 && G.canvasSize.arenaW > 0 && G.canvasSize.ox != null && G.canvasSize.oy != null, 'edge-to-edge arena scale + offsets computed');
+  eq($('gameCanvas').width, Math.round(G.canvasSize.w * G.canvasSize.dpr), 'canvas backing store fills viewport width');
+  eq($('gameCanvas').height, Math.round(G.canvasSize.h * G.canvasSize.dpr), 'canvas backing store fills viewport height');
   ok(drawCalls > before, 'game renders');
 
-  // drag vector for angle 40 deg, power 0.55
-  const dragUnit = Math.max(90, G.canvasSize.w * 0.3);
+  // drag vector for angle 40 deg, power 0.55 (drag length is measured against the arena width)
+  const dragUnit = Math.max(90, (G.canvasSize.arenaW || G.canvasSize.w) * 0.3);
   const len = 0.55 * dragUnit, rad = 40 * Math.PI / 180;
   const sx = 500, sy = 420, ex = sx + Math.cos(rad) * len, ey = sy - Math.sin(rad) * len;
   fire($('gameCanvas'), 'pointerdown', sx, sy, 7); frames(1);
@@ -201,19 +212,33 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   eq($('aimAngle').textContent, Math.round(eng.aimAngle) + '°', 'aim badge angle text');
   eq($('aimPower').textContent, Math.round(eng.effectivePressure() * 100) + '%', 'aim badge power text');
   fire($('gameCanvas'), 'pointerup', ex, ey, 7); frames(1);
-  eq(eng.phase, 'firing', 'release starts firing');
-  eq(eng.fireMode, 'auto', 'auto fire mode');
+  eq(eng.phase, 'aiming', 'lifting finger leaves aim locked in aiming');
+  ok(!eng.fireMode, 'canvas drag release never auto-fires');
   ok(!G.drag.active, 'drag released');
+  near(eng.aimAngle, 40, 0.3, 'aim angle stays locked after lifting');
+  near(eng.aimPower, 0.55, 0.01, 'aim power stays locked after lifting');
+  // Manual hold FIRE: pour only while pressed, release pauses
+  fire($('fireBtn'), 'pointerdown', 10, 10, 9); frames(2);
+  eq(eng.phase, 'firing', 'HOLD FIRE starts manual pouring');
+  eq(eng.fireMode, 'manual', 'manual fire mode');
+  ok($('fireBtn').classList.contains('is-holding'), 'FIRE holding class');
   frames(60);
-  ok(eng.droplets.length > 0 || eng.fill > 0, 'stream produces droplets/fill');
+  ok(eng.droplets.length > 0 || eng.fill > 0, 'stream produces droplets/fill while held');
   ok($('hintPill').classList.contains('gone'), 'hint pill hides after firing');
+  fire($('fireBtn'), 'pointerup', 10, 10, 9); frames(1);
+  if (eng.phase === 'firing') eq(eng.phase, 'aiming', 'releasing HOLD FIRE pauses pour to re-aim');
+  ok(!$('fireBtn').classList.contains('is-holding'), 'FIRE holding class cleared');
+  if (eng.phase === 'aiming') { fire($('fireBtn'), 'pointerdown', 10, 10, 9); frames(1); }
 
-  // let it play out
-  frames(360);
+  // let it play out while holding (stop at resolution so the result overlay hasn't queued yet)
+  let holdFrames = 0;
+  while (eng.phase !== 'won' && eng.phase !== 'lost' && holdFrames++ < 480) frames(1);
+  fire($('fireBtn'), 'pointerup', 10, 10, 9); frames(1);
   ok(['won', 'lost'].includes(eng.phase), 'level 1 resolves, phase=' + eng.phase + ' fill=' + eng.fill.toFixed(1) + ' spill=' + eng.spill.toFixed(1));
-  eq(eng.phase, 'won', 'level 1 won by drag shot');
+  eq(eng.phase, 'won', 'level 1 won by held FIRE shot');
   ok(G.roundEnding, 'roundEnding flagged');
-  frames(60);
+  let resGuard = 0;
+  while (G.modal !== 'result' && resGuard++ < 300) frames(1);
   eq(G.modal, 'result', 'result overlay opens');
   ok(visible('resultScreen'), 'result screen visible');
   ok($('resultPanel').classList.contains('lose') === false, 'win panel not lose');
@@ -269,15 +294,18 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   eq(G.engine.phase, 'aiming', 'picked level fresh');
   eq(G.level.spillLimit, 55, 'merged level fields present');
 
-  // lose by spill on level 2
+  // lose by spill on level 2 (aim via drag, then hold FIRE)
   UP.game.startLevel(2); frames(3);
   eng2 = G.engine;
   eng2.spill = eng2.level.spillLimit - 0.4; eng2.setAim(30, 0.7);
   fire($('gameCanvas'), 'pointerdown', 400, 300, 3);
   fire($('gameCanvas'), 'pointermove', 580, 260, 3);
   fire($('gameCanvas'), 'pointerup', 580, 260, 3);
+  eq(eng2.phase, 'aiming', 'drag release does not pour on level 2');
+  fire($('fireBtn'), 'pointerdown', 10, 10, 9); frames(1);
   let guard = 0;
   while (G.modal !== 'result' && guard++ < 600) frames(1);
+  fire($('fireBtn'), 'pointerup', 10, 10, 9); frames(1);
   eq(eng2.phase, 'lost', 'spill triggers lost');
   eq(eng2.loseReason, 'spill', 'lose reason spill');
   eq($('resultTitle').textContent, 'FLOODED!', 'flooded title');
@@ -486,7 +514,9 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   eq(fetchedUrl, UP.UPDATE_API, 'update check hits GitHub latest release API');
   ok(visible('updateBanner'), 'update banner shown for newer release');
   ok(/NEW UPDATE AVAILABLE!/.test($('updateBanner').textContent), 'update banner headline');
-  ok(/Tap to Download Latest APK/.test($('updateBanner').textContent), 'update banner one-tap subtitle');
+  ok(/Tap to Download APK/.test($('updateBanner').textContent), 'update banner one-tap subtitle');
+  ok($('updateBanner').getAttribute('aria-label') === '🚀 NEW UPDATE AVAILABLE! Tap to Download APK', 'update banner exact tap copy');
+  eq($('hintPill').textContent, 'Drag to Aim • Hold FIRE to Pour', 'manual FIRE gesture hint copy');
   click('updateBanner'); frames(1);
   eq(opened.length, 1, 'tapping update banner opens one link');
   eq(opened[0].url, 'https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v9.9.9/UrinightPro-v9.9.9.apk', 'opens direct APK asset link');

@@ -40,7 +40,7 @@
     statCleared: $('statCleared'), statStars: $('statStars'), statPoints: $('statPoints'), statEndless: $('statEndless'),
     heroCaption: $('heroCaption'), updateBanner: $('updateBanner'), editionBadge: $('editionBadge'),
     levelSelect: $('levelSelect'), btnLevelsBack: $('btnLevelsBack'), levelsStarTotal: $('levelsStarTotal'),
-    chapterStrip: $('chapterStrip'), levelGrid: $('levelGrid'),
+    chapterStrip: $('chapterStrip'), levelGrid: $('levelGrid'), levelPager: $('levelPager'),
     outfitsScreen: $('outfitsScreen'), btnOutfitsBack: $('btnOutfitsBack'), outfitsPoints: $('outfitsPoints'),
     outfitList: $('outfitList'), trailList: $('trailList'),
     pauseScreen: $('pauseScreen'), pauseLevel: $('pauseLevel'), btnResume: $('btnResume'),
@@ -70,6 +70,7 @@
     canvasSize: { w: 0, h: 0, dpr: 1 }, heroSize: { w: 0, h: 0 },
     endless: null, endlessScored: false,
     previewInfo: null, resultSerial: 0,
+    levelPage: 1,
     updateChecked: false, updateInfo: null
   };
 
@@ -251,17 +252,20 @@
   function fitCanvas() {
     if (state.screen !== 'game') return;
     const wrap = el.stageWrap;
-    const cw = wrap.clientWidth, ch = wrap.clientHeight;
+    const cw = wrap.clientWidth || root.innerWidth || 800;
+    const ch = wrap.clientHeight || root.innerHeight || 450;
     if (cw < 10 || ch < 10) return;
-    const availW = Math.max(120, cw - 16), availH = Math.max(80, ch - 8);
-    const w = Math.floor(Math.min(availW, availH * W.W / W.H));
-    const h = Math.floor(w * W.H / W.W);
-    el.stage.style.width = w + 'px'; el.stage.style.height = h + 'px';
     const dpr = Math.min(2.5, Math.max(1, root.devicePixelRatio || 1));
-    const cwPx = el.canvas.clientWidth || w, chPx = el.canvas.clientHeight || h;
-    const bw = Math.max(320, Math.round(cwPx * dpr)), bh = Math.max(180, Math.round(chPx * dpr));
+    const bw = Math.max(320, Math.round(cw * dpr)), bh = Math.max(180, Math.round(ch * dpr));
     if (el.canvas.width !== bw || el.canvas.height !== bh) { el.canvas.width = bw; el.canvas.height = bh; }
-    state.canvasSize = { w: w, h: h, dpr: dpr };
+    /* Edge-to-edge: the 1600x900 arena is contained uniformly and the bathroom is extended
+       past it on all sides so the canvas always fills 100vw x 100vh with no letterbox bars. */
+    const scale = Math.min(cw / W.W, ch / W.H);
+    const ox = (cw - W.W * scale) / 2, oy = (ch - W.H * scale) / 2;
+    state.canvasSize = {
+      w: cw, h: ch, dpr: dpr, scale: scale, ox: ox, oy: oy,
+      arenaW: W.W * scale, arenaH: W.H * scale
+    };
   }
   function fitHero() {
     const cw = el.heroCanvas.clientWidth, ch = el.heroCanvas.clientHeight;
@@ -274,7 +278,7 @@
 
   /* ---------- live title demo ---------- */
   const CAPTIONS = [
-    'Aim. Release. Flush your doubts away.',
+    'Drag to aim. Hold FIRE to flush your doubts away.',
     'Hold FIRE for surgical bursts.',
     'Trust the dotted arc.',
     'Bank shots off mirrors and trays.',
@@ -815,7 +819,7 @@
     state.bannerHideAt = state.fxTime + 3.5;
     el.objectiveKicker.textContent = meta.objectiveKicker;
     el.objectiveTip.textContent = meta.objectiveTip;
-    el.hintPill.textContent = meta.hint || 'DRAG TO AIM · RELEASE TO POUR';
+    el.hintPill.textContent = meta.hint || 'Drag to Aim • Hold FIRE to Pour';
     el.hintPill.classList.remove('gone');
     state.hintHideAt = state.fxTime + (meta.hintTime || 9);
     el.pauseLevel.textContent = meta.pauseLabel;
@@ -843,7 +847,7 @@
       objectiveKicker: 'LEVEL ' + pad2(id) + ' · ' + chapter,
       objectiveTip: level.tip || level.intro,
       pauseLabel: 'LEVEL ' + pad2(id) + ' · ' + level.name.toUpperCase(),
-      hint: 'DRAG TO AIM · RELEASE TO POUR'
+      hint: 'Drag to Aim • Hold FIRE to Pour'
     });
     Store.state.lastPlayed = id;
     Store.save();
@@ -884,7 +888,7 @@
       objectiveKicker: 'ENDLESS · ROUND ' + pad2(round) + ' · ' + String(level.theme || 'day').toUpperCase(),
       objectiveTip: tip,
       pauseLabel: 'ENDLESS ARCADE · ROUND ' + pad2(round),
-      hint: 'DRAG TO AIM · RELEASE TO POUR',
+      hint: 'Drag to Aim • Hold FIRE to Pour',
       hintTime: 6
     });
     state.endlessScored = false;
@@ -918,9 +922,14 @@
     invalidateSoundLoops();
   }
 
-  /* ---------- level select ---------- */
+  /* ---------- level select (paginated for a scalable campaign of any length) ---------- */
+  const LEVELS_PER_PAGE = 10;
+  function levelPageCount() { return Math.max(1, Math.ceil(UP.LEVELS.length / LEVELS_PER_PAGE)); }
   function buildLevelSelect() {
     const st = Store.state;
+    const pages = levelPageCount();
+    state.levelPage = clamp(state.levelPage | 0, 1, pages);
+    const curPage = state.levelPage;
     let cs = '';
     UP.CHAPTERS.forEach(function (ch) {
       let got = 0;
@@ -936,16 +945,18 @@
       const stars = st.stars[lvl.id] || 0;
       const cleared = stars > 0;
       const chap = UP.CHAPTERS.find(function (c) { return lvl.id >= c.from && lvl.id <= c.to; }) || { color: '#2ec4b6', name: '' };
+      const page = Math.ceil(lvl.id / LEVELS_PER_PAGE);
       const cls = ['level-card'];
       if (!unlocked) cls.push('locked');
       if (cleared) cls.push('cleared');
       if (lvl.boss) cls.push('boss');
       if (unlocked && !cleared && lvl.id === next) cls.push('current');
+      if (page !== curPage) cls.push('is-offpage');
       let starHtml = '';
       for (let k = 0; k < 3; k++) starHtml += '<svg class="' + (k < stars ? 'on' : '') + '" aria-hidden="true"><use href="#i-star"></use></svg>';
       const badge = !unlocked ? '<span class="lc-lock"><svg><use href="#i-lock"></use></svg></span>'
         : (cleared ? '<span class="lc-check"><svg><use href="#i-check"></use></svg></span>' : '');
-      html += '<button class="' + cls.join(' ') + '" type="button" data-level="' + lvl.id + '" style="--chap:' + chap.color + '"' +
+      html += '<button class="' + cls.join(' ') + '" type="button" data-level="' + lvl.id + '" data-page="' + page + '" style="--chap:' + chap.color + '"' +
         (unlocked ? '' : ' disabled aria-disabled="true"') +
         ' aria-label="Level ' + lvl.id + ' ' + lvl.name + (unlocked ? '' : ' (locked)') + '">' +
         '<span class="lc-top"><span class="lc-num">' + pad2(lvl.id) + '</span>' + badge + '</span>' +
@@ -954,10 +965,24 @@
         '<span class="lc-stars">' + starHtml + '</span></button>';
     });
     el.levelGrid.innerHTML = html;
+    if (el.levelPager) {
+      const firstLvl = (curPage - 1) * LEVELS_PER_PAGE + 1;
+      const lastLvl = Math.min(UP.LEVELS.length, curPage * LEVELS_PER_PAGE);
+      let ph = '<button class="pager-btn" type="button" data-page-step="-1"' + (curPage <= 1 ? ' disabled' : '') + ' aria-label="Previous level page">PREV</button><div class="pager-pages">';
+      for (let p = 1; p <= pages; p++) {
+        const a = (p - 1) * LEVELS_PER_PAGE + 1, b = Math.min(UP.LEVELS.length, p * LEVELS_PER_PAGE);
+        ph += '<button class="pager-num' + (p === curPage ? ' active' : '') + '" type="button" data-page="' + p + '"' +
+          (p === curPage ? ' aria-current="page"' : '') + ' aria-label="Levels ' + a + ' to ' + b + '">' + p + '</button>';
+      }
+      ph += '</div><button class="pager-btn" type="button" data-page-step="1"' + (curPage >= pages ? ' disabled' : '') + ' aria-label="Next level page">NEXT</button>';
+      el.levelPager.innerHTML = ph + '<span class="pager-info">PAGE ' + curPage + ' / ' + pages + ' · LEVELS ' + pad2(firstLvl) + '–' + pad2(lastLvl) + '</span>';
+    }
     el.levelsStarTotal.textContent = Store.totalStars() + ' / ' + Store.TOTAL_STARS;
   }
 
   function openLevels(returnTo) {
+    const next = Store.nextLevelToPlay();
+    state.levelPage = clamp(Math.ceil(next / LEVELS_PER_PAGE), 1, levelPageCount());
     buildLevelSelect();
     const fromPause = returnTo === 'pause' && state.modal === 'pause';
     state.levelsReturn = fromPause ? 'pause' : 'title';
@@ -1147,7 +1172,8 @@
     const theme = level.theme || 'day';
     const t = engine.time;
     ctx.save();
-    ctx.drawImage(A.getBackdrop(theme), -8, -8, W.W + 16, W.H + 16);
+    const bd = A.getBackdrop(theme, opts.ext);
+    ctx.drawImage(bd, bd.__x0, bd.__y0, bd.__x1 - bd.__x0, bd.__y1 - bd.__y0);
     A.drawBackdropDynamic(ctx, t, engine.wind, theme);
     A.drawPlatform(ctx, level, theme);
     A.drawFans(ctx, engine, t, theme);
@@ -1167,7 +1193,7 @@
     });
     A.drawShowerCurtain(ctx, engine, t, theme);
     A.drawWindArrows(ctx, engine, t, theme);
-    A.drawVignette(ctx, theme);
+    A.drawVignette(ctx, theme, opts.ext);
     if (opts.preview !== false && (engine.phase === 'aiming' || engine.phase === 'firing')) {
       A.drawPreview(ctx, engine, t);
     }
@@ -1200,9 +1226,18 @@
     const c = el.canvas; if (c.width < 2 || c.height < 2) return;
     const ctx = gctx;
     const level = eng.level, fx = state.fx;
+    const cs = state.canvasSize;
+    const dpr = cs.dpr || 1;
+    const scale = cs.scale || Math.min(c.width / W.W, c.height / W.H);
+    const ox = cs.ox != null ? cs.ox : 0, oy = cs.oy != null ? cs.oy : 0;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#081a2e'; ctx.fillRect(0, 0, c.width, c.height);
-    const sx = c.width / W.W, sy = c.height / W.H;
+    /* Visible world rectangle mapped from the full-screen canvas (plus margin for sway/shake). */
+    const pad = 90;
+    const ext = {
+      x0: (0 - ox) / scale - pad, y0: (0 - oy) / scale - pad,
+      x1: (cs.w - ox) / scale + pad, y1: (cs.h - oy) / scale + pad
+    };
     const sway = level.sway || 0;
     let rot = 0, tx = 0, ty = 0;
     const t = eng.time;
@@ -1211,21 +1246,22 @@
       tx = Math.sin(t * 0.71 + 0.5) * 11 * sway; ty = Math.cos(t * 0.83) * 6 * sway;
     }
     if (fx.shake > 0.05) { tx += (Math.random() - 0.5) * 2 * fx.shake; ty += (Math.random() - 0.5) * 2 * fx.shake; }
-    ctx.setTransform(sx, 0, 0, sy, 0, 0);
+    ctx.setTransform(scale * dpr, 0, 0, scale * dpr, ox * dpr, oy * dpr);
     if (sway || fx.shake > 0.05) {
       ctx.translate(W.W / 2 + tx, W.H / 2 + ty);
       if (rot) ctx.rotate(rot);
       ctx.scale(1.06, 1.06);
       ctx.translate(-W.W / 2, -W.H / 2);
     }
-    paintWorld(ctx, eng, fx, { hud: true, preview: true });
+    paintWorld(ctx, eng, fx, { hud: true, preview: true, ext: ext });
     drawAimHandle(ctx, eng);
   }
 
   /* ---------- input: canvas aim ---------- */
   function dragUnitPx() {
-    const w = state.canvasSize.w || 600;
-    return Math.max(90, w * 0.3);
+    const cs = state.canvasSize;
+    const arenaW = cs.arenaW || Math.min(cs.w || 600, (cs.h || 340) * W.W / W.H);
+    return Math.max(90, arenaW * 0.3);
   }
   function canInteract() {
     return state.screen === 'game' && !state.paused && state.modal === null && !state.roundEnding;
@@ -1255,7 +1291,7 @@
       if (Math.hypot(dx, dy) < 6) return;
       d.moved = true;
     }
-    if (!d.steering && eng.phase === 'firing' && state.fireHeld) d.steering = true;
+    if (!d.steering && eng.phase === 'firing') d.steering = true;
     if (d.steering) {
       const tdx = e.clientX - d.lastX, tdy = e.clientY - d.lastY;
       d.lastX = e.clientX; d.lastY = e.clientY;
@@ -1273,15 +1309,11 @@
   function onCanvasUp(e) {
     const d = state.drag;
     if (!d.active || e.pointerId !== d.id) return;
-    const eng = state.engine;
-    const wasSteering = d.steering, moved = d.moved;
     d.active = false; d.steering = false; d.moved = false; d.id = null;
     el.canvas.classList.remove('is-dragging');
     try { el.canvas.releasePointerCapture(e.pointerId); } catch (err) {}
-    if (!eng) return;
-    if (!wasSteering && moved && eng.phase === 'aiming' && canInteract() && e.type === 'pointerup') {
-      eng.startFiring('auto');
-    }
+    /* Manual FIRE only: lifting the finger leaves the aim locked in 'aiming'.
+       Pouring starts only while the HOLD FIRE button or Spacebar is held. */
   }
 
   /* ---------- input: FIRE button ---------- */
@@ -1466,6 +1498,16 @@
       else { sound.back(); showToast('Clear Level 3 to unlock Endless Mode!', 2200); }
     });
     el.btnLevelsBack.addEventListener('click', function () { sound.back(); closeLevels(); });
+    if (el.levelPager) el.levelPager.addEventListener('click', function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!btn || btn.disabled) return;
+      unlockAudio(); sound.click();
+      const pages = levelPageCount();
+      if (btn.getAttribute('data-page')) state.levelPage = clamp(parseInt(btn.getAttribute('data-page'), 10) || 1, 1, pages);
+      else state.levelPage = clamp((state.levelPage | 0) + (parseInt(btn.getAttribute('data-page-step'), 10) || 0), 1, pages);
+      buildLevelSelect();
+      if (el.levelSelect) el.levelSelect.scrollTop = 0;
+    });
     el.levelGrid.addEventListener('click', function (e) {
       const card = e.target && e.target.closest ? e.target.closest('.level-card') : null;
       if (!card) return;
