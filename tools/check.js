@@ -37,7 +37,7 @@ eq(UP.LEVELS.length, 40, '40 campaign levels');
 eq(UP.LEVEL_COUNT, UP.LEVELS.length, 'dynamic LEVEL_COUNT matches LEVELS.length');
 eq(UP.FINAL_LEVEL_ID, UP.LEVEL_COUNT, 'FINAL_LEVEL_ID is the last level');
 eq(UP.TOTAL_STARS, UP.LEVEL_COUNT * 3, 'TOTAL_STARS scales with level count');
-eq(UP.APP_VERSION, '1.3.2', 'APP_VERSION is 1.3.2');
+eq(UP.APP_VERSION, '1.3.3', 'APP_VERSION is 1.3.3');
 ok(UP.APP_EDITION.indexOf('Amit') >= 0, 'edition is Amit Edition');
 ok(!UP.UPDATE_API && !UP.RELEASE_PAGE, 'no in-app update endpoint in config');
 ok(UP.DEVELOPER_EMAIL === 'akashtyagioffice@gmail.com' && UP.DEVELOPER_NAME === 'Akash Tyagi', 'developer contact details set for store listings');
@@ -339,6 +339,11 @@ const artChar = fs.readFileSync(path.join(WEB, 'js/art-character.js'), 'utf8');
 ['mustache', 'soulPatch', 'rudrakshaNecklace', 'pixelSunglasses', 'sneaker', 'foreheadSweat', 'golden', 'astronaut'].forEach(function (tok) {
   ok(artChar.indexOf(tok) >= 0, 'art-character.js includes ' + tok);
 });
+['head-idle.png', 'head-aim.png', 'head-win.png', 'head-spill.png'].forEach(function (f) {
+  ok(fs.existsSync(path.join(WEB, 'assets/character', f)), 'expression head sprite exists: ' + f);
+  ok(artChar.indexOf(f) >= 0, 'art-character.js references ' + f);
+});
+ok(/A\.headSprites = \{\}/.test(artChar) && /function headSpriteFor\(state\)/.test(artChar) && /function drawHeadSprite\(ctx, img\)/.test(artChar), 'head sprites have a vector fallback path');
 ['AMIT SNIPER!', 'ARRE BHAI BHAI!', 'MICHAEL PEE JORDAN!'].forEach(function (line) {
   ok(artChar.indexOf(line) >= 0, 'art-character.js win callout: ' + line);
 });
@@ -400,10 +405,10 @@ ok(/\.level-card\.is-offpage\s*\{\s*display:\s*none/.test(css), 'off-page level 
   const manifest = fs.readFileSync(path.join(ROOT, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
   ok(manifest.indexOf('REQUEST_INSTALL_PACKAGES') < 0, 'manifest does not request REQUEST_INSTALL_PACKAGES');
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  eq(pkg.version, '1.3.2', 'package.json version is 1.3.2');
+  eq(pkg.version, '1.3.3', 'package.json version is 1.3.3');
   ok(pkg.dependencies && /^\^?9\./.test(String(pkg.dependencies['@capacitor-community/admob'] || 'x9')), 'AdMob Capacitor plugin is a dependency');
   const gradle = fs.readFileSync(path.join(ROOT, 'android/app/build.gradle'), 'utf8');
-  ok(/versionCode 6/.test(gradle) && /versionName "1.3.2"/.test(gradle), 'Android versionCode 6 / versionName 1.3.2');
+  ok(/versionCode 7/.test(gradle) && /versionName "1.3.3"/.test(gradle), 'Android versionCode 7 / versionName 1.3.3');
   ok(/targetSdkVersion rootProject.ext.targetSdkVersion/.test(gradle), 'Android app applies targetSdkVersion from variables.gradle');
 })();
 

@@ -123,6 +123,13 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   eq(AC.admob && AC.admob.testMode, false, 'AdMob test mode off');
   eq(win.MONETIZATION_CONFIG, AC, 'MONETIZATION_CONFIG aliases APP_CONFIG');
 
+  /* head sprite sheet: vector fallback until the PNGs load, sprite branch is safe */
+  eq(Object.keys(UP.Art.headSprites).length, 0, 'head sprites fall back to vector art when unloaded');
+  ['idle', 'aim', 'win', 'spill'].forEach(function (k) { UP.Art.headSprites[k] = { width: 100, height: 100 }; });
+  frames(3);
+  ok(true, 'sprite head branch renders without errors');
+  ['idle', 'aim', 'win', 'spill'].forEach(function (k) { delete UP.Art.headSprites[k]; });
+
   /* ---------- 1. title / attract ---------- */
   ok(visible('titleScreen'), 'title screen visible at boot');
   ok(!visible('gameScreen'), 'game screen hidden at boot');

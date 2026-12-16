@@ -410,6 +410,40 @@
    * Draw Amit. state: idle | aiming | firing | win | lose
    * opts: { pressure, loseReason, wind, outfit }
    */
+  /* ---------- expression head sprites (assets/character/head-*.png) ---------- */
+  const HEAD_SRC = {
+    idle: 'assets/character/head-idle.png',
+    aim: 'assets/character/head-aim.png',
+    win: 'assets/character/head-win.png',
+    spill: 'assets/character/head-spill.png'
+  };
+  A.headSprites = {};
+  (function loadHeadSprites() {
+    if (typeof root.Image !== 'function') return;
+    Object.keys(HEAD_SRC).forEach(function (k) {
+      const img = new root.Image();
+      img.onload = function () { A.headSprites[k] = img; };
+      img.onerror = function () {};
+      img.src = HEAD_SRC[k];
+    });
+  })();
+  function headSpriteKey(state) {
+    if (state === 'win') return 'win';
+    if (state === 'lose') return 'spill';
+    if (state === 'aiming' || state === 'firing') return 'aim';
+    return 'idle';
+  }
+  function headSpriteFor(state) {
+    const img = A.headSprites[headSpriteKey(state)];
+    return img && (img.width || img.naturalWidth) ? img : null;
+  }
+  function drawHeadSprite(ctx, img) {
+    /* Fitted over the vector head so the chin meets the existing neck. */
+    const w = 150;
+    const h = w * (img.height / img.width);
+    ctx.drawImage(img, 208 - w / 2, 470 - h, w, h);
+  }
+
   A.drawCharacter = function (ctx, state, t, stateTime, opts) {
     opts = opts || {};
     const aim = state === 'aiming';
@@ -630,6 +664,11 @@
       A.rr(ctx, 222, 454, 28, 10, 5); ctx.fillStyle = '#39f5ff'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
     }
 
+    const headImg = !pal.bubble ? headSpriteFor(state) : null;
+    if (headImg) {
+      drawHeadSprite(ctx, headImg);
+      if (pal.crown) crown(ctx, t, stateTime);
+    } else {
     // ears (back / right behind the head)
     A.ell(ctx, 148, 399, 17, 21, -0.15); ctx.fillStyle = SKIN.base; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.stroke();
     A.ell(ctx, 148, 400, 7, 10, -0.2); ctx.fillStyle = SKIN.line; ctx.fill();
@@ -795,6 +834,8 @@
         soulPatch(ctx, 0);
       }
       if (pal.crown) crown(ctx, t, stateTime);
+    }
+
     }
 
     // bubble glass front glint
