@@ -4,6 +4,8 @@ buildscript {
     
     repositories {
         google()
+        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
+        maven { url = uri("https://maven.aliyun.com/repository/central") }
         mavenCentral()
     }
     dependencies {
@@ -20,6 +22,9 @@ apply from: "variables.gradle"
 allprojects {
     repositories {
         google()
+        // Mirrors of Maven Central first: repo.maven.apache.org rate-limits shared CI IPs (HTTP 429).
+        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
+        maven { url = uri("https://maven.aliyun.com/repository/central") }
         mavenCentral()
     }
 }
