@@ -19,6 +19,7 @@
 
   /* ---------- DOM cache ---------- */
   const el = {
+    app: $('app'),
     gameScreen: $('gameScreen'), titleScreen: $('titleScreen'), stageWrap: $('stageWrap'), stage: $('stage'),
     canvas: $('gameCanvas'), heroCanvas: $('heroCanvas'),
     fireBtn: $('fireBtn'), hintPill: $('hintPill'), levelBanner: $('levelBanner'),
@@ -29,16 +30,19 @@
     fillValue: $('fillValue'), fillFill: $('fillFill'),
     spillChip: $('spillChip'), spillFill: $('spillFill'), spillValue: $('spillValue'), spillMarker: $('spillMarker'),
     windChip: $('windChip'), windArrow: $('windArrow'), windValue: $('windValue'),
-    btnRestart: $('btnRestart'), btnMuteHud: $('btnMuteHud'), btnMuteTitle: $('btnMuteTitle'),
+    btnRestart: $('btnRestart'), btnMuteHud: $('btnMuteHud'), btnMuteTitle: $('btnMuteTitle'), btnReels: $('btnReels'),
     objectiveKicker: $('objectiveKicker'), objectiveTip: $('objectiveTip'),
     aimBadge: $('aimBadge'), aimDot: $('aimDot'), aimAngle: $('aimAngle'), aimPower: $('aimPower'),
     aimDotMobile: $('aimDotMobile'), aimAngleMobile: $('aimAngleMobile'), aimPowerMobile: $('aimPowerMobile'),
     btnPlay: $('btnPlay'), playKicker: $('playKicker'), playLabel: $('playLabel'),
-    btnLevels: $('btnLevels'), btnEndless: $('btnEndless'), endlessSub: $('endlessSub'),
-    statCleared: $('statCleared'), statStars: $('statStars'), statEndless: $('statEndless'),
-    heroCaption: $('heroCaption'),
+    btnLevels: $('btnLevels'), levelsSub: $('levelsSub'), btnEndless: $('btnEndless'), endlessSub: $('endlessSub'),
+    btnOutfits: $('btnOutfits'), outfitsSub: $('outfitsSub'),
+    statCleared: $('statCleared'), statStars: $('statStars'), statPoints: $('statPoints'), statEndless: $('statEndless'),
+    heroCaption: $('heroCaption'), updateBanner: $('updateBanner'), editionBadge: $('editionBadge'),
     levelSelect: $('levelSelect'), btnLevelsBack: $('btnLevelsBack'), levelsStarTotal: $('levelsStarTotal'),
     chapterStrip: $('chapterStrip'), levelGrid: $('levelGrid'),
+    outfitsScreen: $('outfitsScreen'), btnOutfitsBack: $('btnOutfitsBack'), outfitsPoints: $('outfitsPoints'),
+    outfitList: $('outfitList'), trailList: $('trailList'),
     pauseScreen: $('pauseScreen'), pauseLevel: $('pauseLevel'), btnResume: $('btnResume'),
     btnPauseRestart: $('btnPauseRestart'), btnPauseLevels: $('btnPauseLevels'), btnPauseTitle: $('btnPauseTitle'),
     resultScreen: $('resultScreen'), resultPanel: $('resultPanel'), resultRibbon: $('resultRibbon'),
@@ -65,7 +69,8 @@
     toastTimer: null, bannerHideAt: 0, hintHideAt: 0,
     canvasSize: { w: 0, h: 0, dpr: 1 }, heroSize: { w: 0, h: 0 },
     endless: null, endlessScored: false,
-    previewInfo: null, resultSerial: 0
+    previewInfo: null, resultSerial: 0,
+    updateChecked: false, updateInfo: null
   };
 
   function makeFx() {
@@ -111,6 +116,137 @@
     showToast(m ? 'Sound muted' : 'Sound on', 1400);
   }
 
+  /* ---------- Clean Reels Mode (hides extra HUD buttons for short-form recording) ---------- */
+  function applyReelsUI() {
+    const on = !!Store.state.reels;
+    if (el.app) el.app.classList.toggle('reels-mode', on);
+    if (el.gameScreen) el.gameScreen.classList.toggle('reels-mode', on);
+    if (el.btnReels) {
+      el.btnReels.setAttribute('aria-pressed', on ? 'true' : 'false');
+      el.btnReels.title = on ? 'Clean Reels Mode: ON (C)' : 'Clean Reels Mode: OFF (C)';
+    }
+  }
+  function toggleReels() {
+    const on = Store.setReels(!Store.state.reels);
+    applyReelsUI();
+    showToast(on ? 'Clean Reels Mode ON — extra buttons hidden' : 'Clean Reels Mode OFF', 1700);
+  }
+
+  /* ---------- seamless in-app update check (silent offline) ---------- */
+  function parseVersion(v) {
+    const m = String(v == null ? '' : v).trim().match(/(\d+)(?:\.(\d+))?(?:\.(\d+))?/);
+    if (!m) return null;
+    return [parseInt(m[1], 10) || 0, parseInt(m[2] || '0', 10) || 0, parseInt(m[3] || '0', 10) || 0];
+  }
+  function isNewerVersion(remote, local) {
+    const a = parseVersion(remote), b = parseVersion(local);
+    if (!a || !b) return false;
+    for (let i = 0; i < 3; i++) {
+      if (a[i] > b[i]) return true;
+      if (a[i] < b[i]) return false;
+    }
+    return false;
+  }
+  function showUpdateBanner(url, tag) {
+    if (!el.updateBanner || !url) return;
+    state.updateInfo = { url: url, tag: tag || '' };
+    el.updateBanner.setAttribute('data-url', url);
+    el.updateBanner.classList.remove('is-hidden');
+  }
+  function openUpdateUrl() {
+    const info = state.updateInfo;
+    if (!info || !info.url) return;
+    unlockAudio(); sound.click();
+    try {
+      if (typeof root.open === 'function') { root.open(info.url, '_blank', 'noopener'); return; }
+    } catch (e) {}
+    try {
+      const a = doc.createElement('a');
+      a.href = info.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      doc.body.appendChild(a); a.click(); doc.body.removeChild(a);
+    } catch (e) {}
+  }
+  function checkForUpdate(force) {
+    if (state.updateChecked && !force) return;
+    state.updateChecked = true;
+    const fetchFn = root.fetch;
+    if (typeof fetchFn !== 'function' || !UP.UPDATE_API) return;
+    let ctrl = null;
+    try { if (typeof root.AbortController === 'function') ctrl = new root.AbortController(); } catch (e) {}
+    const timer = setTimeout(function () { try { if (ctrl) ctrl.abort(); } catch (e) {} }, 7000);
+    let req;
+    try {
+      req = fetchFn.call(root, UP.UPDATE_API, {
+        method: 'GET', cache: 'no-store',
+        headers: { 'Accept': 'application/vnd.github+json' },
+        signal: ctrl ? ctrl.signal : undefined
+      });
+    } catch (e) { clearTimeout(timer); return; }
+    if (!req || typeof req.then !== 'function') { clearTimeout(timer); return; }
+    req.then(function (res) {
+      if (!res || res.ok === false || typeof res.json !== 'function') return null;
+      return res.json();
+    }).then(function (data) {
+      clearTimeout(timer);
+      if (!data || !data.tag_name) return;
+      if (!isNewerVersion(data.tag_name, UP.APP_VERSION)) return;
+      const assets = Array.isArray(data.assets) ? data.assets : [];
+      let url = '';
+      for (let i = 0; i < assets.length; i++) {
+        const a = assets[i];
+        if (a && typeof a.browser_download_url === 'string' && /\.apk(\?|#|$)/i.test(a.browser_download_url)) { url = a.browser_download_url; break; }
+      }
+      if (!url) url = typeof data.html_url === 'string' && data.html_url ? data.html_url : UP.RELEASE_PAGE;
+      showUpdateBanner(url, data.tag_name);
+    }).catch(function () { clearTimeout(timer); });
+  }
+
+  /* ---------- Amit's closet: outfits & stream trails ---------- */
+  function buildCosmetics() {
+    const st = Store.state;
+    const pts = st.points || 0;
+    if (el.outfitsPoints) el.outfitsPoints.textContent = fmtInt(pts);
+    function cardHtml(item, kind, equipped, unlocked) {
+      const cost = item.cost || 0;
+      const pct = cost > 0 ? Math.max(0, Math.min(100, Math.round((pts / cost) * 100))) : 100;
+      const costHtml = unlocked
+        ? '<span class="cc-cost free">' + (cost > 0 ? '✓ Unlocked' : '✓ Free') + '</span>'
+        : '<span class="cc-cost">🔒 ' + fmtInt(cost) + ' pts · ' + fmtInt(Math.min(pts, cost)) + '/' + fmtInt(cost) + '</span>' +
+          '<span class="cc-bar"><i style="--p:' + pct + '%"></i></span>';
+      return '<button class="cosmetic-card' + (equipped ? ' equipped' : '') + (unlocked ? '' : ' locked') + '" type="button"' +
+        ' data-kind="' + kind + '" data-id="' + item.id + '" aria-pressed="' + (equipped ? 'true' : 'false') + '"' +
+        (unlocked ? '' : ' aria-disabled="true"') + '>' +
+        '<span class="cc-badge" style="--cc:' + (item.color || '#2d6a8a') + '">' + (item.badge || '★') + '</span>' +
+        '<span class="cc-body"><span class="cc-title"><b>' + item.name + '</b>' +
+        (equipped ? '<em class="cc-state">EQUIPPED</em>' : '') + '</span>' +
+        '<small>' + (item.sub || '') + '</small>' + costHtml + '</span></button>';
+    }
+    if (el.outfitList) {
+      let html = '';
+      (UP.OUTFITS || []).forEach(function (o) { html += cardHtml(o, 'outfit', st.outfit === o.id, Store.outfitUnlocked(o.id)); });
+      el.outfitList.innerHTML = html;
+    }
+    if (el.trailList) {
+      let html = '';
+      (UP.TRAILS || []).forEach(function (tr) { html += cardHtml(tr, 'trail', st.trail === tr.id, Store.trailUnlocked(tr.id)); });
+      el.trailList.innerHTML = html;
+    }
+  }
+  function findCosmetic(kind, id) {
+    const list = kind === 'outfit' ? (UP.OUTFITS || []) : (UP.TRAILS || []);
+    for (let i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function openOutfits() {
+    buildCosmetics();
+    state.modal = 'outfits';
+    showEl(el.outfitsScreen);
+  }
+  function closeOutfits() {
+    hideEl(el.outfitsScreen);
+    if (state.modal === 'outfits') state.modal = null;
+  }
+
   /* ---------- canvas fitting ---------- */
   function fitCanvas() {
     if (state.screen !== 'game') return;
@@ -142,7 +278,7 @@
     'Hold FIRE for surgical bursts.',
     'Trust the dotted arc.',
     'Bank shots off mirrors and trays.',
-    '18 levels. One golden throne.'
+    '40 levels. One golden throne.'
   ];
   const ATTRACT_ANGLE = 24, ATTRACT_POWER = 0.86;
 
@@ -382,6 +518,9 @@
       state.endless.rounds += 1;
       const info = Store.recordEndless(state.endless.score, state.endless.rounds);
       state.endless.newBest = state.endless.newBest || info.newBest;
+      state.endless.pointsAwarded = (state.endless.pointsAwarded || 0) + (info.pointsAwarded || 0);
+      if (info.newOutfits && info.newOutfits.length) state.endless.newOutfits = (state.endless.newOutfits || []).concat(info.newOutfits);
+      if (info.newTrails && info.newTrails.length) state.endless.newTrails = (state.endless.newTrails || []).concat(info.newTrails);
       updateScoreChip();
     }
   }
@@ -458,9 +597,11 @@
     let info = null;
     if (won) info = Store.recordLevel(id, stars, { time: eng.time, spill: eng.spill });
     const chapter = (level.chapter || '').toUpperCase();
+    const maxLevel = Store.LEVEL_COUNT || UP.LEVEL_COUNT || UP.LEVELS.length;
+    const isFinal = !!level.finalLevel || id === UP.FINAL_LEVEL_ID;
     el.resultKicker.textContent = 'LEVEL ' + pad2(id) + ' · ' + level.name.toUpperCase();
     if (won) {
-      el.resultRibbon.textContent = id === 18 ? 'FINAL BOSS DOWN' : (stars === 3 ? 'PERFECT POUR' : 'LEVEL CLEAR');
+      el.resultRibbon.textContent = isFinal ? 'FINAL BOSS DOWN' : (stars === 3 ? 'PERFECT POUR' : 'LEVEL CLEAR');
       if (stars === 3) { el.resultTitle.textContent = 'BULLSEYE!'; el.resultSubtitle.textContent = 'Surgical aim. Not a drop out of place.'; }
       else if (stars === 2) { el.resultTitle.textContent = 'FLUSHED WITH FLAIR!'; el.resultSubtitle.textContent = 'A confident pour — just a few splashes to polish.'; }
       else { el.resultTitle.textContent = 'LEVEL CLEAR!'; el.resultSubtitle.textContent = 'It was not pretty, but the bowl is full!'; }
@@ -482,16 +623,19 @@
       statHtml('i-star', 'gold', 'BEST RATING', bestStars + ' / 3');
     const notes = [];
     if (won && info) {
-      if (info.firstClear && info.unlockedNext && id < 18) notes.push('Level ' + info.unlockedNext + ' unlocked — ' + UP.getLevel(info.unlockedNext).name + '!');
+      if (info.pointsAwarded) notes.push('+' + fmtInt(info.pointsAwarded) + ' Aim Points earned — ' + fmtInt(info.points) + ' total.');
+      if (info.firstClear && info.unlockedNext && id < maxLevel) notes.push('Level ' + info.unlockedNext + ' unlocked — ' + UP.getLevel(info.unlockedNext).name + '!');
       if (info.endlessJustUnlocked) notes.push('Endless Arcade unlocked! Find it on the title screen.');
-      if (id === 18 && info.allClearedNow) notes.push('Crown claimed — all 18 levels cleared with ' + info.totalStars + ' / 54 stars!');
+      (info.newOutfits || []).forEach(function (o) { notes.push('New outfit unlocked: ' + o.name + '! Equip it from Outfits & Trails.'); });
+      (info.newTrails || []).forEach(function (tr) { notes.push('New stream trail unlocked: ' + tr.name + '! Equip it from Outfits & Trails.'); });
+      if (isFinal && info.allClearedNow) notes.push('Crown claimed — all ' + maxLevel + ' levels cleared with ' + info.totalStars + ' / ' + Store.TOTAL_STARS + ' stars!');
     }
     if (notes.length) {
       el.resultUnlock.innerHTML = '<svg><use href="#i-sparkle"></use></svg><span>' + notes.join('<br>') + '</span>';
       el.resultUnlock.classList.remove('is-hidden');
     }
     const nextId = id + 1;
-    const hasNext = won && nextId <= 18;
+    const hasNext = won && nextId <= maxLevel;
     let html = '';
     if (won) {
       if (hasNext) html += actionBtn('next', 'NEXT LEVEL · ' + pad2(nextId), 'i-next', 'btn-primary', true);
@@ -574,7 +718,15 @@
       mode: 'endless-final', won: wonRun, stars: 0, newBest: !!e.newBest,
       score: e.score, rounds: e.rounds, topRound: e.topRound || 0
     };
+    let unlockNotes = [];
     if (info.newBest) { sound.unlockJingle(); }
+    if (e.pointsAwarded) unlockNotes.push('+' + fmtInt(e.pointsAwarded) + ' Aim Points banked from personal bests!');
+    (e.newOutfits || []).forEach(function (o) { unlockNotes.push('New outfit unlocked: ' + o.name + '!'); });
+    (e.newTrails || []).forEach(function (tr) { unlockNotes.push('New stream trail unlocked: ' + tr.name + '!'); });
+    if (unlockNotes.length) {
+      el.resultUnlock.innerHTML = '<svg><use href="#i-sparkle"></use></svg><span>' + unlockNotes.join('<br>') + '</span>';
+      el.resultUnlock.classList.remove('is-hidden');
+    }
     showResultScreen();
   }
 
@@ -644,7 +796,7 @@
     el.canvas.classList.remove('is-dragging', 'is-firing');
     el.windChip.classList.remove('gust');
     el.aimBadge.classList.remove('dim');
-    hideEl(el.resultScreen); hideEl(el.pauseScreen); hideEl(el.levelSelect); hideEl(el.titleScreen);
+    hideEl(el.resultScreen); hideEl(el.pauseScreen); hideEl(el.levelSelect); hideEl(el.titleScreen); hideEl(el.outfitsScreen);
     showEl(el.gameScreen);
     blurActive();
     state.screen = 'game'; state.modal = null;
@@ -678,7 +830,8 @@
   }
 
   function startLevel(id) {
-    id = clamp(id | 0, 1, 18);
+    const maxLevel = Store.LEVEL_COUNT || UP.LEVEL_COUNT || UP.LEVELS.length || 40;
+    id = clamp(id | 0, 1, maxLevel);
     const level = UP.getLevel(id);
     state.mode = 'campaign'; state.levelId = id; state.endless = null;
     const engine = new UP.Engine(level, { seed: 1000 + id * 37 });
@@ -839,9 +992,12 @@
     const all = Store.allCleared();
     if (el.playLabel) el.playLabel.textContent = 'PLAY · LEVEL ' + pad2(next);
     if (el.playKicker) el.playKicker.textContent = all ? 'ALL CLEARED · REPLAY' : (stars === 0 ? 'START YOUR RUN' : 'CONTINUE YOUR RUN');
-    if (el.statCleared) el.statCleared.textContent = cleared + '/18';
-    if (el.statStars) el.statStars.textContent = stars + '/54';
+    if (el.statCleared) el.statCleared.textContent = cleared + '/' + Store.LEVEL_COUNT;
+    if (el.statStars) el.statStars.textContent = stars + '/' + Store.TOTAL_STARS;
+    if (el.statPoints) el.statPoints.textContent = fmtInt(st.points || 0);
     if (el.statEndless) el.statEndless.textContent = fmtInt(st.endlessBest);
+    if (el.levelsSub) el.levelsSub.textContent = '1–' + Store.LEVEL_COUNT;
+    if (el.outfitsSub) el.outfitsSub.textContent = 'Style Amit · ' + fmtInt(st.points || 0) + ' pts';
     const unlocked = !!st.endlessUnlocked;
     el.btnEndless.classList.toggle('is-locked', !unlocked);
     el.btnEndless.setAttribute('aria-disabled', unlocked ? 'false' : 'true');
@@ -853,7 +1009,7 @@
   function goTitle() {
     cancelInputs();
     clearResultTimers();
-    hideEl(el.gameScreen); hideEl(el.levelSelect); hideEl(el.pauseScreen); hideEl(el.resultScreen);
+    hideEl(el.gameScreen); hideEl(el.levelSelect); hideEl(el.pauseScreen); hideEl(el.resultScreen); hideEl(el.outfitsScreen);
     showEl(el.titleScreen);
     blurActive();
     state.screen = 'title'; state.modal = null; state.paused = false; state.roundEnding = false; state.endAt = 0;
@@ -1002,9 +1158,12 @@
     A.drawToilet(ctx, engine, t, theme);
     if (opts.hud !== false) A.drawToiletHud(ctx, engine, t, theme);
     A.drawPuddle(ctx, fx.puddleX, engine.spill, level.spillLimit, t, theme, fx.splashes);
-    A.drawDroplets(ctx, engine.droplets, t);
+    const trailStyle = (Store && Store.state && Store.state.trail) || 'gold';
+    const outfitStyle = (Store && Store.state && Store.state.outfit) || 'olive';
+    A.drawDroplets(ctx, engine.droplets, t, trailStyle);
     A.drawCharacter(ctx, characterStateFor(engine), t, engine.stateTime, {
-      pressure: engine.effectivePressure(), wind: engine.wind, loseReason: engine.loseReason
+      pressure: engine.effectivePressure(), wind: engine.wind, loseReason: engine.loseReason,
+      outfit: outfitStyle
     });
     A.drawShowerCurtain(ctx, engine, t, theme);
     A.drawWindArrows(ctx, engine, t, theme);
@@ -1192,8 +1351,12 @@
   function onKeyDown(e) {
     const k = e.key;
     if (k === 'm' || k === 'M') { e.preventDefault(); unlockAudio(); toggleMute(); return; }
+    if ((k === 'c' || k === 'C') && state.screen === 'game' && (state.modal === null || state.modal === 'pause')) {
+      e.preventDefault(); unlockAudio(); sound.click(); toggleReels(); return;
+    }
     if (state.screen === 'title') {
       if (k === 'Escape' && state.modal === 'levels') { e.preventDefault(); sound.back(); closeLevels(); return; }
+      if (k === 'Escape' && state.modal === 'outfits') { e.preventDefault(); sound.back(); closeOutfits(); return; }
       if ((k === 'Enter' || k === ' ' || k === 'Spacebar') && !state.modal) {
         const ae = doc.activeElement;
         if (!ae || ae.tagName !== 'BUTTON') { e.preventDefault(); unlockAudio(); startFromPlay(); }
@@ -1249,6 +1412,7 @@
   function handleEscape() {
     if (state.modal === 'pause') { sound.back(); closePause(); }
     else if (state.modal === 'levels') { sound.back(); closeLevels(); }
+    else if (state.modal === 'outfits') { sound.back(); closeOutfits(); }
     else if (state.modal === null) { sound.click(); openPause(); }
   }
 
@@ -1257,6 +1421,7 @@
   function handleBack() {
     if (state.modal === 'pause') { sound.back(); closePause(); return 'handled'; }
     if (state.modal === 'levels') { sound.back(); closeLevels(); return 'handled'; }
+    if (state.modal === 'outfits') { sound.back(); closeOutfits(); return 'handled'; }
     if (state.screen === 'game') {
       if (state.modal === 'result') { sound.back(); goTitle(); return 'handled'; }
       if (state.modal === null) { sound.click(); openPause(); return 'handled'; }
@@ -1270,6 +1435,31 @@
   function bindEvents() {
     el.btnPlay.addEventListener('click', function () { unlockAudio(); startFromPlay(); });
     el.btnLevels.addEventListener('click', function () { unlockAudio(); sound.click(); openLevels('title'); });
+    if (el.btnOutfits) el.btnOutfits.addEventListener('click', function () { unlockAudio(); sound.click(); openOutfits(); });
+    if (el.btnOutfitsBack) el.btnOutfitsBack.addEventListener('click', function () { sound.back(); closeOutfits(); });
+    if (el.outfitsScreen) el.outfitsScreen.addEventListener('click', function (e) {
+      if (e.target === el.outfitsScreen) { sound.back(); closeOutfits(); return; }
+      const card = e.target && e.target.closest ? e.target.closest('.cosmetic-card') : null;
+      if (!card) return;
+      const kind = card.getAttribute('data-kind'), id = card.getAttribute('data-id');
+      if (!id || !kind) return;
+      unlockAudio();
+      const item = findCosmetic(kind, id);
+      if (card.classList.contains('locked')) {
+        sound.back();
+        showToast('Earn more Aim Points to unlock ' + (item ? item.name : 'this style') + '!', 1900);
+        return;
+      }
+      const ok = kind === 'outfit' ? Store.selectOutfit(id) : Store.selectTrail(id);
+      if (ok) {
+        sound.click();
+        buildCosmetics();
+        refreshTitle();
+        showToast((kind === 'outfit' ? 'Outfit equipped: ' : 'Stream trail equipped: ') + (item ? item.name : id), 1500);
+      }
+    });
+    if (el.updateBanner) el.updateBanner.addEventListener('click', function () { openUpdateUrl(); });
+    if (el.btnReels) el.btnReels.addEventListener('click', function () { unlockAudio(); sound.click(); toggleReels(); });
     el.btnEndless.addEventListener('click', function () {
       unlockAudio();
       if (Store.state.endlessUnlocked) { sound.start(); startEndless(); }
@@ -1381,13 +1571,15 @@
   function boot() {
     Store.load();
     applyMuteUI();
+    applyReelsUI();
     refreshTitle();
-    hideEl(el.gameScreen); hideEl(el.levelSelect); hideEl(el.pauseScreen); hideEl(el.resultScreen);
+    hideEl(el.gameScreen); hideEl(el.levelSelect); hideEl(el.pauseScreen); hideEl(el.resultScreen); hideEl(el.outfitsScreen);
     showEl(el.titleScreen);
     state.screen = 'title'; state.modal = null;
     state.fx = makeFx();
     bindEvents();
     initAttract();
+    checkForUpdate();
     root.requestAnimationFrame(function () { fitHero(); });
     root.requestAnimationFrame(frame);
   }
@@ -1397,7 +1589,11 @@
     state: state, startLevel: startLevel, startEndless: startEndless, startEndlessRound: startEndlessRound,
     restartLevel: restartLevel, openPause: openPause, closePause: closePause, openLevels: openLevels,
     closeLevels: closeLevels, goTitle: goTitle, refreshTitle: refreshTitle, fitCanvas: fitCanvas,
-    handleBack: handleBack
+    handleBack: handleBack,
+    openOutfits: openOutfits, closeOutfits: closeOutfits, buildCosmetics: buildCosmetics,
+    toggleReels: toggleReels, applyReelsUI: applyReelsUI,
+    checkForUpdate: checkForUpdate, showUpdateBanner: showUpdateBanner, openUpdateUrl: openUpdateUrl,
+    isNewerVersion: isNewerVersion
   };
 
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot);

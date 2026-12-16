@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  APK_NAME: UrinightPro-v1.0.apk
+  APK_NAME: UrinightPro-v1.1.apk
 
 jobs:
   build-apk:
@@ -56,6 +56,9 @@ jobs:
 
       - name: Run game logic checks
         run: npm run check
+
+      - name: Verify all 40 levels are winnable (skilled-player oracle)
+        run: node tools/oracle.js
 
       - name: Sync web game into the Android project
         run: npm run sync:android
@@ -117,10 +120,10 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: UrinightPro-v1.0-apk
+          name: UrinightPro-v1.1-apk
           path: |
-            dist/UrinightPro-v1.0.apk
-            dist/UrinightPro-v1.0.apk.sha256
+            dist/UrinightPro-v1.1.apk
+            dist/UrinightPro-v1.1.apk.sha256
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -128,32 +131,38 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="v1.0"
+          TAG="v1.1"
           NOTES=$(cat <<'EOF'
-          ## Urinight Pro: Bathroom Aim Master — Android v1.0
+          ## Urinight Pro: Bathroom Aim Master — Android v1.1 (Amit Edition)
 
-          The complete 18-level campaign plus Endless Arcade, wrapped in a landscape, full-screen native Android shell with a hardware-accelerated WebView.
+          **Amit Edition: 40 Levels + Auto-Update Ready.** Meet Amit — thick wavy black hair, slit brow, trimmed mustache, soul patch, stud earring, olive overshirt over a red tee and rudraksha beads — starring in a huge new campaign.
+
+          ### What's new in v1.1
+          - **Amit Edition protagonist:** all-new caricature hero with aiming sweat, win pose with pixel sunglasses and callouts ("AMIT SNIPER!", "ARRE BHAI BHAI!", "MICHAEL PEE JORDAN!"), shock and dizzy faces.
+          - **40 handcrafted levels across 10 chapters:** dual crosswinds + moving timed lids (19–24), multi-fan turbulence + narrow golden Pro Bowls (25–30), double-ricochet mirror + trampoline trick shots behind shower curtains (31–35), and grand boss stages (36–40) ending with the **Ultimate Amit Championship Bowl**.
+          - **Seamless in-app updates:** title screen checks GitHub Releases for a newer version and shows a one-tap "NEW UPDATE AVAILABLE! Tap to Download Latest APK" banner (works silently offline).
+          - **Unlockable style:** Golden King Amit at 8,000 pts, Astronaut Amit at 20,000 pts, Neon & Fire stream trails at 4,000 / 12,000 pts — earned by clearing levels and beating Endless bests.
+          - **Clean Reels Mode:** one tap (or `C`) hides extra HUD buttons for clean YouTube Shorts / Instagram Reels capture.
+          - **Same signing key:** installs straight over v1.0 — no uninstall, progress and stars kept.
 
           ### Download
-          - **UrinightPro-v1.0.apk** — signed release APK, Android 8.0+ (API 26+), works fully offline.
+          - **UrinightPro-v1.1.apk** — signed release APK, Android 8.0+ (API 26+), works offline.
 
-          ### Install
-          1. Download the APK on your Android phone.
+          ### Install / Update
+          1. Tap "Download Latest APK" from v1.0, or download the APK below.
           2. If prompted, allow "Install unknown apps" for your browser or file manager.
-          3. Open the APK and install. No network connection is needed to play.
+          3. Open the APK and install. Progress and stars carry over.
 
-          > If you installed an earlier build signed with a different key, uninstall it first.
-
-          SHA-256 checksum: **UrinightPro-v1.0.apk.sha256**
+          SHA-256 checksum: **UrinightPro-v1.1.apk.sha256**
           EOF
           )
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "dist/$APK_NAME" "dist/$APK_NAME.sha256" --clobber
-            gh release edit "$TAG" --title "Urinight Pro v1.0 — Android APK" --notes "$NOTES" --latest
+            gh release edit "$TAG" --title "Urinight Pro v1.1 — Amit Edition (40 Levels)" --notes "$NOTES" --latest
           else
             gh release create "$TAG" "dist/$APK_NAME" "dist/$APK_NAME.sha256" \
               --target "$GITHUB_SHA" \
-              --title "Urinight Pro v1.0 — Android APK" \
+              --title "Urinight Pro v1.1 — Amit Edition (40 Levels)" \
               --notes "$NOTES" \
               --latest
           fi

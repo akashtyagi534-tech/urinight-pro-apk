@@ -33,7 +33,16 @@ const Store = require(path.join(WEB, 'js/storage.js'));
 const W = UP.WORLD;
 
 /* 3. level data */
-eq(UP.LEVELS.length, 18, '18 campaign levels');
+eq(UP.LEVELS.length, 40, '40 campaign levels');
+eq(UP.LEVEL_COUNT, UP.LEVELS.length, 'dynamic LEVEL_COUNT matches LEVELS.length');
+eq(UP.FINAL_LEVEL_ID, UP.LEVEL_COUNT, 'FINAL_LEVEL_ID is the last level');
+eq(UP.TOTAL_STARS, UP.LEVEL_COUNT * 3, 'TOTAL_STARS scales with level count');
+eq(UP.APP_VERSION, '1.1.0', 'APP_VERSION is 1.1.0');
+ok(UP.APP_EDITION.indexOf('Amit') >= 0, 'edition is Amit Edition');
+ok(/repos\/[^/]+\/[^/]+\/releases\/latest$/.test(UP.UPDATE_API), 'update API points at latest release');
+ok(Array.isArray(UP.OUTFITS) && UP.OUTFITS.length >= 3, 'outfits defined');
+ok(UP.OUTFITS.some(function (o) { return o.cost === 8000; }) && UP.OUTFITS.some(function (o) { return o.cost === 20000; }), 'golden outfit at 8000 and astronaut at 20000');
+ok(Array.isArray(UP.TRAILS) && UP.TRAILS.length >= 3, 'trails defined');
 UP.LEVELS.forEach(function (l, i) {
   eq(l.id, i + 1, 'level id order ' + (i + 1));
   ok(typeof l.name === 'string' && l.name.length > 2, 'L' + l.id + ' name');
@@ -50,6 +59,41 @@ ok(UP.getLevel(15).mirrors.length === 2, 'L15 has two mirrors');
 [16, 17, 18].forEach(function (id) { const l = UP.getLevel(id); ok(l.proBowl && l.boss && l.sway > 0, 'L' + id + ' is a Pro Bowl boss'); });
 ok(UP.getLevel(16).toiletX === 1055 && UP.getLevel(17).toiletX === 1115 && UP.getLevel(18).toiletX === 1160, 'boss toilet positions');
 ok(UP.getLevel(18).move && UP.getLevel(18).lid.mode === 'timed' && UP.getLevel(18).bouncers.length === 1, 'L18 has all mechanics');
+/* 19-24: dual crosswinds + moving timed lids */
+for (let id = 19; id <= 24; id++) {
+  const l = UP.getLevel(id);
+  ok(l.wind2 && l.wind2.amp > 0 && l.wind2.base !== 0, 'L' + id + ' has a second wind');
+  ok(l.move && l.move.amp > 0 && l.lid.mode === 'timed', 'L' + id + ' has moving timed lid');
+  ok(UP.CHAPTERS.some(function (c) { return id >= c.from && id <= c.to; }), 'L' + id + ' belongs to a chapter');
+}
+/* 25-30: multi-fan turbulence + narrow Pro Bowl rims */
+for (let id = 25; id <= 30; id++) {
+  const l = UP.getLevel(id);
+  ok(l.proBowl && Array.isArray(l.fans) && l.fans.length >= 2, 'L' + id + ' Pro Bowl with multi-fan turbulence');
+  ok(l.fans.some(function (f) { return f.type === 'exhaust'; }) && l.fans.some(function (f) { return f.type === 'pedestal'; }), 'L' + id + ' fan combo includes exhaust + pedestal');
+}
+ok(UP.getLevel(30).boss && UP.getLevel(30).sway > 0, 'L30 is a boss stage');
+/* 31-35: double-ricochet trick shots behind shower curtains */
+for (let id = 31; id <= 35; id++) {
+  const l = UP.getLevel(id);
+  ok(l.shower && l.mirrors.length >= 1 && l.bouncers.length >= 1, 'L' + id + ' has shower + mirror/tray + bouncer');
+  ok(l.bouncers.some(function (b) { return b.kind === 'mat' || b.kind === 'sign' || b.type === 'mat' || b.type === 'sign'; }), 'L' + id + ' has a floor bouncer');
+}
+/* 36-40: grand boss stages */
+for (let id = 36; id <= 40; id++) {
+  const l = UP.getLevel(id);
+  ok(l.proBowl && l.boss && l.sway > 0, 'L' + id + ' is a grand boss stage');
+}
+ok(UP.getLevel(36).move && UP.getLevel(36).move.amp > 0, 'L36 has a moving wheel toilet');
+ok(UP.getLevel(37).wind.amp >= 80 && UP.getLevel(37).move, 'L37 has shifting mid-stream winds');
+ok(UP.getLevel(38).sway >= 1.8 && UP.getLevel(38).bouncers.length > 0, 'L38 is earthquake-dizzy mode');
+ok(UP.getLevel(39).wind2 && UP.getLevel(39).wind2.amp > 0, 'L39 has dual shifting winds');
+const finalLvl = UP.getLevel(40);
+ok(finalLvl.id === 40 && finalLvl.finalLevel === true, 'L40 flagged as finalLevel');
+ok(finalLvl.name.indexOf('Ultimate Amit Championship Bowl') >= 0, 'L40 is the Ultimate Amit Championship Bowl');
+ok(finalLvl.platform && finalLvl.platform.label === 'AMIT BOWL', 'L40 platform label AMIT BOWL');
+ok(finalLvl.wind2 && finalLvl.bouncers.length > 0 && finalLvl.fans && finalLvl.fans.length > 0, 'L40 combines wind, bouncer and fan');
+ok(UP.CHAPTERS.length === 10 && UP.CHAPTERS[9].to === 40, '10 chapters cover all 40 levels');
 
 /* 4. endless generator */
 for (let round = 1; round <= 30; round++) {
@@ -167,13 +211,102 @@ Store.setMuted(true); Store.load();
 eq(Store.state.mute, true, 'mute persisted');
 mem[Store.KEY] = JSON.stringify({ unlocked: 99, stars: { 1: 99, 2: -3, 4: 2 }, endlessBest: -50 });
 Store.load();
-eq(Store.state.unlocked, 18, 'unlocked clamped to 18');
+eq(Store.state.unlocked, 40, 'unlocked clamped to 40');
 eq(Store.state.stars[1], 3, 'stars clamped to 3');
 eq(Store.state.stars[2], undefined, 'negative stars dropped');
 eq(Store.state.stars[4], 2, 'valid stars kept');
 eq(Store.state.endlessBest, 0, 'negative endless best clamped');
-eq(Store.state.unlocked, 18, 'unlocked derived from stars kept consistent');
+eq(Store.state.unlocked, 40, 'unlocked derived from stars kept consistent');
+eq(Store.state.points, 750, 'v1 save without points migrates from stars*150 + endlessBest');
+eq(Store.state.outfit, 'olive', 'default outfit olive');
+eq(Store.state.trail, 'gold', 'default trail gold');
 Store.reset();
+
+/* 6b. dynamic level scaling: a different level count needs no code changes */
+(function () {
+  const um = require('module');
+  const storagePath = require.resolve(path.join(WEB, 'js/storage.js'));
+  const savedCount = UP.LEVEL_COUNT, savedFinal = UP.FINAL_LEVEL_ID, savedStars = UP.TOTAL_STARS;
+  delete require.cache[storagePath];
+  UP.LEVEL_COUNT = 75; UP.FINAL_LEVEL_ID = 75; UP.TOTAL_STARS = 225;
+  const BigStore = require(storagePath);
+  eq(BigStore.LEVEL_COUNT, 75, 'storage adapts to 75-level engine');
+  eq(BigStore.TOTAL_STARS, 225, 'star total scales to 225');
+  BigStore.reset();
+  mem[BigStore.KEY] = JSON.stringify({ unlocked: 999, stars: { 75: 3 }, points: 0 });
+  BigStore.load();
+  eq(BigStore.state.unlocked, 75, 'unlocked clamped to dynamic level count');
+  eq(BigStore.state.stars[75], 3, 'star storage keeps level 75');
+  eq(BigStore.clearedCount(), 1, 'cleared count dynamic');
+  BigStore.reset();
+  BigStore.state.unlocked = 75;
+  const bi = BigStore.recordLevel(75, 3);
+  ok(bi.allClearedNow === false && BigStore.state.unlocked === 75, 'clearing last level does not overflow dynamic cap');
+  delete require.cache[storagePath];
+  UP.LEVEL_COUNT = savedCount; UP.FINAL_LEVEL_ID = savedFinal; UP.TOTAL_STARS = savedStars;
+  require(storagePath);
+  mem[Store.KEY] = null; Store.load();
+})();
+
+/* 6c. lifetime Aim Points, outfits and stream trails */
+(function () {
+  Store.reset();
+  eq(Store.state.points, 0, 'fresh save has 0 aim points');
+  ok(Store.outfitUnlocked('olive') && !Store.outfitUnlocked('golden') && !Store.outfitUnlocked('astronaut'), 'outfit unlock thresholds');
+  ok(Store.trailUnlocked('gold') && !Store.trailUnlocked('neon') && !Store.trailUnlocked('fire'), 'trail unlock thresholds');
+  ok(!Store.selectOutfit('golden'), 'locked outfit cannot be equipped');
+  ok(!Store.selectTrail('neon'), 'locked trail cannot be equipped');
+  let r = Store.recordLevel(1, 2);
+  eq(r.pointsAwarded, 400, 'first clear 2 stars awards 100 + 300 points');
+  r = Store.recordLevel(1, 2);
+  eq(r.pointsAwarded, 0, 'replay with same stars awards no points');
+  r = Store.recordLevel(1, 3);
+  eq(r.pointsAwarded, 150, 'improving by one star awards 150 points');
+  r = Store.addPoints(3450);
+  eq(r.points, 4000, 'addPoints accumulates to 4000');
+  ok(r.newOutfits.length === 0 && r.newTrails.length === 1 && r.newTrails[0].id === 'neon', 'neon trail unlocks at 4000');
+  ok(Store.selectTrail('neon') && Store.state.trail === 'neon', 'unlocked trail can be equipped');
+  r = Store.addPoints(4000);
+  eq(r.points, 8000, 'points reach 8000');
+  ok(r.newOutfits.length === 1 && r.newOutfits[0].id === 'golden', 'golden outfit unlocks at 8000');
+  ok(Store.selectOutfit('golden') && Store.state.outfit === 'golden', 'golden outfit equips');
+  Store.load();
+  ok(Store.state.outfit === 'golden' && Store.state.trail === 'neon' && Store.state.points === 8000, 'points/outfit/trail persist');
+  r = Store.addPoints(12000);
+  eq(r.points, 20000, 'points reach 20000');
+  ok(r.newOutfits.some(function (o) { return o.id === 'astronaut'; }) && r.newTrails.some(function (t) { return t.id === 'fire'; }), 'astronaut outfit + fire trail unlock at 20000');
+  // corrupt save: equipped items above earned points fall back
+  mem[Store.KEY] = JSON.stringify({ version: 2, points: 100, outfit: 'astronaut', trail: 'fire', unlocked: 1, stars: {} });
+  Store.load();
+  eq(Store.state.outfit, 'olive', 'unaffordable saved outfit falls back');
+  eq(Store.state.trail, 'gold', 'unaffordable saved trail falls back');
+  mem[Store.KEY] = JSON.stringify({ version: 2, points: 500, outfit: 'nope', trail: 'nope', unlocked: 1, stars: {} });
+  Store.load();
+  eq(Store.state.outfit, 'olive', 'unknown outfit falls back');
+  eq(Store.state.trail, 'gold', 'unknown trail falls back');
+  // endless personal bests bank points into lifetime total
+  Store.reset();
+  r = Store.recordEndless(1200, 3);
+  eq(r.pointsAwarded, 1200, 'endless best awards aim points');
+  ok(r.newOutfits.length === 0, '1200 points not enough for outfit');
+  r = Store.recordEndless(5000, 4);
+  eq(r.pointsAwarded, 3800, 'new endless best awards only the difference');
+  eq(Store.state.points, 5000, 'lifetime points total 5000');
+  ok(r.newTrails.some(function (t) { return t.id === 'neon'; }), 'neon trail unlocks from endless best');
+  r = Store.recordEndless(4000, 5);
+  eq(r.pointsAwarded, 0, 'lower endless score awards no points');
+  // campaign full clear (all 40 x 3 stars) can reach 20,000+
+  Store.reset();
+  let total = 0;
+  for (let i = 1; i <= UP.LEVEL_COUNT; i++) total += Store.recordLevel(i, 3).pointsAwarded;
+  eq(total, UP.LEVEL_COUNT * 550, '3-starring every level awards 550 per level');
+  ok(total >= 22000 && Store.outfitUnlocked('astronaut'), 'campaign play reaches the 20,000-point astronaut outfit');
+  // reels mode persistence
+  eq(Store.state.reels, false, 'reels mode defaults off');
+  Store.setReels(true); Store.load();
+  eq(Store.state.reels, true, 'reels mode persisted');
+  Store.reset();
+})();
 
 /* 7. static HTML/asset wiring */
 const html = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8');
@@ -186,9 +319,26 @@ const css = fs.readFileSync(path.join(WEB, 'css/styles.css'), 'utf8');
 ok(!/url\(\s*['"]?https?:/i.test(css), 'styles.css has no remote urls');
 const game = fs.readFileSync(path.join(WEB, 'js/game.js'), 'utf8');
 ok(!/TODO|FIXME|placeholder/i.test(game), 'game.js has no TODO/placeholder leftovers');
-['gameScreen', 'titleScreen', 'levelSelect', 'pauseScreen', 'resultScreen', 'gameCanvas', 'heroCanvas', 'fireBtn', 'resultActions', 'globalToast'].forEach(function (id) {
+['gameScreen', 'titleScreen', 'levelSelect', 'pauseScreen', 'resultScreen', 'gameCanvas', 'heroCanvas', 'fireBtn', 'resultActions', 'globalToast', 'updateBanner', 'btnOutfits', 'outfitsScreen', 'outfitList', 'trailList', 'btnReels', 'editionBadge', 'statPoints'].forEach(function (id) {
   ok(html.indexOf('id="' + id + '"') >= 0, 'index.html has #' + id);
 });
+ok(html.indexOf('AMIT EDITION') >= 0, 'index.html carries the AMIT EDITION branding');
+ok(html.indexOf('1–40') >= 0, 'index.html level select advertises 1–40');
+ok(html.indexOf('0 / 120') >= 0, 'index.html star total defaults to 0 / 120');
+ok(!/id === 18|id < 18|<= 18|clamp\([^)]*18\)|cleared \+ '\/18'|\/54/.test(game), 'game.js has no hardcoded 18-level / 54-star caps');
+ok(/Store\.LEVEL_COUNT/.test(game) && /Store\.TOTAL_STARS/.test(game), 'game.js reads dynamic level count and star total from Store');
+ok(/checkForUpdate/.test(game) && /UPDATE_API/.test(game) && /\.apk/.test(game), 'game.js wires update check + APK link');
+ok(!/\b18\b/.test(fs.readFileSync(path.join(WEB, 'js/storage.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')), 'storage.js has no hardcoded 18 cap');
+const artChar = fs.readFileSync(path.join(WEB, 'js/art-character.js'), 'utf8');
+['mustache', 'soulPatch', 'rudrakshaNecklace', 'pixelSunglasses', 'sneaker', 'foreheadSweat', 'golden', 'astronaut'].forEach(function (tok) {
+  ok(artChar.indexOf(tok) >= 0, 'art-character.js includes ' + tok);
+});
+['AMIT SNIPER!', 'ARRE BHAI BHAI!', 'MICHAEL PEE JORDAN!'].forEach(function (line) {
+  ok(artChar.indexOf(line) >= 0, 'art-character.js win callout: ' + line);
+});
+const artProps = fs.readFileSync(path.join(WEB, 'js/art-props.js'), 'utf8');
+ok(/neon/.test(artProps) && /fire/.test(artProps), 'art-props.js supports neon + fire stream trails');
+ok(/reels-mode/.test(css) && /update-banner/.test(css) && /cosmetic-card/.test(css), 'styles.css has reels mode, update banner and outfit cards');
 
 console.log('Checks: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

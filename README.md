@@ -1,14 +1,16 @@
-# Urinight Pro: Bathroom Aim Master
+# Urinight Pro: Bathroom Aim Master — Amit Edition (v1.1)
 
 A complete 2D cartoon physics trajectory game for the browser and Android — HTML5 Canvas, vanilla JavaScript and responsive CSS, with zero runtime dependencies, zero external assets and synthesized Web Audio sound effects.
 
-Aim a golden stream across a glossy tiled bathroom, beat gravity, wind, rolling toilets, timed lids, fans, wet-floor bouncers and mirrors, and fill the bowl to 100% before the stream runs dry or the floor floods.
+Aim a golden stream across a glossy tiled bathroom, beat gravity, wind, rolling toilets, timed lids, fans, wet-floor bouncers and mirrors, and fill the bowl to 100% before the stream runs dry or the floor floods. **Amit Edition** stars a caricature hero (Amit), a **40-level** campaign across 10 chapters, unlockable outfits and stream trails, Clean Reels Mode, and a built-in update checker.
 
 ## Download the Android APK
 
 - **Latest release:** <https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/latest>
-- **Direct APK (v1.0):** <https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v1.0/UrinightPro-v1.0.apk>
-- **SHA-256 checksum:** <https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v1.0/UrinightPro-v1.0.apk.sha256>
+- **Direct APK (v1.1 — Amit Edition):** <https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v1.1/UrinightPro-v1.1.apk>
+- **SHA-256 checksum:** <https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v1.1/UrinightPro-v1.1.apk.sha256>
+
+**Updating from v1.0:** v1.1 is signed with the same release key, so it installs straight over v1.0 — no uninstall and no lost stars or progress. Inside the app, the title screen checks GitHub Releases and shows a glowing **“🚀 NEW UPDATE AVAILABLE! Tap to Download Latest APK”** banner whenever a newer version is published (it fails silently when offline).
 
 The APK is a signed release build for **Android 8.0+ (API 26+)**, runs fully offline, locks to landscape, uses sticky full-screen immersive mode (status + navigation bars hidden, notch area used) and a hardware-accelerated WebView with Web Audio enabled.
 
@@ -43,6 +45,7 @@ The server prints a LAN address you can open on a phone. It is a single zero-dep
 | Pause / menu | Pause button (top-left) | `Esc` |
 | Mute | Speaker button on title or HUD | `M` |
 | Back (Android) | System Back button / gesture | `Esc` in browser |
+| Clean Reels Mode | Small video button on the HUD | `C` |
 
 **Goal:** fill the toilet to **100%** before the stream meter hits 0% and without letting spill reach the limit for that level.
 
@@ -54,23 +57,31 @@ The server prints a LAN address you can open on a phone. It is a single zero-dep
 
 ## Content
 
-- **18 handcrafted campaign levels** across six chapters:
+- **40 handcrafted campaign levels** across ten chapters:
   1. **Warm-Up (1–3):** basics, elevated bowl, gentle breeze.
   2. **Crosswind (4–6):** strong crosswind + timed lids, gusts.
   3. **Moving Target (7–9):** wheeled rolling toilets, high arcs over the laundry basket.
   4. **Fan Fiction (10–12):** oscillating pedestal and exhaust fans, bouncy wet-floor signs and mats.
   5. **Mirror Maze (13–15):** bank shots off angled mirrors and metal trays to reach toilets hidden behind a shower curtain.
-  6. **Midnight Dizzy (16–18):** three Pro Bowl boss stages with gentle screen sway, wind that shifts mid-stream, a narrow gold-rimmed bowl, rolling targets and a timed lid.
+  6. **Midnight Dizzy (16–18):** Pro Bowl boss stages with gentle screen sway, wind that shifts mid-stream, a narrow gold-rimmed bowl, rolling targets and a timed lid.
+  7. **Twin Gust (19–24):** dual crosswind gusts + moving timed toilet lids.
+  8. **Pro Bowl Turbulence (25–30):** multi-fan turbulence (exhaust + pedestal combos) + narrow golden Pro Bowl rims.
+  9. **Trick Shot Alley (31–35):** double-ricochet mirror + wet-floor trampoline combos behind shower curtains.
+  10. **Amit's Championship (36–40):** grand boss stages — high-speed moving wheel toilets, shifting mid-stream winds, Midnight Dizzy Earthquake Mode, and level 40 **Ultimate Amit Championship Bowl**.
+- **Level engine scales automatically:** level count, chapter progress, star totals (0–120) and level select all come from `LEVELS.length`, so adding levels 41+ (or 100) needs only config data.
+- **Aim Points & unlockables:** every first clear and new star banks Aim Points (100 + 150 per new star; Endless personal-best increases bank the difference). Spend them visually on **outfits** — Olive Overshirt Default, Golden King Amit (8,000 pts), Astronaut Amit (20,000 pts) — and **stream trails** — Gold (free), Neon (4,000 pts), Fire (12,000 pts). Everything is saved in `localStorage`.
+- **Clean Reels Mode:** one tap on the HUD toggle (or `C`) hides extra HUD buttons and banners for clean YouTube Shorts / Instagram Reels recordings; the setting persists.
 - **Endless Arcade:** unlockable by clearing Level 3. Randomized distances, heights, wind, moving toilets, timed lids, baskets, bouncers, fans and optional night-time Pro Bowls ramp up each round. Each cleared round banks bonus points (3★ spill / 2★ spill / speed / leftover stream), you can bank & end a run at any round result, and the best score is saved.
-- **Title screen** with PLAY (continues at your next level), LEVEL SELECT (1–18 with chapter progress and every star), ENDLESS MODE, lifetime stats, and a live, playable attract demo running real physics.
+- **Title screen** with the **AMIT EDITION** badge, update banner, PLAY (continues at your next level), LEVEL SELECT (1–40 with chapter progress and every star), OUTFITS & TRAILS, ENDLESS MODE, lifetime stats (cleared, stars, Aim Points, endless best), and a live, playable attract demo running real physics.
 
 ### Presentation
 
-- **Character:** expressive cel-shaded hero with thick outlines — hoodie, shorts and sneakers. Squints and sweats while aiming, grins confidently with gold-tooth smirk while pouring, fist-pumps with sunglasses dropping onto his face on a win, wide-eyed shock or dizzy spirals on a loss.
+- **Character:** **Amit** — thick messy wavy black hair swept up and to the side with faded sides, warm brown skin, thick brows with a slit in the right brow, hazel eyes, neat trimmed mustache, soul patch, small stud earring in his left ear, olive-green overshirt open over a bright red crew-neck tee, brown rudraksha bead necklace, dark joggers and red-and-white sneakers. He squints and sweats while aiming, grins while pouring, drops pixel sunglasses and fist-pumps with callouts (`AMIT SNIPER!`, `ARRE BHAI BHAI!`, `MICHAEL PEE JORDAN!`) on a win, and pulls a wide-eyed shock face or dizzy spiral eyes on a loss. Golden King and Astronaut outfits are selectable.
 - **Bathroom:** three themed backdrops (day / dusk / night) with glossy tiled walls, mirror, soap dispenser, hanging towel, outside window with wind-swaying curtains, animated toilet with rippling water, hinged lid, flush handle and flush swirl on victory.
 - **Props:** detailed platforms, laundry baskets, oscillating pedestal and exhaust fans, mirrors, metal serving trays, wet-floor sign, bouncy mats and a shower curtain that reveals the hidden toilet on a win.
 - **Effects:** particle-driven bowl splashes, floor splatter, yellow growing puddle with timed splashes, bounce sparks, floating `+%` popups, confetti and stars. Screen shake, gentle boss-level sway and wind streaks are layered on top.
 - **Audio:** fully synthesized with Web Audio — looping stream/wind/fan beds plus one-shots for UI, bowl drops, floor splats, bounces, flush, victory fanfare, star dings, unlock jingle and failure stings. Mute is persisted.
+- **Updates:** title-screen version check (`APP_VERSION` in `www/js/config.js`) against the latest GitHub Release (`tag_name` compared as semver). A newer release with an `.apk` asset surfaces a one-tap glowing download banner.
 
 ## Android app wrapper (Capacitor)
 
@@ -86,7 +97,7 @@ The native shell is a standard [Capacitor 9](https://capacitorjs.com/) Android p
 | WebView | Hardware accelerated (`LAYER_TYPE_HARDWARE`), JavaScript + DOM storage + database, media playback without extra gesture, zoom and scrollbars disabled, dark `#081A2E` background |
 | Lifecycle | `onResume` re-hides system bars and resumes WebView timers; `onPause` pauses gameplay/audio via the page; predictive Back handling routes to `UP.game.handleBack()` |
 | Build | Gradle 9.8.2, Android Gradle Plugin 9.4.1, JDK 21 (required by Capacitor 9's Android library; AGP 9.4.1 itself runs on JDK 17+), compile/target SDK 37 (platform `android-37.0`), min SDK 26 |
-| Output | `UrinightPro-v1.0.apk` (signed release build) |
+| Output | `UrinightPro-v1.1.apk` (signed release build, versionCode 2, versionName 1.1) |
 
 **Native source:** `android/app/src/main/java/com/urinightpro/game/MainActivity.java`, `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/res/`.
 
@@ -110,9 +121,9 @@ Without a keystore configured, Gradle signs the release build with the local deb
 `.github/workflows/build_apk.yml` runs on every push to `main` and on manual dispatch (`workflow_dispatch`):
 
 1. Sets up **Node.js 24**, **JDK 21** (Temurin; Capacitor 9's Android library compiles with Java 21) and the runner's preinstalled **Android SDK**, installing `platforms;android-37.0`, `build-tools;37.0.0` and `platform-tools`.
-2. Runs `npm ci`, the zero-dependency game logic checks (`npm run check`), and `npm run sync:android`.
+2. Runs `npm ci`, the zero-dependency game logic checks (`npm run check`), the skilled-player oracle over all 40 levels (`node tools/oracle.js`, must win and 3★ every level), and `npm run sync:android`.
 3. Materializes the release keystore from repository secrets (or falls back to an auto-generated key with a warning) and runs `./gradlew assembleRelease`.
-4. Verifies the signature with `apksigner`, renames the APK to `UrinightPro-v1.0.apk`, writes a SHA-256 checksum, uploads it as a workflow artifact and publishes/updates the **`v1.0` GitHub Release** with the APK and checksum attached.
+4. Verifies the signature with `apksigner`, renames the APK to `UrinightPro-v1.1.apk`, writes a SHA-256 checksum, uploads it as a workflow artifact and publishes/updates the **`v1.1` GitHub Release** with the APK and checksum attached. The release becomes the latest, which triggers the in-app update banner for older installs.
 
 Repository secrets used for stable release signing (already configured for this repo):
 
@@ -133,14 +144,14 @@ urinight-pro/
 │   ├── index.html            markup, SVG icon sprite, all screens and overlays
 │   ├── css/styles.css        full responsive styling + animations
 │   └── js/
-│       ├── config.js         constants, chapters, 18 levels, endless generator, attract level
-│       ├── storage.js        localStorage save wrapper (stars, unlocks, endless best, mute)
+│       ├── config.js         constants, app/update metadata, outfits/trails, 10 chapters, 40 levels, endless generator, attract level
+│       ├── storage.js        localStorage save wrapper (stars, unlocks, Aim Points, outfits/trails, reels mode, endless best, mute)
 │       ├── engine.js         deterministic 60 Hz physics engine (works in browser and Node)
 │       ├── audio.js          synthesized Web Audio sound engine
 │       ├── art-common.js     themes, math/colour/path helpers, cached procedurally-painted backdrops
 │       ├── art-props.js      toilet, platforms, baskets, fans, bouncers, mirrors, curtain, puddle, droplets, preview, particles
-│       ├── art-character.js  animated hero renderer
-│       └── game.js           fixed-step loop, input, HUD, screens, results, sharing, attract demo, Android back hook
+│       ├── art-character.js  animated Amit caricature renderer (outfits, expressions, sunglasses, callouts)
+│       └── game.js           fixed-step loop, input, HUD, screens, results, outfit/trail shop, reels mode, update banner, sharing, attract demo, Android back hook
 ├── android/                  Capacitor 9 native Android project (com.urinightpro.game)
 ├── assets/                   generated icon / feature graphic / splash preview PNGs
 ├── capacitor.config.json     Capacitor config (appId, appName, webDir: www)
@@ -156,13 +167,13 @@ Design notes:
 - The playfield uses a fixed logical **1600×900** coordinate space that scales to fit any viewport; canvases are DPR-aware (up to 2.5× on the game stage) so line art stays crisp on phones and desktops.
 - Physics runs in fixed `1/60 s` steps with a seeded RNG, decoupled from rendering. The renderer is stateless, so the title-screen demo reuses the exact same art pipeline and engine.
 - Rendering is procedural Canvas 2D: the static bathroom backdrop is painted once per theme into an offscreen canvas and cached, while curtains, water, fans, lids, steam, etc. animate on top each frame. HUD DOM writes are cached and only applied when a value actually changes.
-- No network requests are made at runtime; progress never leaves the device.
+- The game itself needs no network: the only optional request is the title-screen GitHub Releases update check (with a timeout, and any failure is silent). Progress stays on the device in `localStorage`.
 
 ## Developer tools
 
 ```bash
 npm run check                 # zero-dependency: syntax, level data, engine invariants, storage rules, asset wiring
-node tools/oracle.js          # skilled-player bot: verifies every campaign level can be won (and 3★-rated)
+npm run oracle                # skilled-player bot: verifies every campaign level can be won (and 3★-rated)
 node tools/check.js           # same as npm run check
 ```
 
@@ -182,7 +193,7 @@ UP_FONT_DISPLAY=/path/to/LuckiestGuy-Regular.ttf UP_FONT_BODY=/path/to/Nunito-Bo
   NODE_PATH=./node_modules node tools/make-assets.js
 ```
 
-`tools/smoke.js` exercises title/attract demo, level select, drag-to-aim → release-to-fire, steering while firing, FIRE hold/release, keyboard controls, pause/resume, win/lose overlays, star persistence, unlock notices, endless round/final flows, share-to-clipboard and mute — 174 assertions. `tools/oracle.js` confirms all 18 levels are completable under engine physics; levels with harsher layouts use individually tuned 3★ spill thresholds so a clean oracle run earns 3★ on every level.
+`tools/smoke.js` exercises title/attract demo, 40-card level select, outfits & trails modal (locked/equip), Clean Reels Mode toggle + `C` hotkey, update banner (newer release, direct APK link, latest version hidden, offline silent), drag-to-aim → release-to-fire, steering while firing, FIRE hold/release, keyboard controls, pause/resume, win/lose overlays, level 40 finale, star persistence, unlock notices, endless round/final flows, share-to-clipboard and mute — 220 assertions. `tools/oracle.js` confirms all 40 levels are completable under engine physics and earn 3★ with individually tuned spill thresholds.
 
 ## Browser support
 

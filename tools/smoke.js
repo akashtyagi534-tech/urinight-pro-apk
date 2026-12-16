@@ -134,12 +134,28 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   click('btnLevels'); frames(2);
   ok(visible('levelSelect'), 'level select opens');
   const cards = $('levelGrid').querySelectorAll('.level-card');
-  eq(cards.length, 18, '18 level cards');
-  eq($('levelGrid').querySelectorAll('.level-card.locked').length, 17, '17 locked cards initially');
-  eq($('levelsStarTotal').textContent, '0 / 54', 'star total text');
+  eq(cards.length, 40, '40 level cards');
+  eq($('levelGrid').querySelectorAll('.level-card.locked').length, 39, '39 locked cards initially');
+  eq($('levelsStarTotal').textContent, '0 / 120', 'star total text');
   ok(cards[0].classList.contains('current'), 'level 1 marked current');
+  ok(cards[39].textContent.indexOf('40') >= 0, '40th level card rendered');
   click('btnLevelsBack'); frames(2);
   ok(!visible('levelSelect'), 'level select closes');
+
+  /* outfits & trails modal */
+  click('btnOutfits'); frames(2);
+  ok(visible('outfitsScreen'), 'outfits modal opens');
+  eq(G.modal, 'outfits', 'outfits modal state');
+  eq($('outfitList').querySelectorAll('.cosmetic-card').length, 3, '3 Amit outfits listed');
+  eq($('trailList').querySelectorAll('.cosmetic-card').length, 3, '3 stream trails listed');
+  ok($('outfitList').querySelector('[data-id="olive"]').classList.contains('equipped'), 'olive overshirt equipped by default');
+  ok($('outfitList').querySelector('[data-id="golden"]').classList.contains('locked'), 'golden outfit locked at 0 points');
+  ok($('trailList').querySelector('[data-id="neon"]').classList.contains('locked'), 'neon trail locked at 0 points');
+  $('outfitList').querySelector('[data-id="golden"]').click(); frames(1);
+  eq(S.state.outfit, 'olive', 'locked outfit click does not equip');
+  ok(/unlock/i.test($('globalToast').textContent), 'locked outfit shows unlock toast');
+  click('btnOutfitsBack'); frames(2);
+  ok(!visible('outfitsScreen') && G.modal === null, 'outfits modal closes');
 
   /* ---------- 2. campaign level 1: real drag -> win ---------- */
   click('btnPlay'); frames(3);
@@ -150,6 +166,20 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   ok($('levelBanner').classList.contains('show'), 'banner shown');
   ok(!$('scoreChip') || $('scoreChip').classList.contains('is-hidden'), 'score chip hidden in campaign');
   ok(G.state === undefined, 'sanity');
+  // Clean Reels Mode: one-tap HUD toggle hides extra buttons via class
+  eq(S.state.reels, false, 'reels mode off by default');
+  click('btnReels'); frames(1);
+  eq(S.state.reels, true, 'reels button toggles mode on');
+  ok($('app').classList.contains('reels-mode'), 'reels-mode class applied to app');
+  eq($('btnReels').getAttribute('aria-pressed'), 'true', 'reels aria-pressed true');
+  click('btnReels'); frames(1);
+  eq(S.state.reels, false, 'reels button toggles mode off');
+  ok(!$('app').classList.contains('reels-mode'), 'reels-mode class removed');
+  key('keydown', 'c'); frames(1);
+  eq(S.state.reels, true, 'C hotkey toggles reels mode on');
+  key('keydown', 'c'); frames(1);
+  eq(S.state.reels, false, 'C hotkey toggles reels mode off');
+
   const eng = G.engine;
   eq(eng.phase, 'aiming', 'engine aiming');
   near(eng.aimAngle, 46, 0.01, 'default angle');
@@ -231,7 +261,7 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   // pause -> levels -> pick level 1
   click('btnHome'); frames(1); click('btnPauseLevels'); frames(2);
   ok(visible('levelSelect') && !visible('pauseScreen'), 'levels opens from pause');
-  eq($('levelSelect').querySelectorAll('.level-card.locked').length, 16, 'level 2 card unlocked now');
+  eq($('levelSelect').querySelectorAll('.level-card.locked').length, 38, 'level 2 card unlocked now (38 locked)');
   ok($('levelGrid').querySelector('[data-level="1"]').classList.contains('cleared'), 'level 1 card cleared');
   $('levelGrid').querySelector('[data-level="1"]').click(); frames(3);
   eq(G.levelId, 1, 'picked level 1 from levels');
@@ -299,8 +329,11 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   UP.game.goTitle(); frames(3);
   ok(visible('titleScreen'), 'back to title');
   eq($('playLabel').textContent, 'PLAY · LEVEL 04', 'play continues at level 4');
-  eq($('statCleared').textContent, '3/18', 'title cleared stat');
-  eq($('statStars').textContent, '6/54', 'title stars stat');
+  eq($('statCleared').textContent, '3/40', 'title cleared stat');
+  eq($('statStars').textContent, '6/120', 'title stars stat');
+  eq($('statPoints').textContent, S.state.points.toLocaleString('en-US'), 'title aim points stat');
+  ok(S.state.points > 0, 'campaign clears awarded aim points');
+  ok(/pts/.test($('outfitsSub').textContent), 'outfits subtitle shows points');
   ok(!$('btnEndless').classList.contains('is-locked'), 'endless unlocked');
   eq($('endlessSub').textContent, 'All the chaos you can handle', 'endless sub unlocked');
   // mute toggle
@@ -391,17 +424,86 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   ok(visible('gameScreen') && G.mode === 'campaign', 'Enter on title starts campaign');
   eq(G.levelId, 4, 'Enter starts next level 4');
 
-  // campaign final level win flow
-  UP.game.startLevel(18); frames(3);
+  // campaign final level win flow (level 40 Ultimate Amit Championship Bowl)
+  UP.game.startLevel(40); frames(3);
+  eq(G.levelId, 40, 'level 40 starts');
+  eq($('hudLevel').textContent, '40', 'hud level 40');
   e = G.engine; frames(2); e.fill = 100; frames(160);
-  eq(G.modal, 'result', 'level 18 result');
+  eq(G.modal, 'result', 'level 40 result');
   eq($('resultRibbon').textContent, 'FINAL BOSS DOWN', 'boss ribbon');
   ok($('resultActions').querySelector('[data-action="title"]'), 'title action on finale');
+  ok(!$('resultActions').querySelector('[data-action="next"]'), 'no next level after finale');
 
   // Esc opens pause during play, Esc again closes
   UP.game.startLevel(5); frames(2);
   key('keydown', 'Escape'); frames(1); eq(G.modal, 'pause', 'Esc opens pause');
   key('keydown', 'Escape'); frames(1); eq(G.modal, null, 'Esc closes pause');
+
+  /* ---------- 6. outfits unlock/equip with points ---------- */
+  UP.game.goTitle(); frames(2);
+  S.addPoints(20000 - (S.state.points || 0)); frames(1);
+  click('btnOutfits'); frames(2);
+  ok(!$('outfitList').querySelector('[data-id="golden"]').classList.contains('locked'), 'golden outfit unlocked at 20000 pts');
+  ok(!$('outfitList').querySelector('[data-id="astronaut"]').classList.contains('locked'), 'astronaut outfit unlocked at 20000 pts');
+  $('outfitList').querySelector('[data-id="golden"]').click(); frames(1);
+  eq(S.state.outfit, 'golden', 'golden outfit equipped on tap');
+  ok($('outfitList').querySelector('[data-id="golden"]').classList.contains('equipped'), 'equipped marker moved');
+  $('trailList').querySelector('[data-id="fire"]').click(); frames(1);
+  eq(S.state.trail, 'fire', 'fire trail equipped on tap');
+  ok(/equipped/i.test($('globalToast').textContent), 'equip toast shown');
+  eq(UP.game.handleBack(), 'handled', 'Android back closes outfits modal');
+  ok(!visible('outfitsScreen') && G.modal === null, 'outfits modal closed by back');
+  eq($('statPoints').textContent, S.state.points.toLocaleString('en-US'), 'title points refreshed after addPoints');
+  // render with equipped outfit/trail (must not throw)
+  UP.game.startLevel(1); frames(5);
+  eq(S.state.outfit, 'golden', 'outfit persists into gameplay');
+  eq(S.state.trail, 'fire', 'trail persists into gameplay');
+  UP.game.goTitle(); frames(2);
+
+  /* ---------- 7. in-app update check ---------- */
+  const opened = [];
+  win.open = function (url, target) { opened.push({ url: url, target: target }); return {}; };
+  let fetchedUrl = null;
+  win.fetch = function (url) {
+    fetchedUrl = url;
+    return Promise.resolve({
+      ok: true,
+      json: function () {
+        return Promise.resolve({
+          tag_name: 'v9.9.9',
+          html_url: 'https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/tag/v9.9.9',
+          assets: [
+            { name: 'notes.txt', browser_download_url: 'https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v9.9.9/notes.txt' },
+            { name: 'UrinightPro-v9.9.9.apk', browser_download_url: 'https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v9.9.9/UrinightPro-v9.9.9.apk' }
+          ]
+        });
+      }
+    });
+  };
+  ok(!visible('updateBanner'), 'update banner hidden before check');
+  UP.game.checkForUpdate(true);
+  await wait(20); frames(2);
+  eq(fetchedUrl, UP.UPDATE_API, 'update check hits GitHub latest release API');
+  ok(visible('updateBanner'), 'update banner shown for newer release');
+  ok(/NEW UPDATE AVAILABLE!/.test($('updateBanner').textContent), 'update banner headline');
+  ok(/Tap to Download Latest APK/.test($('updateBanner').textContent), 'update banner one-tap subtitle');
+  click('updateBanner'); frames(1);
+  eq(opened.length, 1, 'tapping update banner opens one link');
+  eq(opened[0].url, 'https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v9.9.9/UrinightPro-v9.9.9.apk', 'opens direct APK asset link');
+  // same version -> stays hidden
+  $('updateBanner').classList.add('is-hidden');
+  win.fetch = function () {
+    return Promise.resolve({ ok: true, json: function () { return Promise.resolve({ tag_name: 'v1.1.0', assets: [] }); } });
+  };
+  UP.game.checkForUpdate(true);
+  await wait(20); frames(2);
+  ok(!visible('updateBanner'), 'update banner stays hidden when already on latest version');
+  // offline failure -> silent
+  win.fetch = function () { return Promise.reject(new Error('offline')); };
+  UP.game.checkForUpdate(true);
+  await wait(20); frames(2);
+  ok(!visible('updateBanner'), 'offline update failure is silent');
+  eq(errors.length, 0, 'no runtime errors from update/offline handling');
 
   /* ---------- results ---------- */
   if (errors.length) { fail += errors.length; errors.slice(0, 12).forEach(function (er) { origErr('  RUNTIME: ' + er); }); }

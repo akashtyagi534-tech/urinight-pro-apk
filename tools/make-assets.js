@@ -132,6 +132,165 @@ function paintTileBackdrop(ctx, w, h, opts) {
   ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
 }
 
+/* ---------- Amit caricature bust for icon / splash (Amit Edition) ---------- */
+function drawAmit(ctx) {
+  const INKC = INK;
+  ctx.save();
+
+  /* shoulders: olive overshirt open over a bright red crew-neck tee */
+  ctx.beginPath();
+  ctx.moveTo(236, 700); ctx.lineTo(236, 610);
+  ctx.bezierCurveTo(238, 552, 278, 522, 322, 512);
+  ctx.lineTo(388, 512);
+  ctx.bezierCurveTo(434, 522, 470, 556, 474, 612);
+  ctx.lineTo(474, 700); ctx.closePath();
+  const jg = ctx.createLinearGradient(236, 520, 474, 700);
+  jg.addColorStop(0, '#b6c765'); jg.addColorStop(0.55, '#7f8f3f'); jg.addColorStop(1, '#56642a');
+  fillStroke(ctx, jg, INKC, 22);
+  // overshirt fold highlights
+  ctx.save(); ctx.strokeStyle = 'rgba(224,240,156,0.55)'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(258, 560); ctx.bezierCurveTo(252, 606, 256, 652, 266, 686); ctx.stroke();
+  ctx.restore();
+
+  // red t-shirt center panel
+  ctx.beginPath();
+  ctx.moveTo(318, 518); ctx.quadraticCurveTo(354, 556, 392, 518);
+  ctx.lineTo(416, 612); ctx.lineTo(416, 700); ctx.lineTo(300, 700); ctx.lineTo(300, 608); ctx.closePath();
+  const tg = ctx.createLinearGradient(300, 520, 416, 700);
+  tg.addColorStop(0, '#f4644c'); tg.addColorStop(1, '#cf3520');
+  fillStroke(ctx, tg, INKC, 16);
+
+  // open overshirt lapels
+  ctx.beginPath(); ctx.moveTo(308, 512); ctx.lineTo(360, 574); ctx.lineTo(336, 650); ctx.lineTo(286, 566); ctx.closePath();
+  fillStroke(ctx, '#a2b354', INKC, 10);
+  ctx.beginPath(); ctx.moveTo(398, 512); ctx.lineTo(350, 574); ctx.lineTo(376, 650); ctx.lineTo(424, 566); ctx.closePath();
+  fillStroke(ctx, '#5f6e30', INKC, 10);
+
+  // neck
+  rr(ctx, 336, 468, 42, 54, 16); fillStroke(ctx, '#9d6841', INKC, 14);
+  ctx.fillStyle = 'rgba(84,44,22,0.32)'; rr(ctx, 336, 468, 42, 18, 10); ctx.fill();
+
+  // rudraksha bead necklace peeking at the neckline
+  ctx.save();
+  ctx.strokeStyle = '#3a2412'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(324, 512); ctx.quadraticCurveTo(356, 546, 390, 512); ctx.stroke();
+  [[326, 516], [337, 527], [350, 533], [363, 530], [375, 522], [385, 513]].forEach(function (b) {
+    ell(ctx, b[0], b[1], 8, 8.4, 0); fillStroke(ctx, '#7d4c23', '#2a1608', 4);
+    ell(ctx, b[0] - 2.4, b[1] - 2.6, 2.4, 2.2, -0.4); ctx.fillStyle = 'rgba(255,214,150,0.65)'; ctx.fill();
+  });
+  ctx.restore();
+
+  // ears (his left ear on viewer's right wears the stud)
+  ell(ctx, 276, 404, 19, 24, -0.12); fillStroke(ctx, '#c98d5f', INKC, 13);
+  ell(ctx, 278, 406, 7, 11, -0.2); ctx.fillStyle = 'rgba(112,62,34,0.62)'; ctx.fill();
+  ell(ctx, 432, 406, 16, 22, 0.16); fillStroke(ctx, '#b77c50', INKC, 13);
+  ell(ctx, 432, 408, 6, 9, 0.2); ctx.fillStyle = 'rgba(112,62,34,0.62)'; ctx.fill();
+  ell(ctx, 436, 427, 8.2, 8.2, 0); fillStroke(ctx, '#20242e', INKC, 5.5);
+  ell(ctx, 433.8, 424.8, 2.8, 2.8, 0); ctx.fillStyle = '#e6eef7'; ctx.fill();
+
+  /* hair back volume (behind the head) */
+  ell(ctx, 352, 336, 106, 84, -0.08); fillStroke(ctx, '#111319', INKC, 20);
+
+  /* head */
+  ell(ctx, 354, 396, 82, 88, 0);
+  const hg = ctx.createLinearGradient(272, 318, 438, 474);
+  hg.addColorStop(0, '#e6b486'); hg.addColorStop(0.5, '#c98d5f'); hg.addColorStop(1, '#9d6841');
+  ctx.fillStyle = hg; ctx.fill();
+  ctx.save(); ell(ctx, 354, 396, 82, 88, 0); ctx.clip();
+  ctx.fillStyle = 'rgba(104,58,30,0.24)';
+  ctx.beginPath(); ctx.moveTo(312, 452); ctx.quadraticCurveTo(360, 490, 440, 430); ctx.lineTo(448, 500); ctx.lineTo(292, 500); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,220,176,0.3)'; ell(ctx, 340, 348, 30, 14, -0.35); ctx.fill();
+  ctx.fillStyle = 'rgba(214,96,74,0.26)'; ell(ctx, 398, 430, 16, 9, -0.1); ctx.fill(); ell(ctx, 310, 430, 14, 8, -0.1); ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = INKC; ctx.lineWidth = 20; ctx.lineJoin = 'round'; ctx.stroke();
+
+  // nose
+  ell(ctx, 357, 412, 15, 11, 0.06);
+  const ng = ctx.createLinearGradient(340, 398, 378, 426); ng.addColorStop(0, '#e4b183'); ng.addColorStop(1, '#c98d5f');
+  fillStroke(ctx, ng, INKC, 10);
+  ctx.strokeStyle = 'rgba(96,52,26,0.6)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(350, 419); ctx.quadraticCurveTo(357, 423, 365, 419); ctx.stroke();
+
+  /* wavy black hair swept up and to the side */
+  ctx.beginPath();
+  ctx.moveTo(268, 408);
+  ctx.bezierCurveTo(250, 376, 256, 336, 282, 318);
+  ctx.bezierCurveTo(272, 288, 296, 258, 326, 268);
+  ctx.bezierCurveTo(340, 236, 386, 226, 408, 256);
+  ctx.bezierCurveTo(438, 240, 468, 268, 456, 300);
+  ctx.bezierCurveTo(472, 322, 460, 356, 442, 374);
+  ctx.bezierCurveTo(440, 392, 434, 404, 426, 412);
+  ctx.bezierCurveTo(418, 374, 400, 340, 368, 328);
+  ctx.bezierCurveTo(338, 318, 304, 326, 288, 348);
+  ctx.bezierCurveTo(278, 364, 272, 388, 268, 408);
+  ctx.closePath();
+  const hgr = ctx.createLinearGradient(260, 240, 470, 410);
+  hgr.addColorStop(0, '#2b3040'); hgr.addColorStop(0.5, '#151821'); hgr.addColorStop(1, '#08090e');
+  ctx.fillStyle = hgr; ctx.fill();
+  ctx.strokeStyle = INKC; ctx.lineWidth = 20; ctx.lineJoin = 'round'; ctx.stroke();
+  // sweeping wavy highlights
+  ctx.save(); ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(126,140,174,0.58)'; ctx.lineWidth = 12;
+  ctx.beginPath(); ctx.moveTo(300, 300); ctx.bezierCurveTo(324, 268, 366, 256, 404, 276); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(406, 264); ctx.bezierCurveTo(430, 270, 448, 292, 444, 320); ctx.stroke();
+  ctx.strokeStyle = 'rgba(4,5,9,0.65)'; ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.moveTo(318, 314); ctx.quadraticCurveTo(344, 288, 376, 292); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(398, 302); ctx.quadraticCurveTo(424, 296, 438, 318); ctx.stroke();
+  ctx.restore();
+
+  /* thick dark brows; his right brow (viewer-left) carries the slit */
+  ctx.strokeStyle = '#15171f'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.lineWidth = 15;
+  ctx.beginPath(); ctx.moveTo(294, 360); ctx.quadraticCurveTo(318, 344, 344, 352); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(372, 352); ctx.quadraticCurveTo(398, 342, 420, 356); ctx.stroke();
+  ctx.save();
+  ctx.strokeStyle = '#c98d5f'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(313, 346); ctx.lineTo(320, 363); ctx.stroke();
+  ctx.restore();
+
+  /* hazel-brown eyes */
+  [[322, 394, 15, 16], [388, 394, 16, 17]].forEach(function (e) {
+    ell(ctx, e[0], e[1], e[2], e[3], 0); ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.strokeStyle = INKC; ctx.lineWidth = 10; ctx.stroke();
+    ctx.save(); ell(ctx, e[0], e[1], e[2], e[3], 0); ctx.clip();
+    const ix = e[0] + 4, iy = e[1] + 1;
+    const ig = ctx.createLinearGradient(ix, iy - 10, ix, iy + 10); ig.addColorStop(0, '#b08a4c'); ig.addColorStop(1, '#5b3d1b');
+    ell(ctx, ix, iy, 8, 9, 0); ctx.fillStyle = ig; ctx.fill();
+    ctx.strokeStyle = '#3a2512'; ctx.lineWidth = 3.5; ctx.stroke();
+    ell(ctx, ix, iy, 3.8, 4.2, 0); ctx.fillStyle = '#16100a'; ctx.fill();
+    ell(ctx, ix - 2.4, iy - 3, 2.2, 2.2, 0); ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.restore();
+  });
+
+  /* confident smirk, neat trimmed mustache and soul patch */
+  ctx.strokeStyle = INKC; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(334, 452); ctx.quadraticCurveTo(362, 462, 388, 448); ctx.quadraticCurveTo(394, 444, 394, 438); ctx.stroke();
+  ctx.save();
+  ctx.strokeStyle = '#15171f'; ctx.lineCap = 'round';
+  ctx.lineWidth = 15;
+  ctx.beginPath(); ctx.moveTo(356, 439); ctx.quadraticCurveTo(338, 431, 321, 437); ctx.stroke();
+  ctx.lineWidth = 13;
+  ctx.beginPath(); ctx.moveTo(356, 439); ctx.quadraticCurveTo(376, 429, 396, 435); ctx.stroke();
+  ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.moveTo(394, 435); ctx.quadraticCurveTo(402, 436, 400, 442); ctx.stroke();
+  // subtle sheen
+  ctx.strokeStyle = 'rgba(126,140,174,0.4)'; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(334, 434); ctx.quadraticCurveTo(344, 432, 352, 436); ctx.stroke();
+  // soul patch under lower lip
+  ctx.fillStyle = '#15171f';
+  ctx.beginPath(); ctx.moveTo(350, 464); ctx.lineTo(362, 464); ctx.lineTo(366, 472); ctx.lineTo(358, 485);
+  ctx.lineTo(352, 485); ctx.lineTo(345, 472); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#0b0d12'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.restore();
+
+  // small sweat drop at the temple (Amit always aims under pressure)
+  ctx.save(); ctx.translate(258, 356); ctx.rotate(-0.5);
+  dropPath(ctx, 0, 0, 9); fillStroke(ctx, '#8fe9ff', INKC, 5);
+  ctx.restore();
+
+  ctx.restore();
+}
+
 /* ---------- the hero artwork, drawn in a 1024x1024 coordinate space ---------- */
 function drawArtwork(ctx, withBackdrop) {
   if (withBackdrop) paintTileBackdrop(ctx, 1024, 1024);
@@ -163,15 +322,8 @@ function drawArtwork(ctx, withBackdrop) {
   arc(); ctx.stroke(); ctx.setLineDash([]);
   ctx.restore();
 
-  /* big golden droplet at the nozzle end of the arc */
-  ctx.save();
-  ctx.translate(286, 648); ctx.rotate(-0.16); ctx.translate(-286, -648);
-  dropPath(ctx, 286, 646, 56);
-  const dg = ctx.createLinearGradient(250, 560, 330, 700);
-  dg.addColorStop(0, '#fff3a0'); dg.addColorStop(0.45, '#ffd23f'); dg.addColorStop(1, '#ff9a1f');
-  fillStroke(ctx, dg, INK, 30);
-  ctx.save(); ctx.globalAlpha = 0.9; ell(ctx, 266, 636, 13, 26, -0.35); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.restore();
-  ctx.restore();
+  /* Amit caricature (Amit Edition hero) behind the stream start */
+  drawAmit(ctx);
 
   /* tank */
   const tankG = ctx.createLinearGradient(660, 360, 796, 640);
@@ -249,10 +401,10 @@ function drawArtwork(ctx, withBackdrop) {
 
   /* sparkles */
   ctx.save();
-  star4(ctx, 348, 366, 40, 14); ctx.fillStyle = '#ffffff'; ctx.fill();
-  ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.stroke();
+  star4(ctx, 478, 280, 30, 11); ctx.fillStyle = '#ffffff'; ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 11; ctx.stroke();
   star4(ctx, 764, 286, 30, 11); ctx.fillStyle = '#ffd23f'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 11; ctx.stroke();
-  star4(ctx, 408, 300, 18, 7); ctx.fillStyle = '#8ff2ff'; ctx.fill();
+  star4(ctx, 592, 264, 18, 7); ctx.fillStyle = '#8ff2ff'; ctx.fill();
   ctx.restore();
 
   ctx.restore();
@@ -299,7 +451,7 @@ function drawWordmark(ctx, cx, cy, maxWidth, maxFont, align) {
   let subPx = Math.max(10, Math.min(titlePx * 0.24, 60));
   const spacingAt = function (px) {
     ctx.font = Math.round(px) + 'px "' + FONT_BODY + '", sans-serif';
-    let w = 0; for (const ch of sub) w += ctx.measureText(ch).width + px * 0.24;
+    let w = 0; for (const ch of sub) w += ctx.measureText(ch).width + px * 0.24 + (ch === ' ' ? px * 0.5 : 0);
     return w - px * 0.24;
   };
   let sw = spacingAt(subPx);
@@ -324,15 +476,34 @@ function drawWordmark(ctx, cx, cy, maxWidth, maxFont, align) {
 
   // subtitle (tracked out, cyan)
   ctx.font = Math.round(subPx) + 'px "' + FONT_BODY + '", sans-serif';
-  let tw = 0; for (const ch of sub) tw += ctx.measureText(ch).width + subPx * 0.24;
+  let tw = 0; for (const ch of sub) tw += ctx.measureText(ch).width + subPx * 0.24 + (ch === ' ' ? subPx * 0.5 : 0);
   tw -= subPx * 0.24;
   let x = align === 'center' ? cx - tw / 2 : cx;
   ctx.fillStyle = '#8ff2ff';
   ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = subPx * 0.2; ctx.shadowOffsetY = subPx * 0.08;
   for (const ch of sub) {
     ctx.fillText(ch, x, subY);
-    x += ctx.measureText(ch).width + subPx * 0.24;
+    x += ctx.measureText(ch).width + subPx * 0.24 + (ch === ' ' ? subPx * 0.5 : 0);
   }
+  // edition pill under the subtitle
+  const edPx = Math.max(12, Math.min(subPx * 0.72, 46));
+  ctx.font = Math.round(edPx) + 'px "' + FONT_DISPLAY + '", sans-serif';
+  const edText = 'AMIT EDITION';
+  const edW = ctx.measureText(edText).width;
+  const padX = edPx * 0.72, edH = edPx * 1.55;
+  const edCx = align === 'center' ? cx : cx + edW / 2 + padX;
+  const edY = subY + subPx * 0.82 + edH * 0.78;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = edPx * 0.35; ctx.shadowOffsetY = edPx * 0.14;
+  rr(ctx, edCx - edW / 2 - padX, edY - edH / 2, edW + padX * 2, edH, edH / 2);
+  const pg = ctx.createLinearGradient(0, edY - edH / 2, 0, edY + edH / 2);
+  pg.addColorStop(0, '#fff3ad'); pg.addColorStop(0.5, '#ffcb2f'); pg.addColorStop(1, '#ff9f1a');
+  ctx.fillStyle = pg; ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = '#14202f'; ctx.lineWidth = Math.max(4, edPx * 0.16); ctx.stroke();
+  ctx.fillStyle = '#2a1600'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(edText, edCx, edY + edPx * 0.04);
+  ctx.restore();
   ctx.restore();
 }
 function drawSplash(w, h, iconPx) {

@@ -1,7 +1,25 @@
-/* Urinight Pro — configuration, constants and the 18-level campaign */
+/* Urinight Pro — configuration, constants, 40-level campaign, outfits and update metadata */
 (function (root) {
   'use strict';
   const UP = (root.UP = root.UP || {});
+
+  UP.APP_VERSION = '1.1.0';
+  UP.APP_EDITION = 'Amit Edition';
+  UP.UPDATE_REPO = 'akashtyagi534-tech/urinight-pro-apk';
+  UP.UPDATE_API = 'https://api.github.com/repos/' + UP.UPDATE_REPO + '/releases/latest';
+  UP.RELEASE_PAGE = 'https://github.com/' + UP.UPDATE_REPO + '/releases/latest';
+
+  /* Unlockable Amit outfits & stream trails (prices in lifetime Aim Points) */
+  UP.OUTFITS = [
+    { id: 'olive', name: 'Olive Overshirt', sub: 'Default Amit', cost: 0, color: '#7f8f3f', badge: '🧥' },
+    { id: 'golden', name: 'Golden King Amit', sub: 'Crown + gold fit', cost: 8000, color: '#ffd23f', badge: '👑' },
+    { id: 'astronaut', name: 'Astronaut Amit', sub: 'Zero-gravity drip', cost: 20000, color: '#e8f1fb', badge: '🚀' }
+  ];
+  UP.TRAILS = [
+    { id: 'gold', name: 'Golden Stream', sub: 'Classic warm gold', cost: 0, color: '#ffbe2a', badge: '💛' },
+    { id: 'neon', name: 'Neon Stream', sub: 'Cyber cyan + magenta', cost: 4000, color: '#39f5ff', badge: '💠' },
+    { id: 'fire', name: 'Fire Stream', sub: 'Blazing hot streak', cost: 12000, color: '#ff7a1a', badge: '🔥' }
+  ];
 
   UP.WORLD = {
     W: 1600,
@@ -46,13 +64,18 @@
     { from: 7, to: 9, name: 'Moving Target', color: '#ff8c42', blurb: 'Lead the rolling bowl.' },
     { from: 10, to: 12, name: 'Fan Fiction', color: '#9b5de5', blurb: 'Fans, signs and bouncy mats.' },
     { from: 13, to: 15, name: 'Mirror Maze', color: '#00b4d8', blurb: 'Bank shots behind the curtain.' },
-    { from: 16, to: 18, name: 'Midnight Dizzy', color: '#ffd23f', blurb: 'Boss stages. Pro bowls only.' }
+    { from: 16, to: 18, name: 'Midnight Dizzy', color: '#ffd23f', blurb: 'Boss stages. Pro bowls only.' },
+    { from: 19, to: 24, name: 'Double Gust', color: '#4fd6ff', blurb: 'Two winds, rolling lids.' },
+    { from: 25, to: 30, name: 'Turbulence', color: '#c77dff', blurb: 'Fan storms + golden Pro Bowls.' },
+    { from: 31, to: 35, name: 'Trick Shot Alley', color: '#38e8c8', blurb: 'Double ricochets behind curtains.' },
+    { from: 36, to: 40, name: 'Amit Championship', color: '#ff8c42', blurb: 'Grand boss gauntlet. Ultimate bowl awaits.' }
   ];
 
   const base = {
     gravity: 560,
     lid: { mode: 'open' },
     wind: { base: 0, amp: 0, speed: 1, phase: 0 },
+    wind2: null,
     platform: null,
     obstacles: [],
     fans: [],
@@ -165,7 +188,7 @@
     },
     {
       id: 12, name: 'Storm & Bounce', theme: 'dusk',
-      toiletX: 1250, spillLimit: 52,
+      toiletX: 1250, spillLimit: 52, star3: 0.36, star2: 0.66,
       fans: [{
         id: 'fanC', type: 'pedestal', x: 1130, y: 476, baseAngle: Math.PI + 0.18,
         oscAmp: 0.46, oscSpeed: 2.6, phase: 1.2, strength: 150, range: 690, halfAngle: 0.46,
@@ -180,7 +203,7 @@
     },
     {
       id: 13, name: 'Mirror Mirror', theme: 'dusk',
-      toiletX: 1290, spillLimit: 55, hidden: true,
+      toiletX: 1290, spillLimit: 55, hidden: true, star3: 0.37, star2: 0.68,
       shower: { x: 1150, w: 320, top: 148 },
       mirrors: [{ kind: 'mirror', x1: 876, y1: 425, x2: 1058, y2: 396, rest: 0.96, thickness: 20 }],
       intro: 'The toilet is hidden behind the shower curtain. Bank it off the mirror!',
@@ -188,7 +211,7 @@
     },
     {
       id: 14, name: 'Tray Magnifique', theme: 'dusk',
-      toiletX: 1240, spillLimit: 52, hidden: true,
+      toiletX: 1240, spillLimit: 52, hidden: true, star3: 0.56, star2: 0.8,
       wind: { base: 56, amp: 0, speed: 1, phase: 0 },
       shower: { x: 1098, w: 322, top: 148 },
       mirrors: [{ kind: 'tray', x1: 822, y1: 446, x2: 1006, y2: 410, rest: 0.97, thickness: 20 }],
@@ -231,12 +254,256 @@
       bouncers: [{ kind: 'mat', x1: 700, y1: 738, x2: 850, y2: 738, rest: 1.03, thickness: 22 }],
       intro: 'FINAL BOSS — Everything at once. Earn the crown of the bathroom.',
       tip: 'Lead the rolling Pro Bowl, respect the gusts, and save a little stream for the finish.'
+    },
+
+    /* ---------- Chapter 7: Double Gust (19–24) ---------- */
+    {
+      id: 19, name: 'Twin Gust', theme: 'dusk',
+      toiletX: 1090, spillLimit: 55,
+      wind: { base: -68, amp: 46, speed: 1.45, phase: 0 },
+      wind2: { base: 34, amp: 58, speed: 2.15, phase: 1.3 },
+      move: { amp: 66, speed: 1.18, phase: 0.2 },
+      lid: { mode: 'timed', period: 5.2, openTime: 3.7, startOpen: true },
+      intro: 'Two crosswinds fight over your stream while the lid rolls along.',
+      tip: 'Watch the HUD wind chip swing — hold FIRE and pour inside the open window.'
+    },
+    {
+      id: 20, name: 'Double Barrel Breeze', theme: 'day',
+      toiletX: 1130, spillLimit: 54,
+      wind: { base: -104, amp: 38, speed: 1.6, phase: 0.2 },
+      wind2: { base: 12, amp: 82, speed: 2.35, phase: 0.4 },
+      move: { amp: 86, speed: 1.32, phase: 0.8 },
+      lid: { mode: 'timed', period: 5.0, openTime: 3.5, startOpen: true },
+      intro: 'A strong crosswind plus a second pulsing gust. Lead the rolling bowl.',
+      tip: 'Aim a touch into the stronger wind and correct mid-stream with a drag.'
+    },
+    {
+      id: 21, name: 'Lid Flip Flop', theme: 'dusk',
+      toiletX: 1150, elevation: 64, spillLimit: 54, star3: 0.46, star2: 0.76,
+      platform: { x: 1000, w: 300, h: 64, label: 'STEP' },
+      wind: { base: 58, amp: 74, speed: 1.7, phase: 0.5 },
+      wind2: { base: -46, amp: 52, speed: 2.0, phase: 1.8 },
+      move: { amp: 94, speed: 1.46, phase: 0.4 },
+      lid: { mode: 'timed', period: 4.9, openTime: 3.4, startOpen: false, phase: 3.1 },
+      intro: 'The lid starts shut and the room will not stop rolling.',
+      tip: 'Wait for the lid to swing fully open before you release the stream.'
+    },
+    {
+      id: 22, name: 'Gust & Go', theme: 'day',
+      toiletX: 1170, spillLimit: 54, star3: 0.49, star2: 0.79,
+      wind: { base: -92, amp: 66, speed: 1.75, phase: 0.1 },
+      wind2: { base: 52, amp: 58, speed: 2.3, phase: 2.1 },
+      move: { amp: 110, speed: 1.58, phase: 1.2 },
+      lid: { mode: 'timed', period: 5.4, openTime: 3.8, startOpen: true },
+      intro: 'Two gusts tug-of-war over a quick rolling bowl.',
+      tip: 'Fire short bursts — let go the moment the bowl drifts back into line.'
+    },
+    {
+      id: 23, name: 'Crossfire', theme: 'dusk',
+      toiletX: 1185, spillLimit: 54, star3: 0.46, star2: 0.78,
+      wind: { base: 86, amp: 80, speed: 1.9, phase: 0.5 },
+      wind2: { base: -74, amp: 66, speed: 2.55, phase: 1.0 },
+      move: { amp: 124, speed: 1.68, phase: 0.6 },
+      lid: { mode: 'timed', period: 5.1, openTime: 3.6, startOpen: true },
+      intro: 'Headwind flips to tailwind without warning. Stay loose.',
+      tip: 'The dotted arc is live — re-aim while pouring as the wind flips.'
+    },
+    {
+      id: 24, name: 'Storm Lid', theme: 'night',
+      toiletX: 1160, elevation: 72, spillLimit: 52, star3: 0.46, star2: 0.78,
+      platform: { x: 1010, w: 300, h: 72, label: 'STEP' },
+      wind: { base: -78, amp: 86, speed: 1.95, phase: 0.3 },
+      wind2: { base: 64, amp: 62, speed: 2.65, phase: 1.1 },
+      move: { amp: 100, speed: 1.76, phase: 0.2 },
+      lid: { mode: 'timed', period: 4.9, openTime: 3.4, startOpen: false, phase: 2.8 },
+      intro: 'Chapter finale — twin storm gusts on a raised rolling throne.',
+      tip: 'Come in high over the storm and save enough stream for the final push.'
+    },
+
+    /* ---------- Chapter 8: Turbulence (25–30) ---------- */
+    {
+      id: 25, name: 'Fan Zone', theme: 'dusk',
+      toiletX: 1180, spillLimit: 55, proBowl: true, star3: 0.46, star2: 0.76,
+      fans: [
+        { id: 'fanA', type: 'pedestal', x: 1410, y: 482, baseAngle: Math.PI - 0.06, oscAmp: 0.52, oscSpeed: 2.3, phase: 0.4, strength: 158, range: 720, halfAngle: 0.46, poleToFloor: true },
+        { id: 'fanB', type: 'exhaust', x: 838, y: 256, baseAngle: 0.32, oscAmp: 0.28, oscSpeed: 2.0, phase: 0.2, strength: 185, range: 700, halfAngle: 0.42 }
+      ],
+      intro: 'First Pro Bowl of the fan storm: pedestal + exhaust combo.',
+      tip: 'Thread the calm seam between the exhaust blast and the pedestal sweep.'
+    },
+    {
+      id: 26, name: 'Turbine Trouble', theme: 'day',
+      toiletX: 1190, spillLimit: 58, proBowl: true, star3: 0.46, star2: 0.78,
+      fans: [
+        { id: 'fanA', type: 'pedestal', x: 1414, y: 478, baseAngle: Math.PI - 0.1, oscAmp: 0.5, oscSpeed: 2.45, phase: 0.6, strength: 132, range: 700, halfAngle: 0.46, poleToFloor: true },
+        { id: 'fanB', type: 'exhaust', x: 828, y: 250, baseAngle: 0.34, oscAmp: 0.3, oscSpeed: 2.15, phase: 1.1, strength: 168, range: 720, halfAngle: 0.43 },
+        { id: 'fanC', type: 'pedestal', x: 1096, y: 500, baseAngle: Math.PI + 0.16, oscAmp: 0.44, oscSpeed: 2.1, phase: 0.9, strength: 102, range: 640, halfAngle: 0.44, poleToFloor: true }
+      ],
+      intro: 'Three fans churn the air around a narrow golden rim.',
+      tip: 'Use a high arc to sail over the swirling pocket near the floor.'
+    },
+    {
+      id: 27, name: 'Pro Pressure', theme: 'dusk',
+      toiletX: 1210, spillLimit: 58, proBowl: true, star3: 0.46, star2: 0.78,
+      wind: { base: 44, amp: 26, speed: 1.5, phase: 0.2 },
+      fans: [
+        { id: 'fanA', type: 'exhaust', x: 812, y: 254, baseAngle: 0.36, oscAmp: 0.3, oscSpeed: 2.0, phase: 0.4, strength: 172, range: 730, halfAngle: 0.43 },
+        { id: 'fanB', type: 'pedestal', x: 1408, y: 474, baseAngle: Math.PI - 0.02, oscAmp: 0.56, oscSpeed: 2.5, phase: 1.4, strength: 138, range: 720, halfAngle: 0.47, poleToFloor: true }
+      ],
+      intro: 'A tailwind feeds the pedestal fan and the Pro Bowl glints far away.',
+      tip: 'Low power keeps the tailwind from pushing you over the golden rim.'
+    },
+    {
+      id: 28, name: 'Vortex Alley', theme: 'dusk',
+      toiletX: 1190, elevation: 68, spillLimit: 58, proBowl: true, star3: 0.46, star2: 0.78,
+      platform: { x: 1030, w: 310, h: 68, label: 'PRO STEP' },
+      fans: [
+        { id: 'fanA', type: 'pedestal', x: 1402, y: 462, baseAngle: Math.PI - 0.08, oscAmp: 0.5, oscSpeed: 2.4, phase: 0.2, strength: 134, range: 720, halfAngle: 0.46, poleToFloor: true },
+        { id: 'fanB', type: 'exhaust', x: 830, y: 248, baseAngle: 0.3, oscAmp: 0.26, oscSpeed: 2.2, phase: 0.7, strength: 162, range: 720, halfAngle: 0.42 },
+        { id: 'fanC', type: 'pedestal', x: 1124, y: 512, baseAngle: Math.PI + 0.12, oscAmp: 0.4, oscSpeed: 2.3, phase: 1.9, strength: 96, range: 620, halfAngle: 0.43, poleToFloor: true }
+      ],
+      intro: 'An elevated Pro Bowl surrounded by a three-fan vortex.',
+      tip: 'Overpower the exhaust fan with a high arc, then ride the tail of the wind.'
+    },
+    {
+      id: 29, name: 'Gale Gallery', theme: 'night',
+      toiletX: 1176, spillLimit: 62, proBowl: true, boss: false, fillMult: 2.12, star3: 0.48, star2: 0.8,
+      wind: { base: -34, amp: 26, speed: 1.65, phase: 0.5 },
+      fans: [
+        { id: 'fanA', type: 'exhaust', x: 818, y: 250, baseAngle: 0.33, oscAmp: 0.3, oscSpeed: 2.1, phase: 0.1, strength: 140, range: 730, halfAngle: 0.43 },
+        { id: 'fanB', type: 'pedestal', x: 1404, y: 474, baseAngle: Math.PI - 0.04, oscAmp: 0.54, oscSpeed: 2.45, phase: 1.0, strength: 112, range: 700, halfAngle: 0.46, poleToFloor: true },
+        { id: 'fanC', type: 'pedestal', x: 1110, y: 500, baseAngle: Math.PI + 0.18, oscAmp: 0.42, oscSpeed: 2.25, phase: 2.2, strength: 84, range: 630, halfAngle: 0.44, poleToFloor: true }
+      ],
+      intro: 'Midnight gallery: crosswind plus three fans guarding the gold rim.',
+      tip: 'HOLD FIRE through the gaps and nudge your angle as the fan head sweeps.'
+    },
+    {
+      id: 30, name: 'Fanfare Finale', theme: 'night',
+      toiletX: 1180, elevation: 76, spillLimit: 52, proBowl: true, boss: true, sway: 1.1, star3: 0.48, star2: 0.8,
+      platform: { x: 1020, w: 312, h: 76, label: 'PRO STEP' },
+      wind: { base: 62, amp: 46, speed: 1.7, phase: 0.2 },
+      lid: { mode: 'timed', period: 5.4, openTime: 3.9, startOpen: true },
+      fans: [
+        { id: 'fanA', type: 'exhaust', x: 822, y: 252, baseAngle: 0.32, oscAmp: 0.28, oscSpeed: 2.05, phase: 0.4, strength: 186, range: 730, halfAngle: 0.43 },
+        { id: 'fanB', type: 'pedestal', x: 1402, y: 470, baseAngle: Math.PI - 0.06, oscAmp: 0.52, oscSpeed: 2.4, phase: 1.2, strength: 150, range: 700, halfAngle: 0.46, poleToFloor: true }
+      ],
+      intro: 'Turbulence boss — timed lid, raised Pro Bowl, tailwind and two fans.',
+      tip: 'Pour only while the lid is open; stop early enough for the last drops to land.'
+    },
+
+    /* ---------- Chapter 9: Trick Shot Alley (31–35) ---------- */
+    {
+      id: 31, name: 'Bank Shot Begins', theme: 'dusk',
+      toiletX: 1290, spillLimit: 56, hidden: true, star3: 0.5, star2: 0.82,
+      shower: { x: 1150, w: 320, top: 148 },
+      mirrors: [{ kind: 'mirror', x1: 868, y1: 470, x2: 1036, y2: 424, rest: 0.97, thickness: 20 }],
+      bouncers: [{ kind: 'mat', x1: 648, y1: 740, x2: 806, y2: 740, rest: 1.12, thickness: 22 }],
+      intro: 'Bounce off the springy mat, then ricochet off the mirror behind the curtain.',
+      tip: 'Watch the dotted preview: it traces both the trampoline bounce and the mirror.'
+    },
+    {
+      id: 32, name: 'Trampoline Tray', theme: 'dusk',
+      toiletX: 1310, spillLimit: 56, hidden: true, star3: 0.52, star2: 0.82,
+      wind: { base: 42, amp: 0, speed: 1, phase: 0 },
+      shower: { x: 1160, w: 320, top: 148 },
+      mirrors: [{ kind: 'tray', x1: 892, y1: 448, x2: 1062, y2: 408, rest: 0.98, thickness: 20 }],
+      bouncers: [{ kind: 'mat', x1: 656, y1: 740, x2: 816, y2: 740, rest: 1.14, thickness: 22 }],
+      intro: 'A shiny serving tray and a springy mat double-team the tailwind.',
+      tip: 'The trampoline returns more energy than the mat — let it do the lifting.'
+    },
+    {
+      id: 33, name: 'Double Bank Dizzy', theme: 'night',
+      toiletX: 1320, spillLimit: 56, hidden: true, star3: 0.5, star2: 0.82,
+      shower: { x: 1170, w: 320, top: 148 },
+      mirrors: [{ kind: 'mirror', x1: 856, y1: 458, x2: 1030, y2: 414, rest: 0.97, thickness: 20 }],
+      bouncers: [{ kind: 'sign', x1: 646, y1: 744, x2: 782, y2: 706, rest: 1.12, thickness: 22 }],
+      intro: 'A sloped wet-floor sign launches you into the mirror and beyond.',
+      tip: 'A low, flat shot smacks the sign first — then the mirror does the rest.'
+    },
+    {
+      id: 34, name: 'Ricochet Riot', theme: 'night',
+      toiletX: 1320, spillLimit: 58, hidden: true, star3: 0.52, star2: 0.82,
+      shower: { x: 1174, w: 320, top: 148 },
+      wind: { base: -38, amp: 24, speed: 1.6, phase: 0.4 },
+      move: { amp: 44, speed: 1.25, phase: 0.3 },
+      mirrors: [{ kind: 'mirror', x1: 864, y1: 456, x2: 1032, y2: 412, rest: 0.97, thickness: 20 }],
+      bouncers: [{ kind: 'mat', x1: 646, y1: 740, x2: 806, y2: 740, rest: 1.12, thickness: 22 }],
+      intro: 'Mat, mirror, rolling hidden bowl, and a crosswind. Trick shot overload.',
+      tip: 'Lead the rolling bowl: bank the shot so the final bounce meets it in the middle.'
+    },
+    {
+      id: 35, name: 'Trick Shot Temple', theme: 'night',
+      toiletX: 1268, spillLimit: 62, hidden: true, proBowl: true, fillMult: 2.05, star3: 0.69, star2: 0.86,
+      shower: { x: 1140, w: 316, top: 148 },
+      wind: { base: 16, amp: 14, speed: 1.5, phase: 0.2 },
+      mirrors: [{ kind: 'mirror', x1: 870, y1: 452, x2: 1038, y2: 410, rest: 0.97, thickness: 20 }],
+      bouncers: [{ kind: 'mat', x1: 644, y1: 740, x2: 800, y2: 740, rest: 1.14, thickness: 22 }],
+      intro: 'Chapter finale — double ricochet into a Pro Bowl hidden behind the curtain.',
+      tip: 'The golden rim is narrow behind that curtain. Trust the preview reticle.'
+    },
+
+    /* ---------- Chapter 10: Amit Championship (36–40) ---------- */
+    {
+      id: 36, name: 'Wheel of Misfortune', theme: 'night',
+      toiletX: 1100, spillLimit: 60, proBowl: true, boss: true, sway: 1.15, fillMult: 1.98, star3: 0.48, star2: 0.8,
+      wind: { base: -52, amp: 64, speed: 1.95, phase: 0.2 },
+      move: { amp: 88, speed: 1.9, phase: 0.1 },
+      intro: 'GRAND BOSS 1 — High-speed wheeled Pro Bowl in a howling gale.',
+      tip: 'Lead the fast bowl by a full drag and steer while the stream is pouring.'
+    },
+    {
+      id: 37, name: 'Shifting Sands', theme: 'night',
+      toiletX: 1150, elevation: 68, spillLimit: 54, proBowl: true, boss: true, sway: 1.3, star3: 0.5, star2: 0.82,
+      platform: { x: 990, w: 310, h: 68, label: 'PRO STEP' },
+      wind: { base: 48, amp: 96, speed: 2.1, phase: 0.6 },
+      move: { amp: 78, speed: 1.8, phase: 0.8 },
+      lid: { mode: 'timed', period: 5.2, openTime: 3.8, startOpen: true },
+      intro: 'GRAND BOSS 2 — The wind flips mid-stream on a raised rolling Pro Bowl.',
+      tip: 'Release in short controlled bursts and stop before the lid shuts.'
+    },
+    {
+      id: 38, name: 'Quake Bowl', theme: 'night',
+      toiletX: 1135, spillLimit: 54, proBowl: true, boss: true, sway: 2.1, star3: 0.5, star2: 0.82,
+      wind: { base: -76, amp: 96, speed: 2.0, phase: 0.4 },
+      move: { amp: 104, speed: 1.95, phase: 0.5 },
+      lid: { mode: 'timed', period: 5.3, openTime: 3.9, startOpen: true },
+      bouncers: [{ kind: 'mat', x1: 690, y1: 740, x2: 834, y2: 740, rest: 1.05, thickness: 22 }],
+      intro: 'GRAND BOSS 3 — Midnight Dizzy Earthquake Mode. The whole room shakes!',
+      tip: 'Ride the sway: aim for the centre of the bowl and adjust continuously.'
+    },
+    {
+      id: 39, name: 'Aftershock', theme: 'night',
+      toiletX: 1175, elevation: 62, spillLimit: 54, proBowl: true, boss: true, sway: 2.3, star3: 0.52, star2: 0.84,
+      platform: { x: 1016, w: 310, h: 62, label: 'PRO STEP' },
+      wind: { base: 70, amp: 122, speed: 2.3, phase: 0.8 },
+      wind2: { base: -40, amp: 52, speed: 2.7, phase: 1.6 },
+      move: { amp: 96, speed: 2.15, phase: 0.4 },
+      lid: { mode: 'timed', period: 5.1, openTime: 3.7, startOpen: false, phase: 2.6 },
+      intro: 'GRAND BOSS 4 — Aftershock quake with twin winds and a rolling lid.',
+      tip: 'Wait out the closed lid, then surge through a high arc when it opens.'
+    },
+    {
+      id: 40, name: 'Ultimate Amit Championship Bowl', theme: 'night',
+      toiletX: 1150, elevation: 64, spillLimit: 54, proBowl: true, boss: true, sway: 1.75, star3: 0.52, star2: 0.84,
+      platform: { x: 990, w: 316, h: 64, label: 'AMIT BOWL' },
+      wind: { base: -66, amp: 104, speed: 1.9, phase: 0.3 },
+      wind2: { base: 42, amp: 66, speed: 2.45, phase: 1.4 },
+      move: { amp: 86, speed: 1.75, phase: 0.2 },
+      lid: { mode: 'timed', period: 5.4, openTime: 4.0, startOpen: true },
+      bouncers: [{ kind: 'mat', x1: 676, y1: 740, x2: 824, y2: 740, rest: 1.06, thickness: 22 }],
+      fans: [
+        { id: 'fanA', type: 'pedestal', x: 1412, y: 478, baseAngle: Math.PI - 0.06, oscAmp: 0.46, oscSpeed: 2.2, phase: 0.5, strength: 124, range: 680, halfAngle: 0.44, poleToFloor: true }
+      ],
+      intro: 'THE ULTIMATE AMIT CHAMPIONSHIP BOWL — every mechanic, one golden throne.',
+      tip: 'Breathe, Amit! Lead the rolling bowl, time the lid, tame the twin winds and finish clean.'
     }
   ];
 
+  const FINAL_LEVEL_ID = levels.length;
   levels.forEach(function (lvl, i) {
     const merged = Object.assign({}, base, lvl);
     merged.wind = Object.assign({}, base.wind, lvl.wind || {});
+    merged.wind2 = lvl.wind2 ? Object.assign({ base: 0, amp: 0, speed: 1, phase: 0 }, lvl.wind2) : null;
     merged.lid = Object.assign({}, base.lid, lvl.lid || {});
     merged.obstacles = (lvl.obstacles || []).map(function (o) { return Object.assign({}, o); });
     merged.fans = (lvl.fans || []).map(function (f) { return Object.assign({}, f); });
@@ -247,11 +514,14 @@
     merged.move = lvl.move ? Object.assign({}, lvl.move) : null;
     merged.chapter = (UP.CHAPTERS.find(function (c) { return lvl.id >= c.from && lvl.id <= c.to; }) || {}).name || '';
     merged.index = i;
-    merged.finalLevel = lvl.id === 18;
+    merged.finalLevel = lvl.id === FINAL_LEVEL_ID;
     levels[i] = merged;
   });
 
   UP.LEVELS = levels;
+  UP.LEVEL_COUNT = levels.length;
+  UP.FINAL_LEVEL_ID = FINAL_LEVEL_ID;
+  UP.TOTAL_STARS = levels.length * 3;
 
   UP.getLevel = function (id) {
     return UP.LEVELS[Math.max(0, Math.min(UP.LEVELS.length - 1, id - 1))];

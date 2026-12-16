@@ -72,11 +72,16 @@
     }
 
     /* ---------- environment ---------- */
-    windAt(t) {
-      const w = this.level.wind || { base: 0, amp: 0, speed: 1, phase: 0 };
+    _windComponent(w, t) {
+      if (!w) return 0;
       if (!w.amp) return w.base || 0;
-      const p = w.phase || 0;
-      return w.base + w.amp * (Math.sin(t * w.speed + p) + 0.3 * Math.sin(t * w.speed * 1.87 + p * 1.7 + 0.6));
+      const p = w.phase || 0, sp = w.speed || 1;
+      return (w.base || 0) + w.amp * (Math.sin(t * sp + p) + 0.3 * Math.sin(t * sp * 1.87 + p * 1.7 + 0.6));
+    }
+
+    /* Total crosswind: primary wind + optional secondary crosswind ("wind2"). */
+    windAt(t) {
+      return this._windComponent(this.level.wind, t) + this._windComponent(this.level.wind2, t);
     }
 
     windMps(t) { return this.windAt(t == null ? this.time : t) / 30; }

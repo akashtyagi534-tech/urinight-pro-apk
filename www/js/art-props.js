@@ -774,35 +774,76 @@
   };
 
   /* =========================================================
-     GOLDEN STREAM DROPLETS
+     STREAM DROPLETS — unlockable trail styles (gold / neon / fire)
      ========================================================= */
-  A.drawDroplets = function (ctx, droplets, t) {
+  const TRAIL_STYLES = {
+    gold: {
+      glow: 'rgba(255,176,32,.18)', glowW: 2.5, main: '#ffbe2a', bounced: '#ffd95a',
+      hi: 'rgba(255,246,180,.9)', hiW: 0.5, bead: '#fff2a6', halo: 'rgba(255,255,255,.55)'
+    },
+    neon: {
+      glow: 'rgba(57,245,255,.22)', glowW: 3.0, main: '#39f5ff', bounced: '#ff6df2',
+      hi: 'rgba(255,255,255,.95)', hiW: 0.52, bead: '#eafcff', halo: 'rgba(255,109,242,.75)',
+      under: 'rgba(255,77,242,.62)', underW: 1.15
+    },
+    fire: {
+      glow: 'rgba(255,110,20,.26)', glowW: 3.2, main: '#ff5a1f', bounced: '#ffb02e',
+      hi: 'rgba(255,243,160,.95)', hiW: 0.55, bead: '#fff7c2', halo: 'rgba(255,176,46,.7)',
+      inner: '#ff9a1f'
+    }
+  };
+  A.drawDroplets = function (ctx, droplets, t, trail) {
+    trail = trail || (UP.Store && UP.Store.state && UP.Store.state.trail) || 'gold';
+    const st = TRAIL_STYLES[trail] || TRAIL_STYLES.gold;
     ctx.save();
     ctx.lineCap = 'round';
     // soft glow pass
     for (let i = 0; i < droplets.length; i++) {
       const p = droplets[i];
-      const sp = Math.hypot(p.vx, p.vy) || 1;
       const tl = Math.min(0.028, 0.013 + p.r * 0.0024);
-      ctx.strokeStyle = 'rgba(255,176,32,.18)'; ctx.lineWidth = p.r * 2.5;
+      ctx.strokeStyle = st.glow; ctx.lineWidth = p.r * st.glowW;
       ctx.beginPath(); ctx.moveTo(p.x - p.vx * tl, p.y - p.vy * tl); ctx.lineTo(p.x, p.y); ctx.stroke();
     }
-    // main golden pass
+    // neon: extra magenta ghost pass under the cyan core
+    if (st.under) {
+      for (let i = 0; i < droplets.length; i++) {
+        const p = droplets[i];
+        const tl = Math.min(0.034, 0.016 + p.r * 0.003);
+        ctx.strokeStyle = st.under; ctx.lineWidth = p.r * st.underW;
+        ctx.beginPath();
+        ctx.moveTo(p.x - p.vx * tl, p.y - p.vy * tl + p.r * 0.38);
+        ctx.lineTo(p.x + p.r * 0.2, p.y + p.r * 0.38);
+        ctx.stroke();
+      }
+    }
+    // main pass
     for (let i = 0; i < droplets.length; i++) {
       const p = droplets[i];
       const tl = Math.min(0.03, 0.014 + p.r * 0.0026);
       const tx = p.x - p.vx * tl, ty = p.y - p.vy * tl;
-      ctx.strokeStyle = p.bounced ? '#ffd95a' : '#ffbe2a'; ctx.lineWidth = p.r * 1.55;
+      ctx.strokeStyle = p.bounced ? st.bounced : st.main; ctx.lineWidth = p.r * 1.55;
       ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(p.x, p.y); ctx.stroke();
+      if (st.inner) {
+        ctx.strokeStyle = st.inner; ctx.lineWidth = p.r * 0.85;
+        ctx.beginPath(); ctx.moveTo(tx + p.vx * tl * 0.3, ty + p.vy * tl * 0.3); ctx.lineTo(p.x, p.y); ctx.stroke();
+      }
       if (i % 2 === 0 || p.r > 5) {
-        ctx.strokeStyle = 'rgba(255,246,180,.9)'; ctx.lineWidth = Math.max(1.4, p.r * 0.5);
+        ctx.strokeStyle = st.hi; ctx.lineWidth = Math.max(1.4, p.r * st.hiW);
         ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(p.x - p.vx * 0.004, p.y - p.vy * 0.004); ctx.stroke();
       }
       // head bead
-      ctx.fillStyle = '#fff2a6';
+      ctx.fillStyle = st.bead;
       A.ell(ctx, p.x, p.y, p.r * 0.62, p.r * 0.62, 0); ctx.fill();
+      // fire embers
+      if (trail === 'fire' && i % 3 === 0) {
+        const ph = (t * 9 + i * 1.7) % 1;
+        ctx.save(); ctx.globalAlpha = (1 - ph) * 0.85;
+        ctx.fillStyle = '#ffe27a';
+        A.ell(ctx, p.x - p.vx * 0.012 + Math.sin(i + t * 6) * 5, p.y - p.vy * 0.012 - ph * 16, p.r * 0.24, p.r * 0.24, 0); ctx.fill();
+        ctx.restore();
+      }
       if (p.bounced) {
-        ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2;
+        ctx.strokeStyle = st.halo; ctx.lineWidth = 2;
         A.ell(ctx, p.x, p.y, p.r * 1.35, p.r * 1.35, 0); ctx.stroke();
       }
     }

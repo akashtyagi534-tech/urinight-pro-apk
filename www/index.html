@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#071a2b">
-  <meta name="description" content="Urinight Pro: Bathroom Aim Master — a 60fps cartoon physics trajectory game with 18 wild levels and an Endless Arcade mode.">
+  <meta name="description" content="Urinight Pro: Bathroom Aim Master — Amit Edition. A 60fps cartoon physics trajectory game with 40 wild levels, unlockable outfits and an Endless Arcade mode.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <title>Urinight Pro: Bathroom Aim Master</title>
@@ -36,6 +36,8 @@
       <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></symbol>
       <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2z" fill="currentColor"/></symbol>
       <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 2.5c2.1 4 6.4 7.6 6.4 12.6a6.4 6.4 0 0 1-12.8 0c0-2.5 1.2-4.5 2.6-6.2.4 1.6 1.2 2.5 2.1 3 .1-3.6 1-7 1.7-9.4z" fill="currentColor"/></symbol>
+      <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="6" width="12.4" height="12" rx="3"/><path d="M15.2 10.6l5.4-3v8.8l-5.4-3z" fill="currentColor"/><circle cx="7.4" cy="10.2" r="1.6" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l4.2 3.2L12 5l4.8 6.7L21 8.5l-1.7 9.2H4.7L3 8.5z" fill="currentColor"/><path d="M6.2 20.2h11.6"/></symbol>
     </defs>
   </svg>
 
@@ -112,6 +114,7 @@
             <span class="wind-arrow" id="windArrow"><svg><use href="#i-wind"></use></svg></span>
             <div class="wind-copy"><small>WIND</small><b id="windValue">CALM</b></div>
           </div>
+          <button class="hud-btn reels-btn" id="btnReels" type="button" title="Clean Reels Mode (C)" aria-label="Toggle Clean Reels Mode" aria-pressed="false"><svg><use href="#i-video"></use></svg><span class="reels-dot" aria-hidden="true"></span></button>
           <button class="hud-btn" id="btnRestart" type="button" title="Restart level (R)" aria-label="Restart level"><svg><use href="#i-restart"></use></svg></button>
           <button class="hud-btn sound-btn" id="btnMuteHud" type="button" title="Mute (M)" aria-label="Mute sound"><svg><use href="#i-sound"></use></svg></button>
         </div>
@@ -151,34 +154,45 @@
 
       <div class="title-wrap">
         <div class="hero-copy">
-          <div class="eyebrow"><span class="eyebrow-dot"></span>PRO EDITION<span class="eyebrow-sep">•</span>18 WILD LEVELS<span class="eyebrow-sep">•</span>ENDLESS ARCADE</div>
+          <button class="update-banner is-hidden" id="updateBanner" type="button" aria-label="New update available. Tap to download the latest APK">
+            <span class="update-icon">🚀</span>
+            <span class="update-copy"><strong>NEW UPDATE AVAILABLE!</strong><small>Tap to Download Latest APK</small></span>
+            <span class="update-cta">DOWNLOAD<svg><use href="#i-next"></use></svg></span>
+          </button>
+          <div class="eyebrow"><span class="eyebrow-dot"></span>AMIT EDITION<span class="eyebrow-sep">•</span>40 WILD LEVELS<span class="eyebrow-sep">•</span>ENDLESS ARCADE</div>
           <h1 class="logo" aria-label="Urinight Pro">
             <span class="logo-uri">URI</span><span class="logo-night">NIGHT</span><span class="logo-pro">PRO</span>
           </h1>
           <div class="logo-sub"><span class="logo-sub-line"></span><span>BATHROOM AIM MASTER</span><span class="logo-sub-line"></span></div>
-          <p class="hero-blurb">Steady hands. Golden streams. Zero bathroom breaks. Master 18 wild stages, bank shots off mirrors and become the ultimate Aim Master.</p>
+          <div class="edition-badge" id="editionBadge"><span class="eb-star">★</span>AMIT EDITION<span class="eb-star">★</span><span class="eb-tag">40 LEVELS</span></div>
+          <p class="hero-blurb">Steady hands. Golden streams. Zero bathroom breaks. Help Amit master 40 wild stages, bank shots off mirrors and become the ultimate Aim Master.</p>
 
           <div class="title-menu">
             <button class="btn btn-primary btn-play" id="btnPlay" type="button">
               <span class="btn-icon-round"><svg><use href="#i-play"></use></svg></span>
-              <span class="btn-play-copy"><small id="playKicker">START YOUR RUN</small><strong id="playLabel">PLAY · LEVEL 1</strong></span>
+              <span class="btn-play-copy"><small id="playKicker">START YOUR RUN</small><strong id="playLabel">PLAY · LEVEL 01</strong></span>
               <svg class="btn-arrow"><use href="#i-next"></use></svg>
             </button>
-            <div class="menu-row">
+            <div class="menu-row three">
               <button class="btn btn-secondary" id="btnLevels" type="button">
                 <svg><use href="#i-levels"></use></svg>
-                <span class="btn-stack"><strong>LEVEL SELECT</strong><small>1–18</small></span>
+                <span class="btn-stack"><strong>LEVELS</strong><small id="levelsSub">1–40</small></span>
+              </button>
+              <button class="btn btn-secondary" id="btnOutfits" type="button">
+                <svg><use href="#i-crown"></use></svg>
+                <span class="btn-stack"><strong>OUTFITS</strong><small id="outfitsSub">Style Amit · 0 pts</small></span>
               </button>
               <button class="btn btn-secondary" id="btnEndless" type="button">
                 <svg><use href="#i-infinity"></use></svg>
-                <span class="btn-stack"><strong>ENDLESS MODE</strong><small id="endlessSub">Clear Level 3 to unlock</small></span>
+                <span class="btn-stack"><strong>ENDLESS</strong><small id="endlessSub">Clear Level 3 to unlock</small></span>
               </button>
             </div>
           </div>
 
           <div class="title-stats">
-            <div class="t-stat"><span class="t-stat-icon teal"><svg><use href="#i-check"></use></svg></span><div><b id="statCleared">0/18</b><small>LEVELS CLEARED</small></div></div>
-            <div class="t-stat"><span class="t-stat-icon gold"><svg><use href="#i-star"></use></svg></span><div><b id="statStars">0/54</b><small>STARS EARNED</small></div></div>
+            <div class="t-stat"><span class="t-stat-icon teal"><svg><use href="#i-check"></use></svg></span><div><b id="statCleared">0/40</b><small>LEVELS CLEARED</small></div></div>
+            <div class="t-stat"><span class="t-stat-icon gold"><svg><use href="#i-star"></use></svg></span><div><b id="statStars">0/120</b><small>STARS EARNED</small></div></div>
+            <div class="t-stat"><span class="t-stat-icon violet"><svg><use href="#i-crown"></use></svg></span><div><b id="statPoints">0</b><small>AIM POINTS</small></div></div>
             <div class="t-stat"><span class="t-stat-icon coral"><svg><use href="#i-trophy"></use></svg></span><div><b id="statEndless">0</b><small>ENDLESS BEST</small></div></div>
           </div>
         </div>
@@ -201,7 +215,7 @@
       </div>
 
       <footer class="title-footer">
-        <span><kbd>DRAG</kbd> aim &amp; power</span><span><kbd>FIRE</kbd> hold to pour</span><span><kbd>R</kbd> restart</span><span><kbd>M</kbd> mute</span><span class="footer-note">No downloads · Saves automatically</span>
+        <span><kbd>DRAG</kbd> aim &amp; power</span><span><kbd>FIRE</kbd> hold to pour</span><span><kbd>R</kbd> restart</span><span><kbd>M</kbd> mute</span><span class="footer-note">Auto-update ready · Saves automatically</span>
       </footer>
     </section>
 
@@ -211,16 +225,43 @@
         <div class="panel-head">
           <button class="round-btn" id="btnLevelsBack" type="button" aria-label="Back to title"><svg><use href="#i-back"></use></svg></button>
           <div class="panel-title">
-            <span class="eyebrow small"><span class="eyebrow-dot"></span>CHOOSE YOUR CHALLENGE</span>
+            <span class="eyebrow small"><span class="eyebrow-dot"></span>AMIT EDITION · CHOOSE YOUR CHALLENGE</span>
             <h2>LEVEL SELECT</h2>
           </div>
-          <div class="star-total"><span class="star-total-icon"><svg><use href="#i-star"></use></svg></span><b id="levelsStarTotal">0 / 54</b><small>STARS</small></div>
+          <div class="star-total"><span class="star-total-icon"><svg><use href="#i-star"></use></svg></span><b id="levelsStarTotal">0 / 120</b><small>STARS</small></div>
         </div>
         <div class="chapter-strip" id="chapterStrip"></div>
         <div class="level-grid" id="levelGrid"></div>
         <div class="panel-foot">
           <span><svg><use href="#i-star"></use></svg> Earn up to 3 stars per level: keep spills low for a perfect rating.</span>
           <span class="panel-foot-tip">Clear Level 3 to unlock Endless Mode.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ OUTFITS & TRAILS ============ -->
+    <section id="outfitsScreen" class="screen modal-screen is-hidden" aria-hidden="true" aria-label="Amit outfits and stream trails">
+      <div class="modal-panel outfits-panel">
+        <div class="panel-head">
+          <button class="round-btn" id="btnOutfitsBack" type="button" aria-label="Back to title"><svg><use href="#i-back"></use></svg></button>
+          <div class="panel-title">
+            <span class="eyebrow small"><span class="eyebrow-dot"></span>AMIT'S CLOSET</span>
+            <h2>OUTFITS &amp; TRAILS</h2>
+          </div>
+          <div class="points-total"><span class="points-total-icon"><svg><use href="#i-crown"></use></svg></span><b id="outfitsPoints">0</b><small>AIM POINTS</small></div>
+        </div>
+        <p class="outfits-hint">Earn Aim Points by clearing levels, earning stars and setting Endless Arcade personal bests. Unlocked styles save automatically on this device.</p>
+        <div class="cosmetic-group">
+          <div class="cosmetic-head"><span class="cosmetic-dot olive"></span><h3>AMIT OUTFITS</h3><small>Change how Amit looks on every stage</small></div>
+          <div class="cosmetic-grid" id="outfitList"></div>
+        </div>
+        <div class="cosmetic-group">
+          <div class="cosmetic-head"><span class="cosmetic-dot gold"></span><h3>STREAM TRAILS</h3><small>Change the colour of your pour</small></div>
+          <div class="cosmetic-grid" id="trailList"></div>
+        </div>
+        <div class="panel-foot">
+          <span><svg><use href="#i-sparkle"></use></svg> Tap any unlocked style to equip it instantly.</span>
+          <span class="panel-foot-tip">More points = more drip.</span>
         </div>
       </div>
     </section>
