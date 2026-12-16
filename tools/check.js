@@ -388,6 +388,7 @@ ok(/\.level-card\.is-offpage\s*\{\s*display:\s*none/.test(css), 'off-page level 
   eq(pkg.version, '1.3.0', 'package.json version is 1.3.0');
   const gradle = fs.readFileSync(path.join(ROOT, 'android/app/build.gradle'), 'utf8');
   ok(/versionCode 4/.test(gradle) && /versionName "1.3"/.test(gradle), 'Android versionCode 4 / versionName 1.3');
+  ok(/targetSdkVersion rootProject.ext.targetSdkVersion/.test(gradle), 'Android app applies targetSdkVersion from variables.gradle');
 })();
 
 console.log('Checks: ' + pass + ' passed, ' + fail + ' failed');
