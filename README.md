@@ -1,4 +1,4 @@
-# Urinight Pro: Bathroom Aim Master — Amit Edition (v1.1)
+# Urinight Pro: Bathroom Aim Master — Clean Cartoon Edition (v1.2)
 
 A complete 2D cartoon physics trajectory game for the browser and Android — HTML5 Canvas, vanilla JavaScript and responsive CSS, with zero runtime dependencies, zero external assets and synthesized Web Audio sound effects.
 
@@ -7,10 +7,10 @@ Aim a golden stream across a glossy tiled bathroom, beat gravity, wind, rolling 
 ## Download the Android APK
 
 - **Latest release:** <https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/latest>
-- **Direct APK (v1.1 — Amit Edition):** <https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v1.1/UrinightPro-v1.1.apk>
-- **SHA-256 checksum:** <https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v1.1/UrinightPro-v1.1.apk.sha256>
+- **Direct APK (v1.2 — Clean Cartoon Edition):** <https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v1.2/UrinightPro-v1.2.apk>
+- **SHA-256 checksum:** <https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v1.2/UrinightPro-v1.2.apk.sha256>
 
-**Updating from v1.0:** v1.1 is signed with the same release key, so it installs straight over v1.0 — no uninstall and no lost stars or progress. Inside the app, the title screen checks GitHub Releases and shows a glowing **“🚀 NEW UPDATE AVAILABLE! Tap to Download APK”** banner whenever a newer version is published (it fails silently when offline).
+**Updating from v1.0 / v1.1:** v1.2 is signed with the same release key, so it installs straight over any earlier version — no uninstall and no lost stars or progress. Inside the app, the title screen checks GitHub Releases and shows a glowing **“🚀 NEW UPDATE AVAILABLE! Tap to Download APK”** banner whenever a newer version is published (it fails silently when offline).
 
 The APK is a signed release build for **Android 8.0+ (API 26+)**, runs fully offline, locks to landscape, uses sticky full-screen immersive mode (status + navigation bars hidden, notch area used) and a hardware-accelerated WebView with Web Audio enabled.
 
@@ -37,8 +37,8 @@ The server prints a LAN address you can open on a phone. It is a single zero-dep
 
 | Action | Touch / mouse | Keyboard |
 | --- | --- | --- |
-| Set angle + pressure | Drag anywhere on the bathroom, then lift your finger — the aim locks in place | `↑/↓` or `W/S` / `A/D` angle, `Q/E` pressure (hold `Shift` for small steps) |
-| Pour (manual only) | Press and **hold FIRE** — the stream pours only while held; release to pause, re-aim and fire again | Hold `Space` |
+| Set angle + pressure | Drag anywhere on the bathroom — the short orange arrow follows your angle and pressure | `↑/↓` or `W/S` / `A/D` angle, `Q/E` pressure (hold `Shift` for small steps) |
+| Fire | **Release your finger / mouse** — the stream fires instantly from that exact aim | Press `Space` |
 | Steer while pouring | Drag again while the stream is firing | Arrow keys |
 | Restart | Restart button | `R` |
 | Pause / menu | Pause button (top-right) | `Esc` |
@@ -48,11 +48,11 @@ The server prints a LAN address you can open on a phone. It is a single zero-dep
 
 **Goal:** fill the toilet to **100%** before the stream meter hits 0% and without letting spill reach the limit for that level.
 
-**Two-step control:** dragging the bathroom only aims (angle + pressure) and shows the dotted preview arc; lifting your finger leaves the aim locked. The stream pours **only while you hold the HOLD FIRE button or Spacebar** — let go to pause the flow at any moment.
+**Drag-to-aim, release-to-fire:** dragging the bathroom sets angle and pressure while the compact orange arrow shows only the first ~25% of the launch arc. The moment you lift your finger or release the mouse, the stream fires automatically from that exact angle and pressure. There is no fire button and no joystick overlay — just clean, direct touch controls.
 
-- A shorter drag = lower pressure, longer drag = higher pressure. The dotted preview arc turns **green → yellow → red** with pressure and already includes gravity, wind, fans, mirrors and bounces.
-- Pressure drops as the bladder empties, so late in a level the same drag gives a weaker, lower shot — aim higher or hold FIRE to save stream for a clean finish.
-- **Hold FIRE is the pro move:** let go to freeze the flow, watch a moving bowl / timed lid / shifting wind, then resume exactly when the window is right.
+- A shorter drag = lower pressure, longer drag = higher pressure. The **short orange-red arrow** (6 glowing dots + a neat arrowhead) rotates with angle, scales slightly with pressure and deliberately stops early — it never reveals the landing spot inside the bowl.
+- Pressure drops as the bladder empties, so late in a level the same drag gives a weaker, lower shot. Read the wind, fans and mirrors and aim higher for a clean finish.
+- **Every shot is a skill shot:** watch the moving bowl, timed lid and shifting wind, then release at the right instant. Learning the bounce is the game.
 - **Stars:** 3★ for staying under the level's 3-star spill threshold (shown by the white tick on the HUD spill bar), 2★ for a moderate spill, 1★ for any clear. Stars and unlocks save automatically in `localStorage`.
 - **Android Back button:** closes level select/pause, pauses gameplay, leaves a result screen for the title, and exits the app from the title screen.
 
@@ -98,7 +98,7 @@ The native shell is a standard [Capacitor 9](https://capacitorjs.com/) Android p
 | WebView | Hardware accelerated (`LAYER_TYPE_HARDWARE`), JavaScript + DOM storage + database, media playback without extra gesture, zoom and scrollbars disabled, dark `#081A2E` background |
 | Lifecycle | `onResume` re-hides system bars and resumes WebView timers; `onPause` pauses gameplay/audio via the page; predictive Back handling routes to `UP.game.handleBack()` |
 | Build | Gradle 9.8.2, Android Gradle Plugin 9.4.1, JDK 21 (required by Capacitor 9's Android library; AGP 9.4.1 itself runs on JDK 17+), compile/target SDK 37 (platform `android-37.0`), min SDK 26 |
-| Output | `UrinightPro-v1.1.apk` (signed release build, versionCode 2, versionName 1.1) |
+| Output | `UrinightPro-v1.2.apk` (signed release build, versionCode 3, versionName 1.2) |
 
 **Native source:** `android/app/src/main/java/com/urinightpro/game/MainActivity.java`, `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/res/`.
 
@@ -124,7 +124,7 @@ Without a keystore configured, Gradle signs the release build with the local deb
 1. Sets up **Node.js 24**, **JDK 21** (Temurin; Capacitor 9's Android library compiles with Java 21) and the runner's preinstalled **Android SDK**, installing `platforms;android-37.0`, `build-tools;37.0.0` and `platform-tools`.
 2. Runs `npm ci`, the zero-dependency game logic checks (`npm run check`), the skilled-player oracle over all 40 levels (`node tools/oracle.js`, must win and 3★ every level), and `npm run sync:android`.
 3. Materializes the release keystore from repository secrets (or falls back to an auto-generated key with a warning) and runs `./gradlew assembleRelease`.
-4. Verifies the signature with `apksigner`, renames the APK to `UrinightPro-v1.1.apk`, writes a SHA-256 checksum, uploads it as a workflow artifact and publishes/updates the **`v1.1` GitHub Release** with the APK and checksum attached. The release becomes the latest, which triggers the in-app update banner for older installs.
+4. Verifies the signature with `apksigner`, renames the APK to `UrinightPro-v1.2.apk`, writes a SHA-256 checksum, uploads it as a workflow artifact and publishes/updates the **`v1.2` GitHub Release** with the APK and checksum attached. The release becomes the latest, which triggers the in-app update banner for older installs.
 
 Repository secrets used for stable release signing (already configured for this repo):
 
@@ -165,7 +165,7 @@ urinight-pro/
 
 Design notes:
 
-- **True edge-to-edge full-screen:** the canvas fills **100vw × 100vh** with no letterboxing or black bars on tall 20:9 / 21:9 phones. The fixed logical **1600×900** gameplay arena scales uniformly and the bathroom wall/floor tiles extend past it to cover the whole screen, while the compact translucent HUD floats inside `env(safe-area-inset-*)` margins (HOLD FIRE sits thumb-friendly in the bottom-right). Canvases are DPR-aware (up to 2.5×) so line art stays crisp.
+- **True edge-to-edge full-screen:** the canvas fills **100vw × 100vh** with no letterboxing or black bars on tall 20:9 / 21:9 phones. The fixed logical **1600×900** gameplay arena scales uniformly and the bathroom wall/floor tiles extend past it to cover the whole screen, while the compact translucent HUD floats inside `env(safe-area-inset-*)` margins (the aim HUD and top-right quick buttons stay clear, with no fire-button or joystick clutter). Canvases are DPR-aware (up to 2.5×) so line art stays crisp.
 - Physics runs in fixed `1/60 s` steps with a seeded RNG, decoupled from rendering. The renderer is stateless, so the title-screen demo reuses the exact same art pipeline and engine.
 - Rendering is procedural Canvas 2D: the static bathroom backdrop is painted once per theme into an offscreen canvas and cached, while curtains, water, fans, lids, steam, etc. animate on top each frame. HUD DOM writes are cached and only applied when a value actually changes.
 - The game itself needs no network: the only optional request is the title-screen GitHub Releases update check (with a timeout, and any failure is silent). Progress stays on the device in `localStorage`.
@@ -194,7 +194,7 @@ UP_FONT_DISPLAY=/path/to/LuckiestGuy-Regular.ttf UP_FONT_BODY=/path/to/Nunito-Bo
   NODE_PATH=./node_modules node tools/make-assets.js
 ```
 
-`tools/smoke.js` exercises title/attract demo, 40-card level select, outfits & trails modal (locked/equip), Clean Reels Mode toggle + `C` hotkey, update banner (newer release, direct APK link, latest version hidden, offline silent), drag-to-aim with locked aim on release, HOLD FIRE press/release, steering while firing, edge-to-edge canvas scale, paginated level select, keyboard controls, pause/resume, win/lose overlays, level 40 finale, star persistence, unlock notices, endless round/final flows, share-to-clipboard and mute — 238 assertions. `tools/oracle.js` confirms all 40 levels are completable under engine physics and earn 3★ with individually tuned spill thresholds.
+`tools/smoke.js` exercises title/attract demo, 40-card level select, outfits & trails modal (locked/equip), Clean Reels Mode toggle + `C` hotkey, update banner (newer release, direct APK link, latest version hidden, offline silent), drag-to-aim, release-to-fire auto launch, short preview arc, steering while firing, edge-to-edge canvas scale, paginated level select, keyboard controls, pause/resume, win/lose overlays, level 40 finale, star persistence, unlock notices, endless round/final flows, share-to-clipboard and mute — 233 assertions. `tools/oracle.js` confirms all 40 levels are completable under engine physics and earn 3★ with individually tuned spill thresholds.
 
 ## Browser support
 

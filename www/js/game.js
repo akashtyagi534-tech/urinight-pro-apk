@@ -22,7 +22,7 @@
     app: $('app'),
     gameScreen: $('gameScreen'), titleScreen: $('titleScreen'), stageWrap: $('stageWrap'), stage: $('stage'),
     canvas: $('gameCanvas'), heroCanvas: $('heroCanvas'),
-    fireBtn: $('fireBtn'), hintPill: $('hintPill'), levelBanner: $('levelBanner'),
+    hintPill: $('hintPill'), levelBanner: $('levelBanner'),
     bannerKicker: $('bannerKicker'), bannerTitle: $('bannerTitle'), bannerTip: $('bannerTip'),
     hud: $('hud'), btnHome: $('btnHome'), hudKicker: $('hudKicker'), hudLevel: $('hudLevel'), hudLevelName: $('hudLevelName'),
     scoreChip: $('scoreChip'), hudScore: $('hudScore'),
@@ -64,7 +64,7 @@
     endAt: 0, roundEnding: false,
     fx: null, attract: null, result: null, resultTimers: [], attractTime: 0, captionIndex: 0,
     drag: { id: null, active: false, steering: false, moved: false, startX: 0, startY: 0, lastX: 0, lastY: 0, startAngle: 46 },
-    fireId: null, fireHeld: false, spaceHeld: false,
+    spaceHeld: false,
     hudCache: {}, bowlTick: 0,
     toastTimer: null, bannerHideAt: 0, hintHideAt: 0,
     canvasSize: { w: 0, h: 0, dpr: 1 }, heroSize: { w: 0, h: 0 },
@@ -278,9 +278,9 @@
 
   /* ---------- live title demo ---------- */
   const CAPTIONS = [
-    'Drag to aim. Hold FIRE to flush your doubts away.',
-    'Hold FIRE for surgical bursts.',
-    'Trust the dotted arc.',
+    'Drag to aim. Release to flush your doubts away.',
+    'A short arc, a bold shot.',
+    'Trust the short orange arc.',
     'Bank shots off mirrors and trays.',
     '40 levels. One golden throne.'
   ];
@@ -508,8 +508,6 @@
     state.roundEnding = true;
     state.endAt = state.fxTime + 2.2;
     cancelInputs();
-    el.fireBtn.classList.add('is-disabled');
-    el.fireBtn.classList.remove('is-holding');
     sound.updateStream(false, 0);
     sound.flush();
     sound.fanfare();
@@ -532,8 +530,6 @@
     state.roundEnding = true;
     state.endAt = state.fxTime + 1.6;
     cancelInputs();
-    el.fireBtn.classList.add('is-disabled');
-    el.fireBtn.classList.remove('is-holding');
     state.fx.shake = 15;
     if (reason === 'spill') sound.bigSplat();
     sound.fail(reason);
@@ -582,7 +578,6 @@
     state.modal = 'result';
     sound.updateStream(false, 0);
     cancelInputs();
-    el.fireBtn.classList.add('is-disabled');
     if (state.mode === 'endless') {
       if (state.engine.phase === 'won') showEndlessRoundResult();
       else showEndlessFinalResult('lost', state.engine.loseReason || 'spill');
@@ -616,7 +611,7 @@
     } else {
       el.resultRibbon.textContent = 'STREAM RAN DRY';
       el.resultTitle.textContent = 'RUNNING ON EMPTY!';
-      el.resultSubtitle.textContent = 'The stream ran dry before the bowl filled. Tighten your aim, or hold FIRE for short bursts.';
+      el.resultSubtitle.textContent = 'The stream ran dry before the bowl filled. Tighten your aim and release a cleaner shot.';
     }
     setStars(stars, won);
     const bestStars = won && info ? info.bestStars : (st.stars[id] || 0);
@@ -795,8 +790,7 @@
     state.roundEnding = false; state.endAt = 0; state.acc = 0; state.paused = false;
     state.endlessScored = false; state.bowlTick = 0; state.previewInfo = null;
     state.drag.id = null; state.drag.active = false; state.drag.steering = false; state.drag.moved = false;
-    state.fireId = null; state.fireHeld = false; state.spaceHeld = false;
-    el.fireBtn.classList.remove('is-holding', 'is-disabled');
+    state.spaceHeld = false;
     el.canvas.classList.remove('is-dragging', 'is-firing');
     el.windChip.classList.remove('gust');
     el.aimBadge.classList.remove('dim');
@@ -819,7 +813,7 @@
     state.bannerHideAt = state.fxTime + 3.5;
     el.objectiveKicker.textContent = meta.objectiveKicker;
     el.objectiveTip.textContent = meta.objectiveTip;
-    el.hintPill.textContent = meta.hint || 'Drag to Aim • Hold FIRE to Pour';
+    el.hintPill.textContent = meta.hint || 'Drag to Aim • Release to Fire';
     el.hintPill.classList.remove('gone');
     state.hintHideAt = state.fxTime + (meta.hintTime || 9);
     el.pauseLevel.textContent = meta.pauseLabel;
@@ -847,7 +841,7 @@
       objectiveKicker: 'LEVEL ' + pad2(id) + ' · ' + chapter,
       objectiveTip: level.tip || level.intro,
       pauseLabel: 'LEVEL ' + pad2(id) + ' · ' + level.name.toUpperCase(),
-      hint: 'Drag to Aim • Hold FIRE to Pour'
+      hint: 'Drag to Aim • Release to Fire'
     });
     Store.state.lastPlayed = id;
     Store.save();
@@ -888,7 +882,7 @@
       objectiveKicker: 'ENDLESS · ROUND ' + pad2(round) + ' · ' + String(level.theme || 'day').toUpperCase(),
       objectiveTip: tip,
       pauseLabel: 'ENDLESS ARCADE · ROUND ' + pad2(round),
-      hint: 'Drag to Aim • Hold FIRE to Pour',
+      hint: 'Drag to Aim • Release to Fire',
       hintTime: 6
     });
     state.endlessScored = false;
@@ -1136,9 +1130,6 @@
     if (state.hudCache.aimDim !== dim) { state.hudCache.aimDim = dim; el.aimBadge.classList.toggle('dim', dim); }
 
     // interaction states
-    const canAct = !state.paused && state.modal === null && !state.roundEnding &&
-      (eng.phase === 'aiming' || eng.phase === 'firing') && eng.bladder > 0.001;
-    setIfChanged('fireDis', !canAct, function (v) { el.fireBtn.classList.toggle('is-disabled', v); });
     const cursorFiring = eng.phase === 'firing' || eng.phase === 'finishing' || state.roundEnding;
     setIfChanged('curFire', cursorFiring, function (v) { el.canvas.classList.toggle('is-firing', v); });
     if (state.endless) setIfChanged('score', state.endless.score, function (v) { el.hudScore.textContent = fmtInt(v); });
@@ -1201,26 +1192,6 @@
     ctx.restore();
   }
 
-  function drawAimHandle(ctx, eng) {
-    if (eng.phase !== 'aiming' || !state.drag.active || state.drag.steering) return;
-    const col = A.pressureHex(eng.effectivePressure());
-    const ang = -eng.aimAngle * Math.PI / 180;
-    const len = 64 + 150 * ((clamp(eng.aimPower, 0.12, 1) - 0.12) / 0.88);
-    const hx = W.ORIGIN_X + Math.cos(ang) * len, hy = W.ORIGIN_Y + Math.sin(ang) * len;
-    ctx.save();
-    ctx.setLineDash([7, 9]); ctx.lineDashOffset = -eng.time * 40;
-    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(W.ORIGIN_X + Math.cos(ang) * 26, W.ORIGIN_Y + Math.sin(ang) * 26);
-    ctx.lineTo(hx, hy); ctx.stroke();
-    ctx.setLineDash([]);
-    const r = 15 + Math.sin(eng.time * 9) * 2;
-    A.ell(ctx, hx, hy, r, r, 0); ctx.fillStyle = 'rgba(255,255,255,.24)'; ctx.fill();
-    ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.stroke();
-    A.ell(ctx, hx, hy, r * 0.4, r * 0.4, 0); ctx.fillStyle = col; ctx.fill();
-    ctx.restore();
-  }
-
   function renderGame() {
     const eng = state.engine; if (!eng) return;
     const c = el.canvas; if (c.width < 2 || c.height < 2) return;
@@ -1254,7 +1225,6 @@
       ctx.translate(-W.W / 2, -W.H / 2);
     }
     paintWorld(ctx, eng, fx, { hud: true, preview: true, ext: ext });
-    drawAimHandle(ctx, eng);
   }
 
   /* ---------- input: canvas aim ---------- */
@@ -1309,44 +1279,22 @@
   function onCanvasUp(e) {
     const d = state.drag;
     if (!d.active || e.pointerId !== d.id) return;
+    const eng = state.engine;
+    const wasSteering = d.steering;
     d.active = false; d.steering = false; d.moved = false; d.id = null;
     el.canvas.classList.remove('is-dragging');
     try { el.canvas.releasePointerCapture(e.pointerId); } catch (err) {}
-    /* Manual FIRE only: lifting the finger leaves the aim locked in 'aiming'.
-       Pouring starts only while the HOLD FIRE button or Spacebar is held. */
-  }
-
-  /* ---------- input: FIRE button ---------- */
-  function onFireDown(e) {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    unlockAudio();
-    if (!canInteract()) return;
-    const eng = state.engine; if (!eng) return;
-    e.preventDefault();
-    if (state.fireHeld) return;
-    if (eng.phase !== 'aiming' || eng.bladder <= 0.001) return;
-    state.fireHeld = true; state.fireId = e.pointerId;
-    try { el.fireBtn.setPointerCapture(e.pointerId); } catch (err) {}
-    el.fireBtn.classList.add('is-holding');
-    eng.startFiring('manual');
-  }
-  function onFireUp(e) {
-    if (!state.fireHeld) return;
-    if (e.pointerId != null && state.fireId != null && e.pointerId !== state.fireId) return;
-    state.fireHeld = false; state.fireId = null;
-    el.fireBtn.classList.remove('is-holding');
-    try { if (e.pointerId != null) el.fireBtn.releasePointerCapture(e.pointerId); } catch (err) {}
-    const eng = state.engine;
-    if (eng && eng.phase === 'firing' && eng.fireMode === 'manual') eng.stopFiring();
+    /* Drag-to-aim, release-to-fire: the moment the pointer lifts, launch the
+       stream automatically from the exact angle and pressure on screen. */
+    if (!wasSteering && eng && eng.phase === 'aiming' && canInteract() && e.type === 'pointerup') {
+      eng.startFiring('auto');
+    }
   }
   function cancelInputs() {
     const d = state.drag;
     d.active = false; d.steering = false; d.moved = false; d.id = null;
     el.canvas.classList.remove('is-dragging');
-    state.fireHeld = false; state.fireId = null; state.spaceHeld = false;
-    el.fireBtn.classList.remove('is-holding');
-    const eng = state.engine;
-    if (eng && eng.phase === 'firing' && eng.fireMode === 'manual') { try { eng.stopFiring(); } catch (e) {} }
+    state.spaceHeld = false;
   }
 
   /* ---------- result actions ---------- */
@@ -1422,8 +1370,7 @@
     } else if (isSpace) {
       if (!state.spaceHeld && canInteract() && eng.phase === 'aiming' && eng.bladder > 0.001) {
         state.spaceHeld = true; unlockAudio();
-        eng.startFiring('manual');
-        el.fireBtn.classList.add('is-holding');
+        eng.startFiring('auto');
       }
     } else {
       handled = false;
@@ -1435,9 +1382,6 @@
     const isSpace = (k === ' ' || k === 'Spacebar' || e.code === 'Space');
     if (isSpace && state.spaceHeld) {
       state.spaceHeld = false;
-      el.fireBtn.classList.remove('is-holding');
-      const eng = state.engine;
-      if (eng && eng.phase === 'firing' && eng.fireMode === 'manual') eng.stopFiring();
       e.preventDefault();
     }
   }
@@ -1535,11 +1479,6 @@
       unlockAudio();
       onResultAction(btn.getAttribute('data-action'));
     });
-    el.fireBtn.addEventListener('pointerdown', onFireDown);
-    el.fireBtn.addEventListener('pointerup', onFireUp);
-    el.fireBtn.addEventListener('pointercancel', onFireUp);
-    el.fireBtn.addEventListener('lostpointercapture', function (e) { if (state.fireHeld) onFireUp(e); });
-    el.fireBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     el.canvas.addEventListener('pointerdown', onCanvasDown);
     el.canvas.addEventListener('pointermove', onCanvasMove);
     el.canvas.addEventListener('pointerup', onCanvasUp);

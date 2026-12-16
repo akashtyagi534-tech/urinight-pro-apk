@@ -37,7 +37,7 @@ eq(UP.LEVELS.length, 40, '40 campaign levels');
 eq(UP.LEVEL_COUNT, UP.LEVELS.length, 'dynamic LEVEL_COUNT matches LEVELS.length');
 eq(UP.FINAL_LEVEL_ID, UP.LEVEL_COUNT, 'FINAL_LEVEL_ID is the last level');
 eq(UP.TOTAL_STARS, UP.LEVEL_COUNT * 3, 'TOTAL_STARS scales with level count');
-eq(UP.APP_VERSION, '1.1.0', 'APP_VERSION is 1.1.0');
+eq(UP.APP_VERSION, '1.2.0', 'APP_VERSION is 1.2.0');
 ok(UP.APP_EDITION.indexOf('Amit') >= 0, 'edition is Amit Edition');
 ok(/repos\/[^/]+\/[^/]+\/releases\/latest$/.test(UP.UPDATE_API), 'update API points at latest release');
 ok(Array.isArray(UP.OUTFITS) && UP.OUTFITS.length >= 3, 'outfits defined');
@@ -319,7 +319,7 @@ const css = fs.readFileSync(path.join(WEB, 'css/styles.css'), 'utf8');
 ok(!/url\(\s*['"]?https?:/i.test(css), 'styles.css has no remote urls');
 const game = fs.readFileSync(path.join(WEB, 'js/game.js'), 'utf8');
 ok(!/TODO|FIXME|placeholder/i.test(game), 'game.js has no TODO/placeholder leftovers');
-['gameScreen', 'titleScreen', 'levelSelect', 'pauseScreen', 'resultScreen', 'gameCanvas', 'heroCanvas', 'fireBtn', 'resultActions', 'globalToast', 'updateBanner', 'btnOutfits', 'outfitsScreen', 'outfitList', 'trailList', 'btnReels', 'editionBadge', 'statPoints'].forEach(function (id) {
+['gameScreen', 'titleScreen', 'levelSelect', 'pauseScreen', 'resultScreen', 'gameCanvas', 'heroCanvas', 'resultActions', 'globalToast', 'updateBanner', 'btnOutfits', 'outfitsScreen', 'outfitList', 'trailList', 'btnReels', 'editionBadge', 'statPoints'].forEach(function (id) {
   ok(html.indexOf('id="' + id + '"') >= 0, 'index.html has #' + id);
 });
 ok(html.indexOf('AMIT EDITION') >= 0, 'index.html carries the AMIT EDITION branding');
@@ -339,19 +339,22 @@ const artChar = fs.readFileSync(path.join(WEB, 'js/art-character.js'), 'utf8');
 const artProps = fs.readFileSync(path.join(WEB, 'js/art-props.js'), 'utf8');
 ok(/neon/.test(artProps) && /fire/.test(artProps), 'art-props.js supports neon + fire stream trails');
 ok(/reels-mode/.test(css) && /update-banner/.test(css) && /cosmetic-card/.test(css), 'styles.css has reels mode, update banner and outfit cards');
-/* 8. full-screen edge-to-edge layout, manual HOLD FIRE, update banner copy */
+const artCommon = fs.readFileSync(path.join(WEB, 'js/art-common.js'), 'utf8');
+/* 8. full-screen edge-to-edge layout, drag-release firing, short aim arrow, update banner copy */
+ok(!/id="fireBtn"/.test(html) && !/\.fire-btn\b/.test(css) && !/HOLD FIRE/.test(html) && !/el\.fireBtn/.test(game), 'legacy HOLD FIRE button fully removed');
 ok(/\.game-screen\s*\{[^}]*width:\s*100vw[^}]*height:\s*100vh/s.test(css) && /\.game-screen\s*\{[^}]*inset:\s*0/s.test(css), 'game screen fills 100vw x 100vh');
 ok(/\.stage-wrap\s*\{[^}]*width:\s*100vw[^}]*height:\s*100vh/s.test(css) && /\.stage-wrap\s*\{[^}]*inset:\s*0/s.test(css), 'stage-wrap fills viewport');
 ok(/\.stage\s*\{[^}]*border:\s*0/s.test(css) && /#gameCanvas\s*\{[^}]*width:\s*100vw[^}]*height:\s*100vh/s.test(css), 'canvas stage has no borders and fills viewport');
-ok(/env\(safe-area-inset-top/.test(css) && /calc\(8px \+ var\(--sat\)\)/.test(css) && /calc\(14px \+ var\(--sab\)\)/.test(css), 'HUD + FIRE use safe-area insets');
+ok(/env\(safe-area-inset-top/.test(css) && /calc\(8px \+ var\(--sat\)\)/.test(css) && /calc\(14px \+ var\(--sab\)\)/.test(css), 'HUD uses safe-area insets');
 ok(/function fitCanvas\(\)[\s\S]*?Math\.min\(cw \/ W\.W, ch \/ W\.H\)[\s\S]*?state\.canvasSize = \{[\s\S]*?scale: scale[\s\S]*?ox: ox[\s\S]*?oy: oy/.test(game), 'fitCanvas computes uniform contain scale with extended offsets');
 ok(/function renderGame\(\)[\s\S]*?setTransform\(scale \* dpr, 0, 0, scale \* dpr, ox \* dpr, oy \* dpr\)/.test(game), 'renderGame maps canvas with uniform scale and offset');
 const upMatch = game.match(/function onCanvasUp\(e\) \{[\s\S]*?\n  \}/);
-ok(!!upMatch && !/startFiring\(/.test(upMatch[0]), 'onCanvasUp never auto-fires');
-ok(/hold FIRE|Hold FIRE|HOLD FIRE/.test(game) && /Drag to Aim • Hold FIRE to Pour/.test(game) && /Drag to Aim • Hold FIRE to Pour/.test(html), 'manual HOLD FIRE hint copy present');
-ok(/id="hintPill">Drag to Aim • Hold FIRE to Pour</.test(html), 'hint pill static copy updated');
+ok(!!upMatch && /startFiring\('auto'\)/.test(upMatch[0]) && /e\.type === 'pointerup'/.test(upMatch[0]), 'onCanvasUp auto-fires on pointer release');
+ok(!/Hold FIRE|hoot FIRE/.test(game) && !/Hold FIRE|hoot FIRE/.test(html), 'no stale hold-FIRE copy remains');
+ok(/Drag to Aim • Release to Fire/.test(game) && /id="hintPill">Drag to Aim • Release to Fire</.test(html), 'drag-release hint copy present');
+ok(/Only the first ~25% of the launch arc/.test(artProps) && /dotCount = 6/.test(artProps) && /#ff6b3d/.test(artProps) && !/outcome reticle/.test(artProps), 'short 6-dot orange aim arrow replaces the full trajectory');
+ok(/AIM HIGH!/.test(artCommon) && /soap dispenser/.test(artCommon) && /curtain/i.test(artCommon) && /towel/i.test(artCommon), 'cartoon bathroom dressing: poster, soap, curtains, towel');
 ok(html.indexOf('🚀 NEW UPDATE AVAILABLE! Tap to Download APK') >= 0, 'update banner has exact tap-to-download copy');
-const artCommon = fs.readFileSync(path.join(WEB, 'js/art-common.js'), 'utf8');
 ok(/A\.getBackdrop = function \(themeName, ext\)/.test(artCommon) && /function drawBackdrop\(ctx, T, theme, bounds\)/.test(artCommon), 'backdrop renders beyond the 1600x900 arena');
 ok(/A\.drawVignette = function \(ctx, themeName, ext\)/.test(artProps), 'vignette accepts extended bounds');
 ok(html.indexOf('id="levelPager"') >= 0 && /LEVELS_PER_PAGE/.test(game), 'level select is paginated and scales to any level count');

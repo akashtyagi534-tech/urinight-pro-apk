@@ -859,62 +859,71 @@
     const firing = engine.phase === 'firing' || engine.phase === 'finishing';
     const tr = engine.predictTrajectory(engine.aimAngle, engine.aimPower);
     const eff = engine.effectivePressure();
-    const color = A.pressureHex(eff);
-    const pts = tr.points;
-    const alpha = firing ? 0.62 : 1;
+    const color = '#ff6b3d';
+    const hot = '#ffd7a8';
+    const pts = tr.points || [];
+    if (pts.length < 2) return null;
+
+    /* Only the first ~25% of the launch arc is shown: 6 glowing orange-red dots
+       and a neat arrowhead. The landing spot stays a mystery so every level is a
+       genuine skill shot. The preview rotates with angle and scales with pressure. */
+    const endIdx = Math.max(2, Math.floor((pts.length - 1) * 0.25));
+    const dotCount = 6;
+    const pScale = 0.9 + 0.2 * ((eff - 0.42) / 0.58);
+    const alpha = firing ? 0.4 : 1;
+    const dots = [];
+    for (let i = 1; i <= dotCount; i++) {
+      const idx = Math.max(1, Math.min(endIdx, Math.round(i * endIdx / dotCount)));
+      const p = pts[idx];
+      if (p) dots.push(p);
+    }
+    if (!dots.length) return null;
+
     ctx.save();
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
-    // nozzle ring
-    const ox = W.ORIGIN_X, oy = W.ORIGIN_Y;
-    const pulse = 1 + Math.sin(t * 5) * 0.08;
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = color; ctx.lineWidth = 4.5;
-    A.ell(ctx, ox, oy, 21 * pulse, 21 * pulse, 0); ctx.stroke();
-    ctx.fillStyle = A.rgba ? color : color;
+    // small orange nozzle ring at Amit's aim point
+    const pulse = 1 + Math.sin(t * 5) * 0.06;
+    ctx.globalAlpha = alpha * 0.9;
+    ctx.strokeStyle = color; ctx.lineWidth = 4;
+    A.ell(ctx, W.ORIGIN_X, W.ORIGIN_Y, 15 * pulse, 15 * pulse, 0); ctx.stroke();
+    ctx.globalAlpha = alpha * 0.22; ctx.fillStyle = color;
+    A.ell(ctx, W.ORIGIN_X, W.ORIGIN_Y, 11 * pulse, 11 * pulse, 0); ctx.fill();
 
-    // skip points near nozzle
-    const startIdx = 4;
-    for (let i = startIdx; i < pts.length; i += 1) {
-      const p = pts[i];
-      const frac = i / Math.max(1, pts.length - 1);
-      const rad = A.lerp(6.6, 3.4, frac) * (1 + 0.12 * Math.sin(t * 7 - i * 0.55));
-      ctx.globalAlpha = alpha * 0.22;
-      ctx.fillStyle = color; A.ell(ctx, p.x, p.y, rad * 2.1, rad * 2.1, 0); ctx.fill();
-      ctx.globalAlpha = alpha * 0.96;
+    // six compact glowing launch dots
+    for (let i = 0; i < dots.length; i++) {
+      const p = dots[i];
+      const k = (i + 1) / dots.length;
+      const rad = (6.8 - i * 0.36) * pScale * (1 + Math.sin(t * 7 - i * 0.7) * 0.06);
+      ctx.globalAlpha = alpha * (0.16 + k * 0.14);
+      ctx.fillStyle = color;
+      A.ell(ctx, p.x, p.y, rad * 2.2, rad * 2.2, 0); ctx.fill();
+      ctx.globalAlpha = alpha * 0.98;
       A.ell(ctx, p.x, p.y, rad, rad, 0); ctx.fill();
-      ctx.globalAlpha = alpha * 0.75; ctx.fillStyle = '#ffffff';
-      A.ell(ctx, p.x, p.y, rad * 0.34, rad * 0.34, 0); ctx.fill();
+      ctx.globalAlpha = alpha * 0.9; ctx.fillStyle = hot;
+      A.ell(ctx, p.x - rad * 0.2, p.y - rad * 0.24, rad * 0.36, rad * 0.3, 0); ctx.fill();
       ctx.fillStyle = color;
     }
 
-    // arrowhead at the end
-    const last = pts[pts.length - 1], prev = pts[Math.max(0, pts.length - 4)];
+    // neat, small arrowhead at the end of the short arc
+    const last = dots[dots.length - 1];
+    const prev = dots[Math.max(0, dots.length - 2)];
     let ax = last.x - prev.x, ay = last.y - prev.y;
     const al = Math.hypot(ax, ay);
-    if (al > 0.5) {
+    if (al > 0.1) {
       ax /= al; ay /= al;
       const px = -ay, py = ax;
-      const size = 15;
-      const tipX = last.x + ax * 12, tipY = last.y + ay * 12;
-      ctx.globalAlpha = alpha * 0.28; ctx.fillStyle = color;
-      A.poly(ctx, [[tipX + ax * 5, tipY + ay * 5], [tipX - ax * size * 1.5 + px * size * 1.35, tipY - ay * size * 1.5 + py * size * 1.35], [tipX - ax * size * 1.5 - px * size * 1.35, tipY - ay * size * 1.5 - py * size * 1.35]]); ctx.fill();
+      const size = 15 * pScale;
+      const tipX = last.x + ax * size * 0.3, tipY = last.y + ay * size * 0.3;
+      ctx.globalAlpha = alpha * 0.22; ctx.fillStyle = color;
+      A.poly(ctx, [[tipX + ax * 4, tipY + ay * 4], [tipX - ax * size * 1.7 + px * size * 1.3, tipY - ay * size * 1.7 + py * size * 1.3], [tipX - ax * size * 1.7 - px * size * 1.3, tipY - ay * size * 1.7 - py * size * 1.3]]); ctx.fill();
       ctx.globalAlpha = alpha; ctx.fillStyle = color;
-      A.poly(ctx, [[tipX, tipY], [tipX - ax * size + px * size * 0.9, tipY - ay * size + py * size * 0.9], [tipX - ax * size - px * size * 0.9, tipY - ay * size - py * size * 0.9]]); ctx.fill();
-      ctx.strokeStyle = 'rgba(12,24,40,.55)'; ctx.lineWidth = 3; ctx.stroke();
+      A.poly(ctx, [[tipX, tipY], [tipX - ax * size + px * size * 0.72, tipY - ay * size + py * size * 0.72], [tipX - ax * size - px * size * 0.72, tipY - ay * size - py * size * 0.72]]); ctx.fill();
+      ctx.strokeStyle = 'rgba(90,24,8,.55)'; ctx.lineWidth = 2.5; ctx.stroke();
     }
 
-    // outcome reticle
-    ctx.globalAlpha = alpha;
-    if (tr.outcome === 'bowl') {
-      const lp = pts[pts.length - 1];
-      ctx.strokeStyle = color; ctx.lineWidth = 4;
-      A.ell(ctx, lp.x, lp.y + 4, 24 + Math.sin(t * 6) * 3, 10 + Math.sin(t * 6) * 1.5, 0); ctx.stroke();
-      ctx.fillStyle = color;
-      A.starPath(ctx, lp.x, lp.y - 30 + Math.sin(t * 4) * 3, 11, 4.5, 4, t * 1.5); ctx.fill();
-    }
     ctx.restore();
-    return { color: color, outcome: tr.outcome, pressure: eff, speed: tr.speed };
+    return { color: color, short: true, pressure: eff, speed: tr.speed };
   };
 
   /* =========================================================

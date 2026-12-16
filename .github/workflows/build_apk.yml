@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  APK_NAME: UrinightPro-v1.1.apk
+  APK_NAME: UrinightPro-v1.2.apk
 
 jobs:
   build-apk:
@@ -120,10 +120,10 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: UrinightPro-v1.1-apk
+          name: UrinightPro-v1.2-apk
           path: |
-            dist/UrinightPro-v1.1.apk
-            dist/UrinightPro-v1.1.apk.sha256
+            dist/UrinightPro-v1.2.apk
+            dist/UrinightPro-v1.2.apk.sha256
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -131,38 +131,39 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="v1.1"
+          TAG="v1.2"
           NOTES=$(cat <<'EOF'
-          ## Urinight Pro: Bathroom Aim Master — Android v1.1 (Amit Edition)
+          ## Urinight Pro: Bathroom Aim Master — Android v1.2 (Clean Cartoon Edition)
 
-          **Amit Edition: 40 Levels + Auto-Update Ready.** Meet Amit — thick wavy black hair, slit brow, trimmed mustache, soul patch, stud earring, olive overshirt over a red tee and rudraksha beads — starring in a huge new campaign.
+          **Clean cartoon visuals, a short skill-shot aim arrow and instant drag-release firing.** All 40 levels, physics, sound effects and full-screen Android scaling are intact.
 
-          ### What's new in v1.1
-          - **Amit Edition protagonist:** all-new caricature hero with aiming sweat, win pose with pixel sunglasses and callouts ("AMIT SNIPER!", "ARRE BHAI BHAI!", "MICHAEL PEE JORDAN!"), shock and dizzy faces.
-          - **40 handcrafted levels across 10 chapters:** dual crosswinds + moving timed lids (19–24), multi-fan turbulence + narrow golden Pro Bowls (25–30), double-ricochet mirror + trampoline trick shots behind shower curtains (31–35), and grand boss stages (36–40) ending with the **Ultimate Amit Championship Bowl**.
-          - **Seamless in-app updates:** title screen checks GitHub Releases for a newer version and shows a one-tap "NEW UPDATE AVAILABLE! Tap to Download Latest APK" banner (works silently offline).
-          - **Unlockable style:** Golden King Amit at 8,000 pts, Astronaut Amit at 20,000 pts, Neon & Fire stream trails at 4,000 / 12,000 pts — earned by clearing levels and beating Endless bests.
-          - **Clean Reels Mode:** one tap (or `C`) hides extra HUD buttons for clean YouTube Shorts / Instagram Reels capture.
-          - **Same signing key:** installs straight over v1.0 — no uninstall, progress and stars kept.
+          ### What's new in v1.2
+          - **Short aim arrow:** the full-screen trajectory spoiler is gone. A compact orange-red arc with 6 glowing dots and a neat arrowhead previews only the first part of the launch, so reading wind, fans and ricochets is the skill.
+          - **No HOLD FIRE button:** drag anywhere to set angle and pressure, then simply lift your finger / release the mouse and the stream fires instantly. Space still fires from the keyboard.
+          - **Cleaner cartoon bathroom:** crisp cyan-teal tiles, framed mirror and soap dispenser, curtained window, yellow towel, AIM HIGH poster, clean ceramic toilet and the orange aim ring at Amit's hand — with no joystick clutter.
+          - **Amit expressions:** Focus/Aiming squint with forehead sweat, Win/Smirk with pixel sunglasses and thumbs up, and Spill/Shock panic face.
+          - **Clear top HUD:** LEVEL, ANGLE, PRESSURE, STREAM %, TOILET FILL %, SPILL, wind speed and the camera/restart/mute/pause icons stay unobstructed.
+          - **Looks after 40 levels:** the complete campaign, Endless Arcade, outfits/trails, Clean Reels Mode and the in-app update checker all carry over.
+          - **Same signing key:** installs straight over v1.0 / v1.1 — no uninstall, progress and stars kept.
 
           ### Download
-          - **UrinightPro-v1.1.apk** — signed release APK, Android 8.0+ (API 26+), works offline.
+          - **UrinightPro-v1.2.apk** — signed release APK, Android 8.0+ (API 26+), works offline.
 
           ### Install / Update
-          1. Tap "Download Latest APK" from v1.0, or download the APK below.
+          1. Tap "NEW UPDATE AVAILABLE! Tap to Download APK" inside an older install, or download the APK below.
           2. If prompted, allow "Install unknown apps" for your browser or file manager.
           3. Open the APK and install. Progress and stars carry over.
 
-          SHA-256 checksum: **UrinightPro-v1.1.apk.sha256**
+          SHA-256 checksum: **UrinightPro-v1.2.apk.sha256**
           EOF
           )
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "dist/$APK_NAME" "dist/$APK_NAME.sha256" --clobber
-            gh release edit "$TAG" --title "Urinight Pro v1.1 — Amit Edition (40 Levels)" --notes "$NOTES" --latest
+            gh release edit "$TAG" --title "Urinight Pro v1.2 — Clean Cartoon Edition (40 Levels)" --notes "$NOTES" --latest
           else
             gh release create "$TAG" "dist/$APK_NAME" "dist/$APK_NAME.sha256" \
               --target "$GITHUB_SHA" \
-              --title "Urinight Pro v1.1 — Amit Edition (40 Levels)" \
+              --title "Urinight Pro v1.2 — Clean Cartoon Edition (40 Levels)" \
               --notes "$NOTES" \
               --latest
           fi

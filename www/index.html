@@ -53,16 +53,10 @@
           <div class="level-banner" id="levelBanner" aria-live="polite">
             <span class="level-banner-kicker" id="bannerKicker">LEVEL 01</span>
             <strong class="level-banner-title" id="bannerTitle">First Flow</strong>
-            <span class="level-banner-tip" id="bannerTip">Drag to aim, then hold FIRE to pour the golden stream.</span>
+            <span class="level-banner-tip" id="bannerTip">Drag to aim, release to fire the golden stream.</span>
           </div>
 
-          <div class="hint-pill" id="hintPill">Drag to Aim • Hold FIRE to Pour</div>
-
-          <button class="fire-btn" id="fireBtn" type="button" aria-label="Hold to fire the stream">
-            <span class="fire-pulse"></span>
-            <span class="fire-icon"><svg><use href="#i-drop"></use></svg></span>
-            <span class="fire-label"><b>HOLD</b><small>FIRE</small></span>
-          </button>
+          <div class="hint-pill" id="hintPill">Drag to Aim • Release to Fire</div>
         </div>
       </div>
 
@@ -123,13 +117,13 @@
           <span class="objective-icon"><svg><use href="#i-target"></use></svg></span>
           <div>
             <small id="objectiveKicker">LEVEL 01 · WARM-UP</small>
-            <p id="objectiveTip">Drag anywhere to aim, then hold FIRE to pour!</p>
+            <p id="objectiveTip">Drag anywhere to aim, then release to fire!</p>
           </div>
         </div>
         <div class="gesture-row">
           <div class="gesture"><span class="gesture-num">1</span><b>DRAG</b><small>set angle + pressure</small></div>
-          <div class="gesture"><span class="gesture-num">2</span><b>LIFT</b><small>aim stays locked</small></div>
-          <div class="gesture"><span class="gesture-num">3</span><b>HOLD FIRE</b><small>pour · release to pause</small></div>
+          <div class="gesture"><span class="gesture-num">2</span><b>RELEASE</b><small>fire instantly</small></div>
+          <div class="gesture"><span class="gesture-num">3</span><b>SHORT ARC</b><small>no landing spoilers</small></div>
         </div>
         <div class="portrait-aim" id="portraitAim">
           <span class="aim-dot" id="aimDotMobile"></span>
@@ -199,20 +193,20 @@
             <canvas id="heroCanvas" aria-label="Live gameplay demo"></canvas>
             <div class="hero-live"><span class="live-dot"></span>LIVE DEMO</div>
             <div class="hero-fps">60 FPS · CANVAS 2D</div>
-            <div class="hero-caption"><span class="caption-dot"></span><span id="heroCaption">Drag to aim. Hold FIRE to flush your doubts away.</span></div>
+            <div class="hero-caption"><span class="caption-dot"></span><span id="heroCaption">Drag to aim. Release to flush your doubts away.</span></div>
           </div>
           <div class="how-strip">
             <div class="how-step"><span class="how-num">1</span><div><b>DRAG</b><small>Set angle &amp; pressure</small></div></div>
             <div class="how-arrow"><svg><use href="#i-next"></use></svg></div>
-            <div class="how-step"><span class="how-num">2</span><div><b>LIFT</b><small>Aim locks in place</small></div></div>
+            <div class="how-step"><span class="how-num">2</span><div><b>RELEASE</b><small>Fire the stream</small></div></div>
             <div class="how-arrow"><svg><use href="#i-next"></use></svg></div>
-            <div class="how-step"><span class="how-num">3</span><div><b>HOLD FIRE</b><small>Pour · release to pause</small></div></div>
+            <div class="how-step"><span class="how-num">3</span><div><b>SHORT ARC</b><small>Aim it, don't spoil it</small></div></div>
           </div>
         </div>
       </div>
 
       <footer class="title-footer">
-        <span><kbd>DRAG</kbd> aim &amp; lock</span><span><kbd>HOLD FIRE</kbd> pour</span><span><kbd>SPACE</kbd> hold to pour</span><span><kbd>R</kbd> restart</span><span><kbd>M</kbd> mute</span><span class="footer-note">Auto-update ready · Saves automatically</span>
+        <span><kbd>DRAG</kbd> aim</span><span><kbd>RELEASE</kbd> fire</span><span><kbd>SPACE</kbd> fire</span><span><kbd>R</kbd> restart</span><span><kbd>M</kbd> mute</span><span class="footer-note">Auto-update ready · Saves automatically</span>
       </footer>
     </section>
 
@@ -276,8 +270,8 @@
         </div>
         <div class="pause-tips">
           <div class="pause-tip"><span class="how-num">1</span><div><b>DRAG TO AIM</b><small>Drag anywhere on the bathroom: direction sets the angle, drag length sets the pressure. Lift your finger and the aim locks in place.</small></div></div>
-          <div class="pause-tip"><span class="how-num">2</span><div><b>HOLD FIRE TO POUR</b><small>Press and hold the FIRE button (or Spacebar) to pour only while held. Release to pause the stream, then drag to re-aim.</small></div></div>
-          <div class="pause-tip"><span class="how-num">3</span><div><b>SHORT BURSTS WIN</b><small>The dotted arc predicts the full path including bounces. Fire controlled bursts to save stream for the perfect window.</small></div></div>
+          <div class="pause-tip"><span class="how-num">2</span><div><b>RELEASE TO FIRE</b><small>Lift your finger (or release the mouse) and the stream fires instantly from that exact angle and pressure. No fire button needed.</small></div></div>
+          <div class="pause-tip"><span class="how-num">3</span><div><b>SHORT ARC, REAL SKILL</b><small>The compact orange arrow previews only the first part of the arc — read the wind and bounces yourself. Every shot is a skill shot.</small></div></div>
         </div>
         <div class="pause-actions">
           <button class="btn btn-primary" id="btnResume" type="button"><svg><use href="#i-play"></use></svg>RESUME</button>

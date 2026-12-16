@@ -3,7 +3,7 @@
   'use strict';
   const UP = (root.UP = root.UP || {});
 
-  UP.APP_VERSION = '1.1.0';
+  UP.APP_VERSION = '1.2.0';
   UP.APP_EDITION = 'Amit Edition';
   UP.UPDATE_REPO = 'akashtyagi534-tech/urinight-pro-apk';
   UP.UPDATE_API = 'https://api.github.com/repos/' + UP.UPDATE_REPO + '/releases/latest';
@@ -97,8 +97,8 @@
     {
       id: 1, name: 'First Flow', theme: 'day',
       toiletX: 1000, elevation: 0, spillLimit: 55,
-      intro: 'Drag to aim, then hold FIRE to pour the golden stream.',
-      tip: 'Drag anywhere to aim — lift to lock it — then hold FIRE to pour!'
+      intro: 'Drag to aim, then release to fire the golden stream.',
+      tip: 'Drag anywhere to aim — release to fire! Watch the short orange arc.'
     },
     {
       id: 2, name: 'Step Right Up', theme: 'day',
@@ -111,7 +111,7 @@
       id: 3, name: 'Breeze Please', theme: 'day',
       toiletX: 1110, wind: { base: -78, amp: 0, speed: 1, phase: 0 }, spillLimit: 55,
       intro: 'A light window breeze pushes left. Aim a touch right.',
-      tip: 'The curtains show the wind. Aim into it — the dotted arc predicts the bend.'
+      tip: 'The curtains show the wind. Aim into it — the short arc shows the launch.'
     },
     {
       id: 4, name: 'Windy City', theme: 'day',
@@ -119,7 +119,7 @@
       wind: { base: -132, amp: 0, speed: 1, phase: 0 },
       lid: { mode: 'timed', period: 5.3, openTime: 3.8, startOpen: true },
       intro: 'Strong crosswind plus a lid on a timer. Time it!',
-      tip: 'Hold FIRE for a controlled stream — let go before the lid shuts.'
+      tip: 'Time your release before the lid shuts — every shot is a skill shot.'
     },
     {
       id: 5, name: 'Breeze Block', theme: 'dusk',
@@ -152,7 +152,7 @@
       lid: { mode: 'timed', period: 5.7, openTime: 4.1, startOpen: true },
       obstacles: [{ type: 'basket', x: 690, y: 596, w: 150, h: 164, rest: 0.52 }],
       intro: 'Arc it over the laundry basket and catch the rolling bowl.',
-      tip: 'A high arc clears the basket easily. Use the dotted preview to plan it.'
+      tip: 'A high arc clears the basket easily. The short orange arrow shows the launch.'
     },
     {
       id: 9, name: 'Double Trouble', theme: 'dusk',
@@ -162,7 +162,7 @@
       lid: { mode: 'timed', period: 5.5, openTime: 3.9, startOpen: true },
       obstacles: [{ type: 'basket', x: 676, y: 560, w: 154, h: 200, rest: 0.5 }],
       intro: 'A taller basket, a tailwind, and a quick rolling toilet.',
-      tip: 'Hold FIRE to release the stream in short, timed bursts.'
+      tip: 'Release short, timed shots as the basket rolls past.'
     },
     {
       id: 10, name: 'Fan Club', theme: 'day',
@@ -207,7 +207,7 @@
       shower: { x: 1150, w: 320, top: 148 },
       mirrors: [{ kind: 'mirror', x1: 876, y1: 425, x2: 1058, y2: 396, rest: 0.96, thickness: 20 }],
       intro: 'The toilet is hidden behind the shower curtain. Bank it off the mirror!',
-      tip: 'Aim for the shiny mirror above the middle. The dotted arc shows the ricochet.'
+      tip: 'Aim for the shiny mirror above the middle — read the ricochet yourself.'
     },
     {
       id: 14, name: 'Tray Magnifique', theme: 'dusk',
@@ -227,7 +227,7 @@
         { kind: 'tray', x1: 974, y1: 668, x2: 1128, y2: 606, rest: 0.98, thickness: 20 }
       ],
       intro: 'Two ricochets: mirror first, then the metal tray, then glory.',
-      tip: 'Follow the dotted preview. It traces every mirror bounce before you hold FIRE.'
+      tip: 'Follow the short orange arc, then read the mirror bounce yourself.'
     },
     {
       id: 16, name: 'Midnight Dizzy', theme: 'night',
@@ -243,7 +243,7 @@
       wind: { base: 88, amp: 132, speed: 1.85, phase: 0.8 },
       lid: { mode: 'timed', period: 5.3, openTime: 3.8, startOpen: true },
       intro: 'BOSS 2 — A raised Pro Bowl, a timed lid and a moody gale.',
-      tip: 'Hold FIRE, watch the wind flip, and nudge your aim with ↑ ↓ as you pour.'
+      tip: 'Read the wind flip, nudge your aim with ↑ ↓, then release as it turns.'
     },
     {
       id: 18, name: 'The Final Flush', theme: 'night',
@@ -265,7 +265,7 @@
       move: { amp: 66, speed: 1.18, phase: 0.2 },
       lid: { mode: 'timed', period: 5.2, openTime: 3.7, startOpen: true },
       intro: 'Two crosswinds fight over your stream while the lid rolls along.',
-      tip: 'Watch the HUD wind chip swing — hold FIRE and pour inside the open window.'
+      tip: 'Watch the HUD wind chip swing — release inside the open window.'
     },
     {
       id: 20, name: 'Double Barrel Breeze', theme: 'day',
@@ -286,7 +286,7 @@
       move: { amp: 94, speed: 1.46, phase: 0.4 },
       lid: { mode: 'timed', period: 4.9, openTime: 3.4, startOpen: false, phase: 3.1 },
       intro: 'The lid starts shut and the room will not stop rolling.',
-      tip: 'Wait for the lid to swing fully open before you hold FIRE.'
+      tip: 'Wait for the lid to swing fully open before you release.'
     },
     {
       id: 22, name: 'Gust & Go', theme: 'day',
@@ -296,7 +296,7 @@
       move: { amp: 110, speed: 1.58, phase: 1.2 },
       lid: { mode: 'timed', period: 5.4, openTime: 3.8, startOpen: true },
       intro: 'Two gusts tug-of-war over a quick rolling bowl.',
-      tip: 'Fire short bursts with HOLD FIRE — release the moment the bowl drifts back into line.'
+      tip: 'Release the moment the bowl drifts back into line — the short arc keeps you honest.'
     },
     {
       id: 23, name: 'Crossfire', theme: 'dusk',
@@ -306,7 +306,7 @@
       move: { amp: 124, speed: 1.68, phase: 0.6 },
       lid: { mode: 'timed', period: 5.1, openTime: 3.6, startOpen: true },
       intro: 'Headwind flips to tailwind without warning. Stay loose.',
-      tip: 'The dotted arc is live — re-aim while pouring as the wind flips.'
+      tip: 'The arc is deliberately short — steer while pouring as the wind flips.'
     },
     {
       id: 24, name: 'Storm Lid', theme: 'night',
@@ -375,7 +375,7 @@
         { id: 'fanC', type: 'pedestal', x: 1110, y: 500, baseAngle: Math.PI + 0.18, oscAmp: 0.42, oscSpeed: 2.25, phase: 2.2, strength: 84, range: 630, halfAngle: 0.44, poleToFloor: true }
       ],
       intro: 'Midnight gallery: crosswind plus three fans guarding the gold rim.',
-      tip: 'HOLD FIRE through the gaps and nudge your angle as the fan head sweeps.'
+      tip: 'Fire through the gaps and adjust your angle as the fan head sweeps.'
     },
     {
       id: 30, name: 'Fanfare Finale', theme: 'night',
@@ -399,7 +399,7 @@
       mirrors: [{ kind: 'mirror', x1: 868, y1: 470, x2: 1036, y2: 424, rest: 0.97, thickness: 20 }],
       bouncers: [{ kind: 'mat', x1: 648, y1: 740, x2: 806, y2: 740, rest: 1.12, thickness: 22 }],
       intro: 'Bounce off the springy mat, then ricochet off the mirror behind the curtain.',
-      tip: 'Watch the dotted preview: it traces both the trampoline bounce and the mirror.'
+      tip: 'Read the short orange arc, then plan the trampoline bounce and mirror yourself.'
     },
     {
       id: 32, name: 'Trampoline Tray', theme: 'dusk',
@@ -439,7 +439,7 @@
       mirrors: [{ kind: 'mirror', x1: 870, y1: 452, x2: 1038, y2: 410, rest: 0.97, thickness: 20 }],
       bouncers: [{ kind: 'mat', x1: 644, y1: 740, x2: 800, y2: 740, rest: 1.14, thickness: 22 }],
       intro: 'Chapter finale — double ricochet into a Pro Bowl hidden behind the curtain.',
-      tip: 'The golden rim is narrow behind that curtain. Trust the preview reticle.'
+      tip: 'The golden rim is narrow behind that curtain. Trust the short orange arc.'
     },
 
     /* ---------- Chapter 10: Amit Championship (36–40) ---------- */
@@ -459,7 +459,7 @@
       move: { amp: 78, speed: 1.8, phase: 0.8 },
       lid: { mode: 'timed', period: 5.2, openTime: 3.8, startOpen: true },
       intro: 'GRAND BOSS 2 — The wind flips mid-stream on a raised rolling Pro Bowl.',
-      tip: 'Hold FIRE in short controlled bursts and release before the lid shuts.'
+      tip: 'Release controlled shots before the lid shuts.'
     },
     {
       id: 38, name: 'Quake Bowl', theme: 'night',

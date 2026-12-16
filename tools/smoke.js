@@ -198,6 +198,9 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   eq($('gameCanvas').width, Math.round(G.canvasSize.w * G.canvasSize.dpr), 'canvas backing store fills viewport width');
   eq($('gameCanvas').height, Math.round(G.canvasSize.h * G.canvasSize.dpr), 'canvas backing store fills viewport height');
   ok(drawCalls > before, 'game renders');
+  ok(!$('fireBtn'), 'legacy HOLD FIRE button removed from the HUD');
+  const previewInfo = UP.Art.drawPreview(makeCtx({ canvas: $('gameCanvas') }), eng, 0, {});
+  ok(previewInfo && previewInfo.short === true && previewInfo.color === '#ff6b3d', 'short orange aim arrow (no full-screen spoiler)');
 
   // drag vector for angle 40 deg, power 0.55 (drag length is measured against the arena width)
   const dragUnit = Math.max(90, (G.canvasSize.arenaW || G.canvasSize.w) * 0.3);
@@ -211,29 +214,20 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   near(eng.aimPower, 0.55, 0.01, 'drag sets power 0.55');
   eq($('aimAngle').textContent, Math.round(eng.aimAngle) + '°', 'aim badge angle text');
   eq($('aimPower').textContent, Math.round(eng.effectivePressure() * 100) + '%', 'aim badge power text');
-  fire($('gameCanvas'), 'pointerup', ex, ey, 7); frames(1);
-  eq(eng.phase, 'aiming', 'lifting finger leaves aim locked in aiming');
-  ok(!eng.fireMode, 'canvas drag release never auto-fires');
+  fire($('gameCanvas'), 'pointerup', ex, ey, 7); frames(2);
+  eq(eng.phase, 'firing', 'releasing the pointer fires the stream instantly');
+  eq(eng.fireMode, 'auto', 'drag-release uses auto fire mode');
   ok(!G.drag.active, 'drag released');
-  near(eng.aimAngle, 40, 0.3, 'aim angle stays locked after lifting');
-  near(eng.aimPower, 0.55, 0.01, 'aim power stays locked after lifting');
-  // Manual hold FIRE: pour only while pressed, release pauses
-  fire($('fireBtn'), 'pointerdown', 10, 10, 9); frames(2);
-  eq(eng.phase, 'firing', 'HOLD FIRE starts manual pouring');
-  eq(eng.fireMode, 'manual', 'manual fire mode');
-  ok($('fireBtn').classList.contains('is-holding'), 'FIRE holding class');
+  near(eng.aimAngle, 40, 0.3, 'aim angle locked at release');
+  near(eng.aimPower, 0.55, 0.01, 'aim power locked at release');
   frames(60);
-  ok(eng.droplets.length > 0 || eng.fill > 0, 'stream produces droplets/fill while held');
+  ok(eng.droplets.length > 0 || eng.fill > 0, 'release-to-fire produces droplets/fill');
   ok($('hintPill').classList.contains('gone'), 'hint pill hides after firing');
-  fire($('fireBtn'), 'pointerup', 10, 10, 9); frames(1);
-  if (eng.phase === 'firing') eq(eng.phase, 'aiming', 'releasing HOLD FIRE pauses pour to re-aim');
-  ok(!$('fireBtn').classList.contains('is-holding'), 'FIRE holding class cleared');
-  if (eng.phase === 'aiming') { fire($('fireBtn'), 'pointerdown', 10, 10, 9); frames(1); }
 
-  // let it play out while holding (stop at resolution so the result overlay hasn't queued yet)
+  // let the automatic stream play out (stop at resolution so the result overlay hasn't queued yet)
   let holdFrames = 0;
   while (eng.phase !== 'won' && eng.phase !== 'lost' && holdFrames++ < 480) frames(1);
-  fire($('fireBtn'), 'pointerup', 10, 10, 9); frames(1);
+  frames(1);
   ok(['won', 'lost'].includes(eng.phase), 'level 1 resolves, phase=' + eng.phase + ' fill=' + eng.fill.toFixed(1) + ' spill=' + eng.spill.toFixed(1));
   eq(eng.phase, 'won', 'level 1 won by held FIRE shot');
   ok(G.roundEnding, 'roundEnding flagged');
@@ -294,18 +288,16 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   eq(G.engine.phase, 'aiming', 'picked level fresh');
   eq(G.level.spillLimit, 55, 'merged level fields present');
 
-  // lose by spill on level 2 (aim via drag, then hold FIRE)
+  // lose by spill on level 2 (aim via drag, release to fire)
   UP.game.startLevel(2); frames(3);
   eng2 = G.engine;
   eng2.spill = eng2.level.spillLimit - 0.4; eng2.setAim(30, 0.7);
   fire($('gameCanvas'), 'pointerdown', 400, 300, 3);
   fire($('gameCanvas'), 'pointermove', 580, 260, 3);
-  fire($('gameCanvas'), 'pointerup', 580, 260, 3);
-  eq(eng2.phase, 'aiming', 'drag release does not pour on level 2');
-  fire($('fireBtn'), 'pointerdown', 10, 10, 9); frames(1);
+  fire($('gameCanvas'), 'pointerup', 580, 260, 3); frames(1);
+  eq(eng2.phase, 'firing', 'drag release starts pouring on level 2');
   let guard = 0;
   while (G.modal !== 'result' && guard++ < 600) frames(1);
-  fire($('fireBtn'), 'pointerup', 10, 10, 9); frames(1);
   eq(eng2.phase, 'lost', 'spill triggers lost');
   eq(eng2.loseReason, 'spill', 'lose reason spill');
   eq($('resultTitle').textContent, 'FLOODED!', 'flooded title');
@@ -332,22 +324,17 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   const a0 = eng2.aimAngle; key('keydown', 'ArrowUp'); eq(eng2.aimAngle, a0 + 2.5, 'ArrowUp raises angle');
   key('keydown', 'q'); ok(Math.abs(eng2.aimPower - 0.77) < 0.001, 'Q lowers power');
   key('keydown', 'e'); ok(Math.abs(eng2.aimPower - 0.82) < 0.001, 'E raises power');
-  key('keydown', ' ', { code: 'Space' }); frames(2);
-  eq(eng2.phase, 'firing', 'Space starts manual firing'); eq(eng2.fireMode, 'manual', 'manual mode');
-  frames(20); key('keyup', ' ', { code: 'Space' }); frames(1);
-  eq(eng2.phase, 'aiming', 'Space release stops manual firing');
-  // hold FIRE button
-  fire($('fireBtn'), 'pointerdown', 10, 10, 9); frames(10);
-  eq(eng2.phase, 'firing', 'FIRE press starts manual firing'); ok($('fireBtn').classList.contains('is-holding'), 'FIRE holding class');
+  key('keydown', ' ', { code: 'Space' }); frames(20);
+  eq(eng2.phase, 'firing', 'Space starts firing'); eq(eng2.fireMode, 'auto', 'Space uses auto fire mode');
+  key('keyup', ' ', { code: 'Space' }); frames(1);
+  eq(eng2.phase, 'firing', 'Space release leaves the stream running');
   // steer while firing with canvas drag
   const aSteer = eng2.aimAngle;
   fire($('gameCanvas'), 'pointerdown', 500, 500, 12); frames(1);
   fire($('gameCanvas'), 'pointermove', 500, 470, 12); frames(1);
   ok(eng2.aimAngle > aSteer + 1, 'dragging while firing steers angle (' + aSteer + ' -> ' + eng2.aimAngle + ')');
   fire($('gameCanvas'), 'pointerup', 500, 470, 12); frames(1);
-  eq(eng2.phase, 'firing', 'steering release does not stop manual fire');
-  fire($('fireBtn'), 'pointerup', 10, 10, 9); frames(1);
-  eq(eng2.phase, 'aiming', 'FIRE release stops manual firing');
+  eq(eng2.phase, 'firing', 'steering release does not stop the stream');
   // R restart
   frames(10); key('keydown', 'r'); frames(2);
   eq(G.engine.time < 0.2, true, 'R restarts level');
@@ -516,14 +503,14 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   ok(/NEW UPDATE AVAILABLE!/.test($('updateBanner').textContent), 'update banner headline');
   ok(/Tap to Download APK/.test($('updateBanner').textContent), 'update banner one-tap subtitle');
   ok($('updateBanner').getAttribute('aria-label') === '🚀 NEW UPDATE AVAILABLE! Tap to Download APK', 'update banner exact tap copy');
-  eq($('hintPill').textContent, 'Drag to Aim • Hold FIRE to Pour', 'manual FIRE gesture hint copy');
+  eq($('hintPill').textContent, 'Drag to Aim • Release to Fire', 'drag-release gesture hint copy');
   click('updateBanner'); frames(1);
   eq(opened.length, 1, 'tapping update banner opens one link');
   eq(opened[0].url, 'https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v9.9.9/UrinightPro-v9.9.9.apk', 'opens direct APK asset link');
   // same version -> stays hidden
   $('updateBanner').classList.add('is-hidden');
   win.fetch = function () {
-    return Promise.resolve({ ok: true, json: function () { return Promise.resolve({ tag_name: 'v1.1.0', assets: [] }); } });
+    return Promise.resolve({ ok: true, json: function () { return Promise.resolve({ tag_name: 'v1.2.0', assets: [] }); } });
   };
   UP.game.checkForUpdate(true);
   await wait(20); frames(2);

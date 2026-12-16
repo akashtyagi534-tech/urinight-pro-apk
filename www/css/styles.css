@@ -478,40 +478,6 @@ kbd {
 .aim-item b { font-family: var(--font-display); font-size: clamp(11px, 1.15vw, 14px); color: #fff; margin-top: 2px; }
 .aim-sep { width: 1.5px; height: 20px; background: rgba(255, 255, 255, .14); }
 
-.fire-btn {
-  position: absolute; z-index: 9; right: calc(14px + var(--sar)); bottom: calc(14px + var(--sab));
-  display: flex; align-items: center; gap: 10px; min-height: 60px;
-  padding: 8px 20px 8px 9px; border-radius: 999px; touch-action: none; user-select: none; -webkit-user-select: none;
-  background: linear-gradient(180deg, #ffe066 0%, #ffbf24 55%, #f0a00e 100%);
-  border: 3px solid #14202f; color: #2a1a00;
-  box-shadow: 0 5px 0 #a46605, 0 12px 22px rgba(0, 0, 0, .4), inset 0 2px 0 rgba(255, 255, 255, .55);
-  transition: transform .12s var(--spring), box-shadow .12s, filter .12s;
-  -webkit-touch-callout: none;
-}
-.fire-btn:hover { filter: brightness(1.05); }
-.fire-btn:active, .fire-btn.is-holding {
-  transform: translateY(4px) scale(.97);
-  box-shadow: 0 1px 0 #a46605, 0 4px 10px rgba(0, 0, 0, .4), inset 0 2px 0 rgba(255, 255, 255, .4);
-  filter: brightness(1.1) saturate(1.1);
-}
-.fire-btn.is-disabled { opacity: .45; pointer-events: none; filter: saturate(.4); }
-.fire-pulse {
-  position: absolute; inset: -3px; border-radius: 999px; pointer-events: none;
-  border: 3px solid rgba(255, 210, 63, .7); opacity: 0; transform: scale(1);
-}
-.fire-btn:not(.is-disabled) .fire-pulse { animation: firePulse 2s ease-out infinite; }
-@keyframes firePulse { 0% { opacity: .7; transform: scale(1); } 100% { opacity: 0; transform: scale(1.22, 1.4); } }
-.fire-icon {
-  width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none;
-  background: #2a1a00; color: #ffd95a;
-}
-.fire-icon svg { width: 55%; height: 55%; }
-.fire-label { display: flex; flex-direction: column; align-items: flex-start; line-height: .95; }
-.fire-label b { font-family: var(--font-display); font-size: 10px; letter-spacing: .16em; opacity: .7; }
-.fire-label small { font-family: var(--font-display); font-weight: 900; font-size: 19px; letter-spacing: .04em; }
-.fire-btn.is-holding .fire-icon svg { animation: dropShake .22s linear infinite; }
-@keyframes dropShake { 50% { transform: translateY(-2px) scale(1.12); } }
-
 /* Legacy objective strip is kept in the DOM for scripts/tests but the full-screen HUD replaces it. */
 .below-stage { display: none; }
 
@@ -714,7 +680,7 @@ kbd {
 .global-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* =========================================================
-   v1.1 — AMIT EDITION: UPDATE BANNER, BADGE, OUTFITS, REELS MODE
+   v1.2 — CLEAN CARTOON EDITION: UPDATE BANNER, BADGE, OUTFITS, REELS MODE
    ========================================================= */
 .update-banner {
   display: flex; align-items: center; gap: 11px; width: 100%; max-width: 560px; text-align: left;
@@ -893,12 +859,7 @@ kbd {
   .result-head { flex-direction: column; align-items: flex-start; gap: 10px; }
   .result-stars { align-self: center; }
   .result-actions .btn { flex: 1 1 130px; }
-  .fire-btn { right: calc(10px + var(--sar)); bottom: calc(10px + var(--sab)); min-height: 56px; padding: 6px 15px 6px 6px; gap: 8px; border-width: 2.5px; }
-  .fire-icon { width: 38px; height: 38px; }
-  .fire-label b { font-size: 9px; }
-  .fire-label small { font-size: 17px; }
-  .hint-pill { left: calc(10px + var(--sal)); transform: none; bottom: calc(14px + var(--sab)); max-width: calc(100vw - 190px); font-size: 9px; padding: 5px 10px; letter-spacing: .04em; }
-  .hint-pill.gone { transform: translateY(8px); }
+  .hint-pill { bottom: calc(14px + var(--sab)); max-width: calc(100vw - 28px); font-size: 9px; padding: 5px 10px; letter-spacing: .04em; }
   .level-banner { padding: 7px 14px 8px; top: calc(var(--sat) + 104px); }
   .level-banner-tip { display: none; }
 }
@@ -946,12 +907,7 @@ kbd {
   .level-banner-tip { display: none; }
   .level-banner-title { font-size: 15px; }
   .level-banner-kicker { font-size: 8px; }
-  .fire-btn { right: calc(10px + var(--sar)); bottom: calc(10px + var(--sab)); min-height: 56px; padding: 6px 16px 6px 7px; gap: 8px; border-width: 2.5px; }
-  .fire-icon { width: 40px; height: 40px; }
-  .fire-label b { font-size: 8px; }
-  .fire-label small { font-size: 16px; }
-  .hint-pill { left: calc(10px + var(--sal)); transform: none; bottom: calc(14px + var(--sab)); max-width: calc(100vw - 200px); font-size: 10px; padding: 5px 11px; }
-  .hint-pill.gone { transform: translateY(8px); }
+  .hint-pill { bottom: calc(12px + var(--sab)); max-width: calc(100vw - 24px); font-size: 9.5px; padding: 5px 11px; }
   .title-wrap { padding-top: 14px; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 1100px; }
   .hero-copy { text-align: left; align-items: flex-start; display: block; }
   .logo { justify-content: flex-start; font-size: clamp(40px, 8vw, 72px); }

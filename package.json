@@ -1,6 +1,6 @@
 {
   "name": "urinight-pro",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Urinight Pro: Bathroom Aim Master \u2014 a 2D cartoon physics trajectory game (Amit Edition, 40 levels) built with HTML5 Canvas and vanilla JavaScript.",
   "scripts": {
