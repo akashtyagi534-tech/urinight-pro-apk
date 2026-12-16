@@ -223,13 +223,22 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   frames(60);
   ok(eng.droplets.length > 0 || eng.fill > 0, 'release-to-fire produces droplets/fill');
   ok($('hintPill').classList.contains('gone'), 'hint pill hides after firing');
+  frames(12);
+  eq(eng.phase, 'aiming', 'auto burst ends and returns to aiming');
+  ok(!eng.fireMode, 'auto fire mode cleared after burst');
 
-  // let the automatic stream play out (stop at resolution so the result overlay hasn't queued yet)
+  // each drag-release fires one burst; repeat until the level resolves
   let holdFrames = 0;
-  while (eng.phase !== 'won' && eng.phase !== 'lost' && holdFrames++ < 480) frames(1);
+  while (eng.phase !== 'won' && eng.phase !== 'lost' && holdFrames++ < 900) {
+    if (eng.phase === 'aiming' && eng.bladder > 0.001) {
+      fire($('gameCanvas'), 'pointerdown', sx, sy, 7);
+      fire($('gameCanvas'), 'pointerup', ex, ey, 7);
+    }
+    frames(1);
+  }
   frames(1);
   ok(['won', 'lost'].includes(eng.phase), 'level 1 resolves, phase=' + eng.phase + ' fill=' + eng.fill.toFixed(1) + ' spill=' + eng.spill.toFixed(1));
-  eq(eng.phase, 'won', 'level 1 won by held FIRE shot');
+  eq(eng.phase, 'won', 'level 1 won by repeated release-to-fire bursts');
   ok(G.roundEnding, 'roundEnding flagged');
   let resGuard = 0;
   while (G.modal !== 'result' && resGuard++ < 300) frames(1);
@@ -297,7 +306,13 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   fire($('gameCanvas'), 'pointerup', 580, 260, 3); frames(1);
   eq(eng2.phase, 'firing', 'drag release starts pouring on level 2');
   let guard = 0;
-  while (G.modal !== 'result' && guard++ < 600) frames(1);
+  while (G.modal !== 'result' && guard++ < 900) {
+    if (eng2.phase === 'aiming' && eng2.bladder > 0.001) {
+      fire($('gameCanvas'), 'pointerdown', 580, 260, 3);
+      fire($('gameCanvas'), 'pointerup', 580, 260, 3);
+    }
+    frames(1);
+  }
   eq(eng2.phase, 'lost', 'spill triggers lost');
   eq(eng2.loseReason, 'spill', 'lose reason spill');
   eq($('resultTitle').textContent, 'FLOODED!', 'flooded title');
@@ -327,14 +342,16 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   key('keydown', ' ', { code: 'Space' }); frames(20);
   eq(eng2.phase, 'firing', 'Space starts firing'); eq(eng2.fireMode, 'auto', 'Space uses auto fire mode');
   key('keyup', ' ', { code: 'Space' }); frames(1);
-  eq(eng2.phase, 'firing', 'Space release leaves the stream running');
+  eq(eng2.phase, 'firing', 'Space release leaves the burst running');
   // steer while firing with canvas drag
   const aSteer = eng2.aimAngle;
   fire($('gameCanvas'), 'pointerdown', 500, 500, 12); frames(1);
   fire($('gameCanvas'), 'pointermove', 500, 470, 12); frames(1);
   ok(eng2.aimAngle > aSteer + 1, 'dragging while firing steers angle (' + aSteer + ' -> ' + eng2.aimAngle + ')');
   fire($('gameCanvas'), 'pointerup', 500, 470, 12); frames(1);
-  eq(eng2.phase, 'firing', 'steering release does not stop the stream');
+  eq(eng2.phase, 'firing', 'steering release does not stop the burst');
+  frames(60);
+  eq(eng2.phase, 'aiming', 'auto burst stops on its own');
   // R restart
   frames(10); key('keydown', 'r'); frames(2);
   eq(G.engine.time < 0.2, true, 'R restarts level');

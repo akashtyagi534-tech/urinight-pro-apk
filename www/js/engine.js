@@ -165,6 +165,7 @@
       if (this.bladder <= 0.001) return false;
       this.phase = 'firing';
       this.fireMode = mode || 'auto';
+      this.autoStopAt = this.fireMode === 'auto' ? this.time + (W.AUTO_BURST || 1.1) : Infinity;
       this.shotsFired++;
       this.events.push({ type: 'fireStart', mode: this.fireMode });
       return true;
@@ -391,6 +392,14 @@
       dt = Math.min(dt, 1 / 20);
       this.time += dt;
       this.stateTime += dt;
+
+      /* One drag-release = one controlled burst. Auto fire stops on its own so the
+         player can re-aim and release again; manual fire is unaffected. */
+      if (this.phase === 'firing' && this.fireMode === 'auto' && this.time >= this.autoStopAt) {
+        this.fireMode = null;
+        this.phase = 'aiming';
+        this.events.push({ type: 'fireStop', auto: true });
+      }
 
       // lid animation
       const lid = this.level.lid || { mode: 'open' };

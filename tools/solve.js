@@ -7,10 +7,10 @@ const UP = globalThis.UP;
 
 function simulate(level, angle, power, opts = {}) {
   const eng = new Engine(level, { startAngle: angle, startPower: power, seed: opts.seed });
-  eng.startFiring('auto');
   const maxT = opts.maxTime || 14;
   let wonAt = null, peakBounces = 0;
   for (let i = 0; i < maxT * 60; i++) {
+    if (eng.phase === 'aiming' && eng.bladder > 0.001) eng.startFiring('auto');
     eng.step(1 / 60);
     for (const d of eng.droplets) if (d.bounces > peakBounces) peakBounces = d.bounces;
     eng.drainEvents();

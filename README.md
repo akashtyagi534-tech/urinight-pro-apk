@@ -38,7 +38,7 @@ The server prints a LAN address you can open on a phone. It is a single zero-dep
 | Action | Touch / mouse | Keyboard |
 | --- | --- | --- |
 | Set angle + pressure | Drag anywhere on the bathroom — the short orange arrow follows your angle and pressure | `↑/↓` or `W/S` / `A/D` angle, `Q/E` pressure (hold `Shift` for small steps) |
-| Fire | **Release your finger / mouse** — the stream fires instantly from that exact aim | Press `Space` |
+| Fire a burst | **Release your finger / mouse** — one burst fires instantly from that exact aim; repeat to keep pouring | Press `Space` |
 | Steer while pouring | Drag again while the stream is firing | Arrow keys |
 | Restart | Restart button | `R` |
 | Pause / menu | Pause button (top-right) | `Esc` |
@@ -48,7 +48,7 @@ The server prints a LAN address you can open on a phone. It is a single zero-dep
 
 **Goal:** fill the toilet to **100%** before the stream meter hits 0% and without letting spill reach the limit for that level.
 
-**Drag-to-aim, release-to-fire:** dragging the bathroom sets angle and pressure while the compact orange arrow shows only the first ~25% of the launch arc. The moment you lift your finger or release the mouse, the stream fires automatically from that exact angle and pressure. There is no fire button and no joystick overlay — just clean, direct touch controls.
+**Drag-to-aim, release-to-fire:** dragging the bathroom sets angle and pressure while the compact orange arrow shows only the first ~25% of the launch arc. The moment you lift your finger or release the mouse, one automatic burst fires from that exact angle and pressure. Drag again to re-aim and fire the next burst. There is no fire button and no joystick overlay — just clean, direct touch controls.
 
 - A shorter drag = lower pressure, longer drag = higher pressure. The **short orange-red arrow** (6 glowing dots + a neat arrowhead) rotates with angle, scales slightly with pressure and deliberately stops early — it never reveals the landing spot inside the bowl.
 - Pressure drops as the bladder empties, so late in a level the same drag gives a weaker, lower shot. Read the wind, fans and mirrors and aim higher for a clean finish.

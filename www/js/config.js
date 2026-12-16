@@ -43,6 +43,7 @@
     FILL_MULT: 1.9,
     SPILL_MULT: 1.15,
     EMIT_RATE: 78,
+    AUTO_BURST: 1.1,
     LID_OPEN_ANGLE: 1.82,
     LID_CLOSED_REST: 0.42,
     WHEEL_LIFT: 24,
@@ -97,7 +98,7 @@
     {
       id: 1, name: 'First Flow', theme: 'day',
       toiletX: 1000, elevation: 0, spillLimit: 55,
-      intro: 'Drag to aim, then release to fire the golden stream.',
+      intro: 'Drag to aim, then release to fire a golden burst.',
       tip: 'Drag anywhere to aim — release to fire! Watch the short orange arc.'
     },
     {
@@ -162,7 +163,7 @@
       lid: { mode: 'timed', period: 5.5, openTime: 3.9, startOpen: true },
       obstacles: [{ type: 'basket', x: 676, y: 560, w: 154, h: 200, rest: 0.5 }],
       intro: 'A taller basket, a tailwind, and a quick rolling toilet.',
-      tip: 'Release short, timed shots as the basket rolls past.'
+      tip: 'Release a burst as the basket rolls past.'
     },
     {
       id: 10, name: 'Fan Club', theme: 'day',
@@ -459,7 +460,7 @@
       move: { amp: 78, speed: 1.8, phase: 0.8 },
       lid: { mode: 'timed', period: 5.2, openTime: 3.8, startOpen: true },
       intro: 'GRAND BOSS 2 — The wind flips mid-stream on a raised rolling Pro Bowl.',
-      tip: 'Release controlled shots before the lid shuts.'
+      tip: 'Release bursts early enough to clear the lid.'
     },
     {
       id: 38, name: 'Quake Bowl', theme: 'night',

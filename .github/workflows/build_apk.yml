@@ -139,7 +139,7 @@ jobs:
 
           ### What's new in v1.2
           - **Short aim arrow:** the full-screen trajectory spoiler is gone. A compact orange-red arc with 6 glowing dots and a neat arrowhead previews only the first part of the launch, so reading wind, fans and ricochets is the skill.
-          - **No HOLD FIRE button:** drag anywhere to set angle and pressure, then simply lift your finger / release the mouse and the stream fires instantly. Space still fires from the keyboard.
+          - **No HOLD FIRE button:** drag anywhere to set angle and pressure, then simply lift your finger / release the mouse and one automatic burst fires from that aim; drag again for the next burst. Space still fires from the keyboard.
           - **Cleaner cartoon bathroom:** crisp cyan-teal tiles, framed mirror and soap dispenser, curtained window, yellow towel, AIM HIGH poster, clean ceramic toilet and the orange aim ring at Amit's hand — with no joystick clutter.
           - **Amit expressions:** Focus/Aiming squint with forehead sweat, Win/Smirk with pixel sunglasses and thumbs up, and Spill/Shock panic face.
           - **Clear top HUD:** LEVEL, ANGLE, PRESSURE, STREAM %, TOILET FILL %, SPILL, wind speed and the camera/restart/mute/pause icons stay unobstructed.

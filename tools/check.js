@@ -318,6 +318,7 @@ ok(!/(?:src|href)\s*=\s*["']https?:/i.test(html), 'index.html has no external ne
 const css = fs.readFileSync(path.join(WEB, 'css/styles.css'), 'utf8');
 ok(!/url\(\s*['"]?https?:/i.test(css), 'styles.css has no remote urls');
 const game = fs.readFileSync(path.join(WEB, 'js/game.js'), 'utf8');
+const engineSrc = fs.readFileSync(path.join(WEB, 'js/engine.js'), 'utf8');
 ok(!/TODO|FIXME|placeholder/i.test(game), 'game.js has no TODO/placeholder leftovers');
 ['gameScreen', 'titleScreen', 'levelSelect', 'pauseScreen', 'resultScreen', 'gameCanvas', 'heroCanvas', 'resultActions', 'globalToast', 'updateBanner', 'btnOutfits', 'outfitsScreen', 'outfitList', 'trailList', 'btnReels', 'editionBadge', 'statPoints'].forEach(function (id) {
   ok(html.indexOf('id="' + id + '"') >= 0, 'index.html has #' + id);
@@ -328,6 +329,7 @@ ok(html.indexOf('0 / 120') >= 0, 'index.html star total defaults to 0 / 120');
 ok(!/id === 18|id < 18|<= 18|clamp\([^)]*18\)|cleared \+ '\/18'|\/54/.test(game), 'game.js has no hardcoded 18-level / 54-star caps');
 ok(/Store\.LEVEL_COUNT/.test(game) && /Store\.TOTAL_STARS/.test(game), 'game.js reads dynamic level count and star total from Store');
 ok(/checkForUpdate/.test(game) && /UPDATE_API/.test(game) && /\.apk/.test(game), 'game.js wires update check + APK link');
+ok(/AUTO_BURST/.test(engineSrc) && /autoStopAt/.test(engineSrc) && /fireStop/.test(engineSrc), 'release-to-fire uses finite automatic bursts');
 ok(!/\b18\b/.test(fs.readFileSync(path.join(WEB, 'js/storage.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')), 'storage.js has no hardcoded 18 cap');
 const artChar = fs.readFileSync(path.join(WEB, 'js/art-character.js'), 'utf8');
 ['mustache', 'soulPatch', 'rudrakshaNecklace', 'pixelSunglasses', 'sneaker', 'foreheadSweat', 'golden', 'astronaut'].forEach(function (tok) {
