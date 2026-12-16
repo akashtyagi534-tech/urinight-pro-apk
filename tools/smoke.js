@@ -599,8 +599,9 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
     }
   };
   UP.game.initMonetization();
-  await wait(10); frames(2);
-  ok(admobCalls.some(c => c[0] === 'init'), 'native AdMob initializes');
+  ok(!admobCalls.some(c => c[0] === 'init'), 'native AdMob init is deferred past boot');
+  await wait(900); frames(2);
+  ok(admobCalls.some(c => c[0] === 'init'), 'native AdMob initializes after the boot delay');
   const bannerCall = admobCalls.find(c => c[0] === 'banner');
   ok(!!bannerCall, 'native banner is shown on the menu');
   if (bannerCall) {

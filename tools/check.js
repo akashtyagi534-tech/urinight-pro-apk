@@ -37,7 +37,7 @@ eq(UP.LEVELS.length, 40, '40 campaign levels');
 eq(UP.LEVEL_COUNT, UP.LEVELS.length, 'dynamic LEVEL_COUNT matches LEVELS.length');
 eq(UP.FINAL_LEVEL_ID, UP.LEVEL_COUNT, 'FINAL_LEVEL_ID is the last level');
 eq(UP.TOTAL_STARS, UP.LEVEL_COUNT * 3, 'TOTAL_STARS scales with level count');
-eq(UP.APP_VERSION, '1.3.1', 'APP_VERSION is 1.3.1');
+eq(UP.APP_VERSION, '1.3.2', 'APP_VERSION is 1.3.2');
 ok(UP.APP_EDITION.indexOf('Amit') >= 0, 'edition is Amit Edition');
 ok(!UP.UPDATE_API && !UP.RELEASE_PAGE, 'no in-app update endpoint in config');
 ok(UP.DEVELOPER_EMAIL === 'akashtyagioffice@gmail.com' && UP.DEVELOPER_NAME === 'Akash Tyagi', 'developer contact details set for store listings');
@@ -381,6 +381,12 @@ ok(/\.level-card\.is-offpage\s*\{\s*display:\s*none/.test(css), 'off-page level 
   eq(appAds, 'google.com, pub-8854269216923512, DIRECT, f08c47fec0942fa0', 'app-ads.txt has the AdMob verification line');
   const manifestAds = fs.readFileSync(path.join(ROOT, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
   ok(/com\.google\.android\.gms\.ads\.APPLICATION_ID[\s\S]*?ca-app-pub-8854269216923512~5531174916/.test(manifestAds), 'AndroidManifest declares the AdMob APPLICATION_ID');
+  const manifestApp = manifestAds.slice(manifestAds.indexOf('<application'), manifestAds.indexOf('</application>'));
+  ok(manifestApp.indexOf('com.google.android.gms.ads.APPLICATION_ID') >= 0 && manifestApp.indexOf('ca-app-pub-8854269216923512~5531174916') >= 0, 'APPLICATION_ID meta-data sits directly inside <application>');
+  ok(/android\.permission\.INTERNET/.test(manifestAds) && /android\.permission\.ACCESS_NETWORK_STATE/.test(manifestAds) && /com\.google\.android\.gms\.permission\.AD_ID/.test(manifestAds), 'manifest has INTERNET, ACCESS_NETWORK_STATE and AD_ID');
+  const proguard = fs.readFileSync(path.join(ROOT, 'android/app/proguard-rules.pro'), 'utf8');
+  ok(/libraries\.ads\.mobile\.sdk/.test(proguard) && /com\.google\.android\.ump/.test(proguard) && /webview_native_ui/.test(proguard), 'release ProGuard keeps AdMob, UMP and native UI engine classes');
+  ok(/setTimeout\(function \(\) \{[\s\S]{0,120}initAdMobNow[\s\S]{0,40}800/.test(game) || (/initAdMobNow/.test(game) && /}, 800\);/.test(game)), 'AdMob initialization is delayed 800ms after boot');
   ok(html.indexOf('monetization-config.js') >= 0 && html.indexOf('monetization-config.js') < html.indexOf('js/config.js'), 'monetization config loads before the game');
   const privacy = fs.readFileSync(path.join(WEB, 'privacy.html'), 'utf8');
   ok(privacy.indexOf('Akash Tyagi') >= 0 && privacy.indexOf('akashtyagioffice@gmail.com') >= 0, 'privacy.html has developer details');
@@ -394,10 +400,10 @@ ok(/\.level-card\.is-offpage\s*\{\s*display:\s*none/.test(css), 'off-page level 
   const manifest = fs.readFileSync(path.join(ROOT, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
   ok(manifest.indexOf('REQUEST_INSTALL_PACKAGES') < 0, 'manifest does not request REQUEST_INSTALL_PACKAGES');
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  eq(pkg.version, '1.3.1', 'package.json version is 1.3.1');
+  eq(pkg.version, '1.3.2', 'package.json version is 1.3.2');
   ok(pkg.dependencies && /^\^?9\./.test(String(pkg.dependencies['@capacitor-community/admob'] || 'x9')), 'AdMob Capacitor plugin is a dependency');
   const gradle = fs.readFileSync(path.join(ROOT, 'android/app/build.gradle'), 'utf8');
-  ok(/versionCode 5/.test(gradle) && /versionName "1.3.1"/.test(gradle), 'Android versionCode 5 / versionName 1.3.1');
+  ok(/versionCode 6/.test(gradle) && /versionName "1.3.2"/.test(gradle), 'Android versionCode 6 / versionName 1.3.2');
   ok(/targetSdkVersion rootProject.ext.targetSdkVersion/.test(gradle), 'Android app applies targetSdkVersion from variables.gradle');
 })();
 

@@ -84,7 +84,7 @@
     previewInfo: null, resultSerial: 0,
     levelPage: 1,
     overlayReturn: null, boost: null, boostRetry: false,
-    admobReady: false, nativeBannerOn: false, admobBannerFailed: false
+    admobReady: false, admobInitScheduled: false, nativeBannerOn: false, admobBannerFailed: false
   };
 
   function makeFx() {
@@ -548,7 +548,19 @@
   }
   function initAdMob() {
     const mob = admobPlugin(), ac = adsConfig();
-    if (!mob || !ac.enabled || !ac.appId) return;
+    if (!mob || !ac.enabled || !ac.appId || state.admobInitScheduled) return;
+    state.admobInitScheduled = true;
+    /* Delay the native SDK until the WebView and bridge are fully up. */
+    const boot = function () {
+      setTimeout(function () {
+        try { initAdMobNow(mob, ac); } catch (e) {}
+      }, 800);
+    };
+    if (doc.readyState === 'complete') boot();
+    else root.addEventListener('load', boot, { once: true });
+  }
+  function initAdMobNow(mob, ac) {
+    if (!mob || !ac.enabled || !ac.appId || state.admobReady) return;
     try {
       if (typeof mob.addListener === 'function') {
         mob.addListener('bannerAdFailedToLoad', function () {
