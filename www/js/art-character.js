@@ -439,9 +439,9 @@
   }
   function drawHeadSprite(ctx, img) {
     /* Fitted over the vector head so the chin meets the existing neck. */
-    const w = 150;
+    const w = 116;
     const h = w * (img.height / img.width);
-    ctx.drawImage(img, 208 - w / 2, 470 - h, w, h);
+    ctx.drawImage(img, 208 - w / 2, 474 - h, w, h);
   }
 
   A.drawCharacter = function (ctx, state, t, stateTime, opts) {

@@ -608,7 +608,11 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   UP.game.initMonetization();
   ok(!admobCalls.some(c => c[0] === 'init'), 'native AdMob init is deferred past boot');
   await wait(900); frames(2);
-  ok(admobCalls.some(c => c[0] === 'init'), 'native AdMob initializes after the boot delay');
+  ok(!admobCalls.some(c => c[0] === 'init'), 'native AdMob still waits for a user gesture');
+  fire($('gameCanvas'), 'pointerdown', 300, 300, 21); frames(1);
+  fire($('gameCanvas'), 'pointerup', 300, 300, 21); frames(1);
+  await wait(3100); frames(2);
+  ok(admobCalls.some(c => c[0] === 'init'), 'native AdMob initializes 3s after the first interaction');
   const bannerCall = admobCalls.find(c => c[0] === 'banner');
   ok(!!bannerCall, 'native banner is shown on the menu');
   if (bannerCall) {

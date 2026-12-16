@@ -551,13 +551,16 @@
     if (!mob || !ac.enabled || !ac.appId || state.admobInitScheduled) return;
     state.admobInitScheduled = true;
     /* Delay the native SDK until the WebView and bridge are fully up. */
-    const boot = function () {
+    const arm = function () {
+      doc.removeEventListener('pointerdown', arm, true);
+      doc.removeEventListener('keydown', arm, true);
       setTimeout(function () {
         try { initAdMobNow(mob, ac); } catch (e) {}
-      }, 800);
+      }, 3000);
     };
-    if (doc.readyState === 'complete') boot();
-    else root.addEventListener('load', boot, { once: true });
+    /* Never touch the native ads SDK during cold boot: wait for a real tap/key. */
+    doc.addEventListener('pointerdown', arm, true);
+    doc.addEventListener('keydown', arm, true);
   }
   function initAdMobNow(mob, ac) {
     if (!mob || !ac.enabled || !ac.appId || state.admobReady) return;
@@ -1921,7 +1924,7 @@
     if (dt > 0.1) dt = 0.1;
     state.fxTime += dt;
     updateBoost(dt);
-    if (!state.nativeBannerOn) syncNativeBanner(true);
+    if (state.admobReady && !state.nativeBannerOn) syncNativeBanner(true);
     if (state.screen === 'title') {
       updateAttract(dt);
       renderAttract();
