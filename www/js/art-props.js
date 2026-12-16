@@ -864,11 +864,12 @@
     const pts = tr.points || [];
     if (pts.length < 2) return null;
 
-    /* Only the first ~25% of the launch arc is shown: 6 glowing orange-red dots
-       and a neat arrowhead. The landing spot stays a mystery so every level is a
-       genuine skill shot. The preview rotates with angle and scales with pressure. */
-    const endIdx = Math.max(2, Math.floor((pts.length - 1) * 0.25));
-    const dotCount = 6;
+    /* Only the first ~25% of the launch arc is shown (a bit more with the
+       Laser Precision Sight): glowing orange-red dots and a neat arrowhead.
+       The landing spot stays a mystery so every level is a genuine skill shot.
+       The preview rotates with angle and scales with pressure. */
+    const endIdx = Math.max(2, Math.floor((pts.length - 1) * (opts.laser ? 0.38 : 0.25)));
+    const dotCount = opts.laser ? 8 : 6;
     const pScale = 0.9 + 0.2 * ((eff - 0.42) / 0.58);
     const alpha = firing ? 0.4 : 1;
     const dots = [];

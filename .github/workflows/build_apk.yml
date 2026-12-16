@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  APK_NAME: UrinightPro-v1.2.apk
+  APK_NAME: UrinightPro-v1.3.apk
 
 jobs:
   build-apk:
@@ -113,17 +113,24 @@ jobs:
           BT="$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -1)"
           echo "Using build-tools: $BT"
           "$BT/apksigner" verify --verbose "dist/$APK_NAME"
-          "$BT/aapt2" dump badging "dist/$APK_NAME" | grep -E "^(package|sdkVersion|targetSdkVersion|application-label|launchable-activity)" || true
+          BADGING="$("$BT/aapt2" dump badging "dist/$APK_NAME")"
+          echo "$BADGING" | grep -E "^(package|sdkVersion|targetSdkVersion|application-label|launchable-activity)" || true
+          # ---- store compliance gate ----
+          echo "$BADGING" | grep -q "targetSdkVersion:'36'" || { echo "::error::targetSdkVersion must be 36 for store review"; exit 1; }
+          if echo "$BADGING" | grep -q "REQUEST_INSTALL_PACKAGES"; then echo "::error::REQUEST_INSTALL_PACKAGES permission must not be present"; exit 1; fi
+          if grep -rq "REQUEST_INSTALL_PACKAGES" android/app/src/main/AndroidManifest.xml; then echo "::error::Manifest requests REQUEST_INSTALL_PACKAGES"; exit 1; fi
+          if grep -rqE "checkForUpdate|UPDATE_API|releases/latest" www/js www/index.html; then echo "::error::In-app APK updater code must not ship to stores"; exit 1; fi
+          echo "Store compliance: targetSdk 36, no install-packages permission, no in-app updater."
           (cd dist && sha256sum "$APK_NAME" > "$APK_NAME.sha256")
           ls -lh dist
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: UrinightPro-v1.2-apk
+          name: UrinightPro-v1.3-apk
           path: |
-            dist/UrinightPro-v1.2.apk
-            dist/UrinightPro-v1.2.apk.sha256
+            dist/UrinightPro-v1.3.apk
+            dist/UrinightPro-v1.3.apk.sha256
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -131,39 +138,63 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="v1.2"
+          TAG="v1.3"
           NOTES=$(cat <<'EOF'
-          ## Urinight Pro: Bathroom Aim Master — Android v1.2 (Clean Cartoon Edition)
+          ## Urinight Pro: Bathroom Aim Master — Android v1.3 (Publish-Ready Edition)
 
-          **Clean cartoon visuals, a short skill-shot aim arrow and instant drag-release firing.** All 40 levels, physics, sound effects and full-screen Android scaling are intact.
+          **Coins, the Pro Shop, save/cloud progress, legal pages and store compliance.** All 40 levels, cartoon visuals, Amit expressions, short aim arrow, drag-release physics and Capacitor full-screen scaling are intact.
 
-          ### What's new in v1.2
-          - **Short aim arrow:** the full-screen trajectory spoiler is gone. A compact orange-red arc with 6 glowing dots and a neat arrowhead previews only the first part of the launch, so reading wind, fans and ricochets is the skill.
-          - **No HOLD FIRE button:** drag anywhere to set angle and pressure, then simply lift your finger / release the mouse and one automatic burst fires from that aim; drag again for the next burst. Space still fires from the keyboard.
-          - **Cleaner cartoon bathroom:** crisp cyan-teal tiles, framed mirror and soap dispenser, curtained window, yellow towel, AIM HIGH poster, clean ceramic toilet and the orange aim ring at Amit's hand — with no joystick clutter.
-          - **Amit expressions:** Focus/Aiming squint with forehead sweat, Win/Smirk with pixel sunglasses and thumbs up, and Spill/Shock panic face.
-          - **Clear top HUD:** LEVEL, ANGLE, PRESSURE, STREAM %, TOILET FILL %, SPILL, wind speed and the camera/restart/mute/pause icons stay unobstructed.
-          - **Looks after 40 levels:** the complete campaign, Endless Arcade, outfits/trails, Clean Reels Mode and the in-app update checker all carry over.
-          - **Same signing key:** installs straight over v1.0 / v1.1 — no uninstall, progress and stars kept.
+          ### What's new in v1.3
+          - **Coin economy + Pro Shop:** earn 🪙 coins for clears, stars and low spills; spend them on Laser Precision Sight, Mega Tank (+25% stream), Golden Royal & Neon skins and the VIP Pro Pack (all skins + 2,500 bonus coins).
+          - **Gift Box every 5 levels:** bonus coins and milestone skins, saved permanently.
+          - **Save Progress / cloud save:** instant autosave of the exact stage, stars, coins, gifts and skins, plus an offline Sync Code export/restore. Optional Google/Firebase sign-in when keys are configured.
+          - **Monetization config:** one `monetization-config.js` file with empty AdSense / AdMob / UPI / Firebase slots. Ads stay hidden until real IDs exist; the Free Boost runs a 5-second sponsor-tip fallback.
+          - **Privacy & Terms:** in-game legal modal, first-launch Accept banner and a full `privacy.html` page (local save, optional cloud save, future ads, 13+ arcade disclaimer).
+          - **Store compliance:** targetSdk 36, no REQUEST_INSTALL_PACKAGES permission and no in-app APK updater.
+          - **Same signing key:** installs straight over v1.0 / v1.1 / v1.2 — progress kept.
 
           ### Download
-          - **UrinightPro-v1.2.apk** — signed release APK, Android 8.0+ (API 26+), works offline.
+          - **UrinightPro-v1.3.apk** — signed release APK, Android 8.0+ (API 26+), works offline.
 
           ### Install / Update
-          1. Tap "NEW UPDATE AVAILABLE! Tap to Download APK" inside an older install, or download the APK below.
+          1. Download the APK below (or update through the app store).
           2. If prompted, allow "Install unknown apps" for your browser or file manager.
           3. Open the APK and install. Progress and stars carry over.
 
-          SHA-256 checksum: **UrinightPro-v1.2.apk.sha256**
+          SHA-256 checksum: **UrinightPro-v1.3.apk.sha256**
           EOF
           )
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "dist/$APK_NAME" "dist/$APK_NAME.sha256" --clobber
-            gh release edit "$TAG" --title "Urinight Pro v1.2 — Clean Cartoon Edition (40 Levels)" --notes "$NOTES" --latest
+            gh release edit "$TAG" --title "Urinight Pro v1.3 — Publish-Ready Edition (40 Levels)" --notes "$NOTES" --latest
           else
             gh release create "$TAG" "dist/$APK_NAME" "dist/$APK_NAME.sha256" \
               --target "$GITHUB_SHA" \
-              --title "Urinight Pro v1.2 — Clean Cartoon Edition (40 Levels)" \
+              --title "Urinight Pro v1.3 — Publish-Ready Edition (40 Levels)" \
               --notes "$NOTES" \
               --latest
           fi
+
+  deploy-web:
+    name: Deploy web game to GitHub Pages
+    needs: build-apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload web game (www/)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

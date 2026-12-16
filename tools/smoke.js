@@ -492,52 +492,94 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   eq(S.state.trail, 'fire', 'trail persists into gameplay');
   UP.game.goTitle(); frames(2);
 
-  /* ---------- 7. in-app update check ---------- */
-  const opened = [];
-  win.open = function (url, target) { opened.push({ url: url, target: target }); return {}; };
-  let fetchedUrl = null;
-  win.fetch = function (url) {
-    fetchedUrl = url;
-    return Promise.resolve({
-      ok: true,
-      json: function () {
-        return Promise.resolve({
-          tag_name: 'v9.9.9',
-          html_url: 'https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/tag/v9.9.9',
-          assets: [
-            { name: 'notes.txt', browser_download_url: 'https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v9.9.9/notes.txt' },
-            { name: 'UrinightPro-v9.9.9.apk', browser_download_url: 'https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v9.9.9/UrinightPro-v9.9.9.apk' }
-          ]
-        });
-      }
-    });
-  };
-  ok(!visible('updateBanner'), 'update banner hidden before check');
-  UP.game.checkForUpdate(true);
-  await wait(20); frames(2);
-  eq(fetchedUrl, UP.UPDATE_API, 'update check hits GitHub latest release API');
-  ok(visible('updateBanner'), 'update banner shown for newer release');
-  ok(/NEW UPDATE AVAILABLE!/.test($('updateBanner').textContent), 'update banner headline');
-  ok(/Tap to Download APK/.test($('updateBanner').textContent), 'update banner one-tap subtitle');
-  ok($('updateBanner').getAttribute('aria-label') === '🚀 NEW UPDATE AVAILABLE! Tap to Download APK', 'update banner exact tap copy');
+  /* ---------- 7. consent, coins, shop, save/sync, legal, boost ---------- */
+  // first-launch privacy banner
+  ok(!$('consentBanner').classList.contains('is-hidden'), 'privacy consent banner shows on first launch');
+  click('btnConsentPolicy'); frames(1);
+  ok(visible('legalScreen'), 'consent policy link opens the legal modal');
+  click('btnLegalAccept'); frames(1);
+  ok(!visible('legalScreen'), 'legal modal closes after accept');
+  eq(S.state.privacyAccepted, true, 'privacy acceptance is saved');
+  ok($('consentBanner').classList.contains('is-hidden'), 'consent banner hidden after accept');
+
+  // coins + Pro Shop
+  UP.game.goTitle(); frames(2);
+  const coins0 = S.state.coins;
+  ok(coins0 > 0, 'clearing levels awarded coins (' + coins0 + ')');
+  eq($('statCoins').textContent, coins0.toLocaleString('en-US'), 'title shows coin balance');
+  click('btnShop'); frames(1);
+  ok(visible('shopScreen'), 'Pro Shop opens');
+  eq($('shopList').querySelectorAll('.shop-card').length, 4, '4 Pro Shop items');
+  eq($('shopCoins').textContent, coins0.toLocaleString('en-US'), 'shop shows coin balance');
+  ok(!!$('shopList').querySelector('[data-buy="laser"]'), 'laser sight buy button present');
+  S.addCoins(2000); UP.game.buildShop(); frames(1);
+  $('shopList').querySelector('[data-buy="laser"]').click(); frames(1);
+  ok(S.hasShop('laser'), 'laser precision sight purchased');
+  ok(!$('shopList').querySelector('[data-buy="laser"]'), 'laser sight marked owned');
+  $('shopList').querySelector('[data-buy="tank"]').click(); frames(1);
+  ok(S.hasShop('tank'), 'mega tank purchased');
+  UP.game.closeOverlay('shop'); frames(1);
+  UP.game.startLevel(2); frames(2);
+  eq(G.engine.maxBladder, 125, 'mega tank gives +25% max stream');
+  eq($('streamValue').textContent, '100%', 'stream meter is 100% at max');
+  const previewLaser = UP.Art.drawPreview(makeCtx({ canvas: $('gameCanvas') }), G.engine, 0, { laser: true });
+  ok(previewLaser && previewLaser.short === true, 'laser sight still draws the short arrow');
+  UP.game.goTitle(); frames(2);
+  click('btnShop'); frames(1);
+  $('shopList').querySelector('[data-buy="skins"]').click(); frames(1);
+  ok(S.hasShop('skins') && S.trailUnlocked('neon') && S.trailUnlocked('fire'), 'skin bundle unlocks neon + fire trails');
+  S.addCoins(3000); UP.game.buildShop(); frames(1);
+  const coinsBeforeVip = S.state.coins;
+  $('shopList').querySelector('[data-buy="vip"]').click(); frames(1);
+  ok(S.state.vip && S.hasShop('vip'), 'VIP Pro Pack purchased');
+  ok(S.state.coins > coinsBeforeVip - 1500, 'VIP grants bonus coins');
+  UP.game.closeOverlay('shop'); frames(1);
+
+  // profile + sync code round-trip
+  UP.game.startLevel(1); frames(2);
+  click('btnAccount'); frames(1);
+  ok(visible('accountScreen'), 'account modal opens from the HUD');
+  $('accountName').value = 'Tester'; $('accountEmail').value = 't@example.com';
+  click('btnProfileSave'); frames(1);
+  eq(S.state.profile.email, 't@example.com', 'profile saved locally');
+  const syncCode = UP.game.makeSyncCode();
+  ok(/^URINIGHT1-/.test(syncCode), 'sync code uses the URINIGHT1- prefix');
+  ok(!!UP.game.parseSyncCode(syncCode), 'sync code parses back');
+  $('syncCode').value = syncCode;
+  S.addCoins(50);
+  const coinsAfterAdd = S.state.coins;
+  click('btnImportSave'); frames(1);
+  eq(S.state.coins, coinsAfterAdd - 50, 'sync code restores the saved coin balance');
+  ok(/restored/i.test($('syncStatus').textContent), 'restore status shown');
+  UP.game.closeOverlay('account'); frames(1);
+
+  // pause -> legal -> back -> resume
+  click('btnHome'); frames(1);
+  click('btnLegalPause'); frames(1);
+  ok(visible('legalScreen'), 'legal modal opens from pause');
+  eq(UP.game.handleBack(), 'handled', 'Android back closes legal modal');
+  ok(visible('pauseScreen'), 'closing legal returns to pause');
+
+  // boost countdown + claim
+  click('btnBoost'); frames(1);
+  ok(visible('boostScreen'), 'boost overlay opens');
+  G.boost.remaining = 0.01; frames(2);
+  ok(G.boost.ready, 'boost countdown reaches ready');
+  const bladderBefore = G.engine.bladder;
+  click('btnBoostClaim'); frames(1);
+  ok(!visible('boostScreen'), 'boost overlay closes after claim');
+  ok(G.engine.bladder > bladderBefore || G.engine.bladder === G.engine.maxBladder, 'boost adds +30% stream');
+  ok(!visible('pauseScreen'), 'pause closes after boost claim');
+
+  // legal from title footer, no updater anywhere
+  UP.game.goTitle(); frames(2);
+  click('btnLegalTitle'); frames(1);
+  ok(visible('legalScreen'), 'legal modal opens from title footer');
+  click('btnLegalBack'); frames(1);
+  ok(!visible('legalScreen'), 'legal modal closes from title');
+  ok(!$('updateBanner') && !UP.UPDATE_API, 'no in-app APK updater exists');
   eq($('hintPill').textContent, 'Drag to Aim • Release to Fire', 'drag-release gesture hint copy');
-  click('updateBanner'); frames(1);
-  eq(opened.length, 1, 'tapping update banner opens one link');
-  eq(opened[0].url, 'https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v9.9.9/UrinightPro-v9.9.9.apk', 'opens direct APK asset link');
-  // same version -> stays hidden
-  $('updateBanner').classList.add('is-hidden');
-  win.fetch = function () {
-    return Promise.resolve({ ok: true, json: function () { return Promise.resolve({ tag_name: 'v1.2.0', assets: [] }); } });
-  };
-  UP.game.checkForUpdate(true);
-  await wait(20); frames(2);
-  ok(!visible('updateBanner'), 'update banner stays hidden when already on latest version');
-  // offline failure -> silent
-  win.fetch = function () { return Promise.reject(new Error('offline')); };
-  UP.game.checkForUpdate(true);
-  await wait(20); frames(2);
-  ok(!visible('updateBanner'), 'offline update failure is silent');
-  eq(errors.length, 0, 'no runtime errors from update/offline handling');
+  eq(errors.length, 0, 'no runtime errors during the full smoke run');
 
   /* ---------- results ---------- */
   if (errors.length) { fail += errors.length; errors.slice(0, 12).forEach(function (er) { origErr('  RUNTIME: ' + er); }); }

@@ -37,7 +37,8 @@
       this.fireMode = null; // 'auto' | 'manual'
       this.aimAngle = this.opts.startAngle != null ? this.opts.startAngle : (this.level.startAngle || W.DEFAULT_ANGLE);
       this.aimPower = this.opts.startPower != null ? this.opts.startPower : (this.level.startPower || W.DEFAULT_POWER);
-      this.bladder = this.level.bladderMax || W.BLADDER_MAX;
+      this.maxBladder = (this.level.bladderMax || W.BLADDER_MAX) * (this.opts.bladderMult || 1);
+      this.bladder = this.maxBladder;
       this.fill = 0;
       this.spill = 0;
       this.droplets = [];
@@ -87,7 +88,7 @@
     windMps(t) { return this.windAt(t == null ? this.time : t) / 30; }
 
     pressureFactor() {
-      const max = this.level.bladderMax || W.BLADDER_MAX;
+      const max = this.maxBladder || this.level.bladderMax || W.BLADDER_MAX;
       return W.PRESSURE_FLOOR + (W.PRESSURE_FULL - W.PRESSURE_FLOOR) * clamp(this.bladder / max, 0, 1);
     }
 

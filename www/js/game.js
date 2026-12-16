@@ -8,6 +8,7 @@
   const Store = UP.Store;
   const sound = UP.sound;
   const doc = root.document;
+  const cfg = root.APP_CONFIG || root.MONETIZATION_CONFIG || {};
   const $ = function (id) { return doc.getElementById(id); };
   const STEP = 1 / 60;
   const clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
@@ -25,7 +26,7 @@
     hintPill: $('hintPill'), levelBanner: $('levelBanner'),
     bannerKicker: $('bannerKicker'), bannerTitle: $('bannerTitle'), bannerTip: $('bannerTip'),
     hud: $('hud'), btnHome: $('btnHome'), hudKicker: $('hudKicker'), hudLevel: $('hudLevel'), hudLevelName: $('hudLevelName'),
-    scoreChip: $('scoreChip'), hudScore: $('hudScore'),
+    scoreChip: $('scoreChip'), hudScore: $('hudScore'), coinChip: $('coinChip'), hudCoins: $('hudCoins'), btnAccount: $('btnAccount'),
     streamValue: $('streamValue'), streamFill: $('streamFill'),
     fillValue: $('fillValue'), fillFill: $('fillFill'),
     spillChip: $('spillChip'), spillFill: $('spillFill'), spillValue: $('spillValue'), spillMarker: $('spillMarker'),
@@ -36,13 +37,24 @@
     aimDotMobile: $('aimDotMobile'), aimAngleMobile: $('aimAngleMobile'), aimPowerMobile: $('aimPowerMobile'),
     btnPlay: $('btnPlay'), playKicker: $('playKicker'), playLabel: $('playLabel'),
     btnLevels: $('btnLevels'), levelsSub: $('levelsSub'), btnEndless: $('btnEndless'), endlessSub: $('endlessSub'),
-    btnOutfits: $('btnOutfits'), outfitsSub: $('outfitsSub'),
-    statCleared: $('statCleared'), statStars: $('statStars'), statPoints: $('statPoints'), statEndless: $('statEndless'),
-    heroCaption: $('heroCaption'), updateBanner: $('updateBanner'), editionBadge: $('editionBadge'),
+    btnOutfits: $('btnOutfits'), outfitsSub: $('outfitsSub'), btnShop: $('btnShop'), shopSub: $('shopSub'),
+    statCleared: $('statCleared'), statStars: $('statStars'), statPoints: $('statPoints'), statCoins: $('statCoins'), statEndless: $('statEndless'),
+    heroCaption: $('heroCaption'), editionBadge: $('editionBadge'), adBanner: $('adBanner'),
     levelSelect: $('levelSelect'), btnLevelsBack: $('btnLevelsBack'), levelsStarTotal: $('levelsStarTotal'),
     chapterStrip: $('chapterStrip'), levelGrid: $('levelGrid'), levelPager: $('levelPager'),
     outfitsScreen: $('outfitsScreen'), btnOutfitsBack: $('btnOutfitsBack'), outfitsPoints: $('outfitsPoints'),
     outfitList: $('outfitList'), trailList: $('trailList'),
+    shopScreen: $('shopScreen'), btnShopBack: $('btnShopBack'), shopCoins: $('shopCoins'), shopList: $('shopList'),
+    shopUpi: $('shopUpi'), shopUpiId: $('shopUpiId'), shopUpiPrice: $('shopUpiPrice'), btnShopUpi: $('btnShopUpi'), shopFootCoins: $('shopFootCoins'),
+    accountScreen: $('accountScreen'), btnAccountBack: $('btnAccountBack'), accountName: $('accountName'), accountEmail: $('accountEmail'),
+    btnProfileSave: $('btnProfileSave'), btnGoogleSave: $('btnGoogleSave'), cloudStatus: $('cloudStatus'), cloudBadge: $('cloudBadge'),
+    syncCode: $('syncCode'), btnExportSave: $('btnExportSave'), btnImportSave: $('btnImportSave'), syncStatus: $('syncStatus'),
+    legalScreen: $('legalScreen'), btnLegalBack: $('btnLegalBack'), btnLegalAccept: $('btnLegalAccept'), legalOpenPage: $('legalOpenPage'),
+    btnLegalTitle: $('btnLegalTitle'), btnLegalPause: $('btnLegalPause'),
+    boostScreen: $('boostScreen'), boostTitle: $('boostTitle'), boostDesc: $('boostDesc'), boostFill: $('boostFill'),
+    boostCount: $('boostCount'), btnBoostClaim: $('btnBoostClaim'), btnBoostClose: $('btnBoostClose'), boostAdSlot: $('boostAdSlot'),
+    btnBoost: $('btnBoost'),
+    consentBanner: $('consentBanner'), btnConsentAccept: $('btnConsentAccept'), btnConsentPolicy: $('btnConsentPolicy'),
     pauseScreen: $('pauseScreen'), pauseLevel: $('pauseLevel'), btnResume: $('btnResume'),
     btnPauseRestart: $('btnPauseRestart'), btnPauseLevels: $('btnPauseLevels'), btnPauseTitle: $('btnPauseTitle'),
     resultScreen: $('resultScreen'), resultPanel: $('resultPanel'), resultRibbon: $('resultRibbon'),
@@ -71,7 +83,7 @@
     endless: null, endlessScored: false,
     previewInfo: null, resultSerial: 0,
     levelPage: 1,
-    updateChecked: false, updateInfo: null
+    overlayReturn: null, boost: null, boostRetry: false
   };
 
   function makeFx() {
@@ -133,75 +145,6 @@
     showToast(on ? 'Clean Reels Mode ON — extra buttons hidden' : 'Clean Reels Mode OFF', 1700);
   }
 
-  /* ---------- seamless in-app update check (silent offline) ---------- */
-  function parseVersion(v) {
-    const m = String(v == null ? '' : v).trim().match(/(\d+)(?:\.(\d+))?(?:\.(\d+))?/);
-    if (!m) return null;
-    return [parseInt(m[1], 10) || 0, parseInt(m[2] || '0', 10) || 0, parseInt(m[3] || '0', 10) || 0];
-  }
-  function isNewerVersion(remote, local) {
-    const a = parseVersion(remote), b = parseVersion(local);
-    if (!a || !b) return false;
-    for (let i = 0; i < 3; i++) {
-      if (a[i] > b[i]) return true;
-      if (a[i] < b[i]) return false;
-    }
-    return false;
-  }
-  function showUpdateBanner(url, tag) {
-    if (!el.updateBanner || !url) return;
-    state.updateInfo = { url: url, tag: tag || '' };
-    el.updateBanner.setAttribute('data-url', url);
-    el.updateBanner.classList.remove('is-hidden');
-  }
-  function openUpdateUrl() {
-    const info = state.updateInfo;
-    if (!info || !info.url) return;
-    unlockAudio(); sound.click();
-    try {
-      if (typeof root.open === 'function') { root.open(info.url, '_blank', 'noopener'); return; }
-    } catch (e) {}
-    try {
-      const a = doc.createElement('a');
-      a.href = info.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      doc.body.appendChild(a); a.click(); doc.body.removeChild(a);
-    } catch (e) {}
-  }
-  function checkForUpdate(force) {
-    if (state.updateChecked && !force) return;
-    state.updateChecked = true;
-    const fetchFn = root.fetch;
-    if (typeof fetchFn !== 'function' || !UP.UPDATE_API) return;
-    let ctrl = null;
-    try { if (typeof root.AbortController === 'function') ctrl = new root.AbortController(); } catch (e) {}
-    const timer = setTimeout(function () { try { if (ctrl) ctrl.abort(); } catch (e) {} }, 7000);
-    let req;
-    try {
-      req = fetchFn.call(root, UP.UPDATE_API, {
-        method: 'GET', cache: 'no-store',
-        headers: { 'Accept': 'application/vnd.github+json' },
-        signal: ctrl ? ctrl.signal : undefined
-      });
-    } catch (e) { clearTimeout(timer); return; }
-    if (!req || typeof req.then !== 'function') { clearTimeout(timer); return; }
-    req.then(function (res) {
-      if (!res || res.ok === false || typeof res.json !== 'function') return null;
-      return res.json();
-    }).then(function (data) {
-      clearTimeout(timer);
-      if (!data || !data.tag_name) return;
-      if (!isNewerVersion(data.tag_name, UP.APP_VERSION)) return;
-      const assets = Array.isArray(data.assets) ? data.assets : [];
-      let url = '';
-      for (let i = 0; i < assets.length; i++) {
-        const a = assets[i];
-        if (a && typeof a.browser_download_url === 'string' && /\.apk(\?|#|$)/i.test(a.browser_download_url)) { url = a.browser_download_url; break; }
-      }
-      if (!url) url = typeof data.html_url === 'string' && data.html_url ? data.html_url : UP.RELEASE_PAGE;
-      showUpdateBanner(url, data.tag_name);
-    }).catch(function () { clearTimeout(timer); });
-  }
-
   /* ---------- Amit's closet: outfits & stream trails ---------- */
   function buildCosmetics() {
     const st = Store.state;
@@ -246,6 +189,332 @@
   function closeOutfits() {
     hideEl(el.outfitsScreen);
     if (state.modal === 'outfits') state.modal = null;
+  }
+
+  /* =========================================================
+     COINS · PRO SHOP · GIFT BOXES
+     ========================================================= */
+  function coinsNow() { return Store.state.coins || 0; }
+  function refreshCoins() {
+    const c = fmtInt(coinsNow());
+    if (el.hudCoins) el.hudCoins.textContent = c;
+    if (el.shopCoins) el.shopCoins.textContent = c;
+    if (el.shopSub) el.shopSub.textContent = '🪙 ' + c + ' coins';
+    if (el.statCoins) el.statCoins.textContent = c;
+    if (el.shopFootCoins) el.shopFootCoins.textContent = '🪙 ' + c + ' coins saved';
+  }
+  function shopCardHtml(item) {
+    const owned = Store.hasShop(item.id);
+    const can = coinsNow() >= item.cost;
+    return '<div class="shop-card' + (owned ? ' owned' : '') + (item.id === 'vip' ? ' vip' : '') + '">' +
+      '<div class="shop-card-top"><span class="sc-icon">' + item.icon + '</span><div><div class="sc-name">' + item.name + '</div><span class="sc-badge">' + item.badge + '</span></div></div>' +
+      '<div class="sc-desc">' + item.desc + '</div>' +
+      '<div class="sc-foot"><span class="sc-price"><svg><use href="#i-coin"></use></svg>' + fmtInt(item.cost) + '</span>' +
+      (owned ? '<button class="sc-buy owned-pill" type="button" disabled>OWNED</button>'
+        : '<button class="sc-buy" type="button" data-buy="' + item.id + '"' + (can ? '' : ' disabled') + '>BUY</button>') +
+      '</div></div>';
+  }
+  function buildShop() {
+    if (el.shopList) el.shopList.innerHTML = (UP.SHOP_ITEMS || []).map(shopCardHtml).join('');
+    refreshCoins();
+    const upi = String(cfg.upiId || '').trim();
+    if (el.shopUpi) el.shopUpi.classList.toggle('is-hidden', !upi);
+    if (upi) {
+      if (el.shopUpiId) el.shopUpiId.textContent = upi;
+      if (el.shopUpiPrice) el.shopUpiPrice.textContent = UP.SHOP_UPI_PRICE || '₹49';
+    }
+  }
+  function buyShopItem(id) {
+    const res = Store.buyShop(id);
+    if (res.ok) {
+      sound.unlockJingle();
+      showToast('🛒 ' + res.item.name + ' unlocked!' + (res.vip ? ' VIP Pro Pack + 2,500 bonus coins!' : ''), 2400);
+      buildShop(); buildCosmetics(); refreshTitle(); refreshCoins();
+    } else if (res.reason === 'coins') {
+      sound.back();
+      showToast('Need ' + fmtInt(res.need) + ' more 🪙 coins — clear levels and keep spills low!', 2200);
+    } else if (res.reason === 'owned') {
+      showToast('Already owned ✓', 1200);
+    }
+  }
+  function shopUpiPay() {
+    const upi = String(cfg.upiId || '').trim();
+    if (!upi) return;
+    const name = cfg.merchantName || 'Urinight Pro Store';
+    const link = 'upi://pay?pa=' + encodeURIComponent(upi) + '&pn=' + encodeURIComponent(name) +
+      '&am=49&cu=INR&tn=' + encodeURIComponent('Urinight Pro VIP Pack');
+    try {
+      if (typeof root.open === 'function') root.open(link, '_blank');
+      else root.location.href = link;
+    } catch (e) {}
+    sound.click();
+    const okToUnlock = typeof root.confirm === 'function'
+      ? root.confirm('Complete the UPI payment to ' + upi + ' (₹49), then press OK to unlock VIP on this device.\n\nUPI payments are honor-based until a payment server is added.')
+      : false;
+    if (okToUnlock) {
+      Store.grantShop('vip');
+      buildShop(); buildCosmetics(); refreshTitle(); refreshCoins();
+      showToast('👑 VIP Pro Pack unlocked after UPI payment!', 2400);
+    }
+  }
+
+  /* =========================================================
+     SAVE PROGRESS · PROFILE · CLOUD / SYNC CODE
+     ========================================================= */
+  function setStatus(node, msg, ok) {
+    if (!node) return;
+    node.textContent = msg;
+    node.classList.toggle('ok', !!ok);
+  }
+  function b64Encode(str) { return root.btoa(unescape(encodeURIComponent(str))); }
+  function b64Decode(b64) { return decodeURIComponent(escape(root.atob(b64))); }
+  function makeSyncCode() {
+    return (UP.SYNC_CODE_PREFIX || 'URINIGHT1-') + b64Encode(JSON.stringify(Store.exportSave()));
+  }
+  function parseSyncCode(code) {
+    const prefix = UP.SYNC_CODE_PREFIX || 'URINIGHT1-';
+    const clean = String(code || '').trim().replace(/\s+/g, '');
+    if (!clean) return null;
+    const payload = clean.indexOf(prefix) === 0 ? clean.slice(prefix.length) : clean;
+    try { return JSON.parse(b64Decode(payload)); } catch (e) { return null; }
+  }
+  function firebaseConfigured() {
+    const f = cfg.firebaseConfig || {};
+    return !!cfg.firebaseEnabled && !!(f.apiKey && f.authDomain && f.projectId && f.appId);
+  }
+  function refreshAccountUI() {
+    const st = Store.state;
+    if (el.accountName) el.accountName.value = st.profile.name || '';
+    if (el.accountEmail) el.accountEmail.value = st.profile.email || '';
+    const ready = firebaseConfigured();
+    if (el.cloudBadge) el.cloudBadge.querySelector('span').textContent = ready ? 'FIREBASE READY' : 'LOCAL + SYNC CODE';
+    setStatus(el.cloudStatus, ready
+      ? 'Firebase cloud save is configured. Sign in with Google to sync this profile.'
+      : 'Cloud save is not configured in this build. Progress is saved on this device and can be moved with a Sync Code.', ready);
+    setStatus(el.syncStatus, 'Autosave is always on for this device.', true);
+  }
+  function saveProfile() {
+    const name = el.accountName ? el.accountName.value.trim() : '';
+    const email = el.accountEmail ? el.accountEmail.value.trim() : '';
+    Store.setProfile(name, email);
+    sound.click();
+    setStatus(el.cloudStatus, email
+      ? 'Profile saved for ' + email + '. Use a Sync Code to move progress to another phone.'
+      : 'Profile saved locally. Add an email or Sync Code to move progress.', true);
+    refreshTitle();
+  }
+  function copySyncCode() {
+    const code = makeSyncCode();
+    if (el.syncCode) el.syncCode.value = code;
+    copyText(code).then(function () {
+      setStatus(el.syncStatus, 'Sync code copied ✓ Paste it on another device to restore.', true);
+      sound.pop();
+    }).catch(function () {
+      setStatus(el.syncStatus, 'Sync code ready below — long-press to copy it manually.', true);
+    });
+  }
+  function restoreSyncCode() {
+    const raw = el.syncCode ? el.syncCode.value : '';
+    const data = parseSyncCode(raw);
+    if (!data) { sound.back(); setStatus(el.syncStatus, 'That sync code looks invalid. Paste the full URINIGHT1-… code.', false); return; }
+    if (!Store.importSave(data)) { sound.back(); setStatus(el.syncStatus, 'Could not restore that code.', false); return; }
+    sound.unlockJingle();
+    refreshTitle(); refreshCoins(); buildCosmetics(); buildShop();
+    setStatus(el.syncStatus, 'Progress restored ✓ Level ' + Store.state.currentLevel + ' · ' + fmtInt(coinsNow()) + ' coins.', true);
+    showToast('☁️ Progress restored from sync code!', 2200);
+  }
+
+  const FIREBASE_VERSION = '10.12.2';
+  function loadScriptOnce(src, onload, onerror) {
+    if (doc.querySelector('script[data-src="' + src + '"]')) { onload(); return; }
+    const s = doc.createElement('script');
+    s.src = src; s.async = true; s.setAttribute('data-src', src);
+    s.onload = onload; s.onerror = onerror;
+    doc.head.appendChild(s);
+  }
+  function loadFirebase(cb) {
+    if (root.firebase) { cb(null); return; }
+    const base = 'https://www.gstatic.com/firebasejs/' + FIREBASE_VERSION + '/';
+    loadScriptOnce(base + 'firebase-app-compat.js', function () {
+      loadScriptOnce(base + 'firebase-auth-compat.js', function () {
+        loadScriptOnce(base + 'firebase-firestore-compat.js', function () {
+          cb(root.firebase ? null : new Error('Firebase unavailable'));
+        }, function () { cb(new Error('Firebase unavailable')); });
+      }, function () { cb(new Error('Firebase unavailable')); });
+    }, function () { cb(new Error('Firebase unavailable')); });
+  }
+  function googleCloudSave() {
+    if (!firebaseConfigured()) {
+      sound.back();
+      setStatus(el.cloudStatus, 'Cloud save is not configured yet. Paste your Firebase keys in monetization-config.js, or use a Sync Code now.', false);
+      showToast('☁️ Cloud save not configured — use Sync Code', 2400);
+      return;
+    }
+    setStatus(el.cloudStatus, 'Connecting to Google…', false);
+    loadFirebase(function (err) {
+      if (err) { setStatus(el.cloudStatus, 'Could not load Firebase. Check your connection.', false); return; }
+      try {
+        if (!root.firebase.apps.length) root.firebase.initializeApp(cfg.firebaseConfig);
+        const provider = new root.firebase.auth.GoogleAuthProvider();
+        root.firebase.auth().signInWithPopup(provider).then(function (res) {
+          const uid = res.user.uid;
+          const db = root.firebase.firestore();
+          const ref = db.collection('saves').doc(uid);
+          return ref.get().then(function (snap) {
+            if (snap.exists && snap.data().save) {
+              Store.importSave(snap.data().save);
+              refreshTitle(); refreshCoins(); buildCosmetics(); buildShop();
+              setStatus(el.cloudStatus, 'Cloud save restored ✓ ' + (res.user.email || uid), true);
+              return 'restored';
+            }
+            return ref.set({ save: Store.exportSave(), updatedAt: root.firebase.firestore.FieldValue.serverTimestamp() })
+              .then(function () { setStatus(el.cloudStatus, 'Progress uploaded to your Google account ✓', true); return 'uploaded'; });
+          });
+        }).catch(function (e) {
+          setStatus(el.cloudStatus, 'Google sign-in was cancelled or unavailable. Local save is safe.', false);
+        });
+      } catch (e) {
+        setStatus(el.cloudStatus, 'Firebase is not ready. Check monetization-config.js.', false);
+      }
+    });
+  }
+
+  /* =========================================================
+     LEGAL / CONSENT
+     ========================================================= */
+  function maybeShowConsent() {
+    if (!el.consentBanner) return;
+    el.consentBanner.classList.toggle('is-hidden', !!Store.state.privacyAccepted);
+  }
+  function acceptPrivacy() {
+    Store.acceptPrivacy();
+    if (el.consentBanner) el.consentBanner.classList.add('is-hidden');
+    sound.click();
+    showToast('✓ Privacy & Terms accepted', 1400);
+  }
+
+  /* =========================================================
+     OVERLAY NAVIGATION (Shop / Account / Legal)
+     ========================================================= */
+  function overlayScreen(name) {
+    return name === 'shop' ? el.shopScreen : name === 'account' ? el.accountScreen : name === 'legal' ? el.legalScreen : null;
+  }
+  function openOverlay(name) {
+    const wasPause = state.modal === 'pause';
+    const playing = state.screen === 'game' && state.modal === null;
+    state.overlayReturn = wasPause || playing ? 'pause' : null;
+    if (wasPause) hideEl(el.pauseScreen);
+    else if (playing) { state.paused = true; state.acc = 0; cancelInputs(); }
+    state.modal = name;
+    if (name === 'shop') { buildShop(); showEl(el.shopScreen); }
+    else if (name === 'account') { refreshAccountUI(); showEl(el.accountScreen); }
+    else if (name === 'legal') showEl(el.legalScreen);
+    sound.click();
+  }
+  function closeOverlay(name) {
+    const scr = overlayScreen(name);
+    if (scr) hideEl(scr);
+    if (state.modal !== name) return;
+    if (state.overlayReturn === 'pause') { state.modal = 'pause'; showEl(el.pauseScreen); }
+    else {
+      state.modal = null;
+      if (state.screen === 'game' && !state.roundEnding) { state.paused = false; state.acc = 0; }
+    }
+    state.overlayReturn = null;
+    sound.back();
+  }
+
+  /* =========================================================
+     FREE BOOST (rewarded ad + 5s sponsor-tip fallback)
+     ========================================================= */
+  function boostReadyNow() {
+    const b = state.boost; if (!b || b.ready) return;
+    b.ready = true;
+    if (el.btnBoostClaim) el.btnBoostClaim.disabled = false;
+    if (el.boostCount) el.boostCount.textContent = 'READY';
+    if (el.boostFill) el.boostFill.style.width = '100%';
+    sound.starDing(0);
+  }
+  function tryRewardedAd(onReward) {
+    if (!cfg.adsEnabled) return false;
+    const mob = root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.AdMob;
+    if (mob && cfg.admobRewardedUnitId && typeof mob.showRewardVideoAd === 'function') {
+      try { mob.showRewardVideoAd({ adId: cfg.admobRewardedUnitId }).then(onReward, function () {}); return true; } catch (e) {}
+    }
+    if (typeof root.adBreak === 'function') {
+      try { root.adBreak({ type: 'reward', name: 'free-boost', adBreakDone: onReward }); return true; } catch (e) {}
+    }
+    return false;
+  }
+  function startBoost(context) {
+    if (state.boost) return;
+    state.boost = { context: context || 'pause', remaining: 5, total: 5, ready: false };
+    state.boostRetry = context === 'result';
+    if (el.btnBoostClaim) el.btnBoostClaim.disabled = true;
+    if (el.boostCount) el.boostCount.textContent = '5';
+    if (el.boostFill) el.boostFill.style.width = '0%';
+    if (el.boostTitle) el.boostTitle.textContent = state.boostRetry ? 'Boost + Retry' : 'Free Boost';
+    if (el.boostDesc) el.boostDesc.textContent = cfg.adsEnabled
+      ? 'A short sponsor message keeps Urinight Pro free. Your +30% stream boost is almost ready…'
+      : 'A short sponsor tip keeps Urinight Pro free. Your +30% stream boost is almost ready…';
+    showEl(el.boostScreen);
+    tryRewardedAd(boostReadyNow);
+  }
+  function updateBoost(dt) {
+    const b = state.boost; if (!b || b.ready) return;
+    b.remaining = Math.max(0, b.remaining - dt);
+    if (el.boostFill) el.boostFill.style.width = Math.round((1 - b.remaining / b.total) * 100) + '%';
+    if (el.boostCount) el.boostCount.textContent = String(Math.ceil(b.remaining));
+    if (b.remaining <= 0) boostReadyNow();
+  }
+  function closeBoost() {
+    hideEl(el.boostScreen);
+    state.boost = null; state.boostRetry = false;
+  }
+  function claimBoost() {
+    const b = state.boost;
+    if (!b || !b.ready) return;
+    const retry = state.boostRetry;
+    const resultId = state.result && state.result.id;
+    closeBoost();
+    sound.click();
+    if (retry) {
+      hideEl(el.resultScreen);
+      state.modal = null; state.roundEnding = false; state.endAt = 0; state.paused = false;
+      startLevel(resultId || state.levelId);
+      const eng = state.engine;
+      if (eng) eng.bladder = Math.min(eng.maxBladder || 100, eng.bladder + 30);
+      showToast('🎬 Boost applied: +30% stream on retry', 1800);
+    } else if (state.screen === 'game') {
+      if (state.modal === 'pause') closePause();
+      const eng = state.engine;
+      if (eng) eng.bladder = Math.min(eng.maxBladder || 100, eng.bladder + 30);
+      showToast('🎬 Boost applied: +30% stream', 1800);
+    }
+  }
+
+  /* =========================================================
+     ADS (hidden until real IDs are configured)
+     ========================================================= */
+  function initMonetization() {
+    const adsOn = !!cfg.adsEnabled && !!(cfg.adsensePublisherId && cfg.adsenseBannerSlotId);
+    if (!adsOn) {
+      hideEl(el.adBanner); hideEl(el.boostAdSlot);
+    } else {
+      loadScriptOnce('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(cfg.adsensePublisherId),
+        function () {
+          if (el.adBanner) {
+            el.adBanner.innerHTML = '<ins class="adsbygoogle" style="display:block" data-ad-client="' + cfg.adsensePublisherId +
+              '" data-ad-slot="' + cfg.adsenseBannerSlotId + '" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+            showEl(el.adBanner);
+            try { (root.adsbygoogle = root.adsbygoogle || []).push({}); } catch (e) {}
+          }
+        }, function () { hideEl(el.adBanner); });
+    }
+    const mob = root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.AdMob;
+    if (cfg.adsEnabled && mob && cfg.admobBannerUnitId && typeof mob.showBanner === 'function') {
+      try { mob.showBanner({ adId: cfg.admobBannerUnitId, position: 'TOP' }); } catch (e) {}
+    }
   }
 
   /* ---------- canvas fitting ---------- */
@@ -593,8 +862,12 @@
     el.resultPanel.classList.toggle('lose', !won);
     el.resultUnlock.classList.add('is-hidden'); el.resultUnlock.innerHTML = '';
     const stars = won ? computeStars(level, eng.spill) : 0;
-    let info = null;
-    if (won) info = Store.recordLevel(id, stars, { time: eng.time, spill: eng.spill });
+    let info = null, gift = null;
+    if (won) {
+      info = Store.recordLevel(id, stars, { time: eng.time, spill: eng.spill, spillLimit: level.spillLimit });
+      gift = Store.claimGift(id);
+      refreshCoins();
+    }
     const chapter = (level.chapter || '').toUpperCase();
     const maxLevel = Store.LEVEL_COUNT || UP.LEVEL_COUNT || UP.LEVELS.length;
     const isFinal = !!level.finalLevel || id === UP.FINAL_LEVEL_ID;
@@ -623,6 +896,8 @@
     const notes = [];
     if (won && info) {
       if (info.pointsAwarded) notes.push('+' + fmtInt(info.pointsAwarded) + ' Aim Points earned — ' + fmtInt(info.points) + ' total.');
+      if (info.coinsAwarded) notes.push('+' + fmtInt(info.coinsAwarded) + ' 🪙 Coins earned — ' + fmtInt(info.coins) + ' total.');
+      if (gift) notes.push('🎁 Gift Box (Level ' + gift.level + '): +' + fmtInt(gift.coins) + ' 🪙' + (gift.extra.length ? ' + ' + gift.extra.join(' + ') : '') + '!');
       if (info.firstClear && info.unlockedNext && id < maxLevel) notes.push('Level ' + info.unlockedNext + ' unlocked — ' + UP.getLevel(info.unlockedNext).name + '!');
       if (info.endlessJustUnlocked) notes.push('Endless Arcade unlocked! Find it on the title screen.');
       (info.newOutfits || []).forEach(function (o) { notes.push('New outfit unlocked: ' + o.name + '! Equip it from Outfits & Trails.'); });
@@ -641,6 +916,7 @@
       else html += actionBtn('title', 'BACK TO TITLE', 'i-home', 'btn-primary', true);
     } else {
       html += actionBtn('retry', 'RETRY LEVEL', 'i-restart', 'btn-primary', true);
+      html += actionBtn('boost', 'FREE BOOST · RETRY', 'i-film', 'btn-boost');
     }
     html += actionBtn('share', 'SHARE SCORE', 'i-share', 'btn-ghost');
     if (won) html += actionBtn('retry', 'REPLAY', 'i-restart', 'btn-ghost');
@@ -795,6 +1071,9 @@
     el.windChip.classList.remove('gust');
     el.aimBadge.classList.remove('dim');
     hideEl(el.resultScreen); hideEl(el.pauseScreen); hideEl(el.levelSelect); hideEl(el.titleScreen); hideEl(el.outfitsScreen);
+    hideEl(el.shopScreen); hideEl(el.accountScreen); hideEl(el.legalScreen); hideEl(el.boostScreen);
+    state.boost = null; state.boostRetry = false; state.overlayReturn = null;
+    if (el.boostScreen) el.btnBoostClaim.disabled = true;
     showEl(el.gameScreen);
     blurActive();
     state.screen = 'game'; state.modal = null;
@@ -832,7 +1111,7 @@
     id = clamp(id | 0, 1, maxLevel);
     const level = UP.getLevel(id);
     state.mode = 'campaign'; state.levelId = id; state.endless = null;
-    const engine = new UP.Engine(level, { seed: 1000 + id * 37 });
+    const engine = new UP.Engine(level, { seed: 1000 + id * 37, bladderMult: Store.hasShop('tank') ? 1.25 : 1 });
     const chapter = (level.chapter || 'CAMPAIGN').toUpperCase();
     beginRound(level, engine, {
       kicker: 'LEVEL', hudLevel: pad2(id), hudName: level.name, score: false,
@@ -843,8 +1122,8 @@
       pauseLabel: 'LEVEL ' + pad2(id) + ' · ' + level.name.toUpperCase(),
       hint: 'Drag to Aim • Release to Fire'
     });
-    Store.state.lastPlayed = id;
-    Store.save();
+    Store.setCurrentLevel(id);
+    refreshCoins();
   }
 
   function endlessTip(lvl) {
@@ -871,7 +1150,7 @@
   function startEndlessRound(round) {
     if (!state.endless) return;
     const level = UP.generateEndlessLevel(round, Math.random);
-    const engine = new UP.Engine(level, { seed: (Date.now() ^ (round * 7919)) >>> 0 });
+    const engine = new UP.Engine(level, { seed: (Date.now() ^ (round * 7919)) >>> 0, bladderMult: Store.hasShop('tank') ? 1.25 : 1 });
     state.endless.round = round;
     state.levelId = 'endless';
     const tip = endlessTip(level);
@@ -1006,7 +1285,7 @@
   /* ---------- title ---------- */
   function refreshTitle() {
     const st = Store.state;
-    const next = Store.nextLevelToPlay();
+    const next = st.currentLevel || Store.nextLevelToPlay();
     const cleared = Store.clearedCount(), stars = Store.totalStars();
     const all = Store.allCleared();
     if (el.playLabel) el.playLabel.textContent = 'PLAY · LEVEL ' + pad2(next);
@@ -1014,21 +1293,26 @@
     if (el.statCleared) el.statCleared.textContent = cleared + '/' + Store.LEVEL_COUNT;
     if (el.statStars) el.statStars.textContent = stars + '/' + Store.TOTAL_STARS;
     if (el.statPoints) el.statPoints.textContent = fmtInt(st.points || 0);
+    if (el.statCoins) el.statCoins.textContent = fmtInt(st.coins || 0);
     if (el.statEndless) el.statEndless.textContent = fmtInt(st.endlessBest);
     if (el.levelsSub) el.levelsSub.textContent = '1–' + Store.LEVEL_COUNT;
     if (el.outfitsSub) el.outfitsSub.textContent = 'Style Amit · ' + fmtInt(st.points || 0) + ' pts';
+    if (el.shopSub) el.shopSub.textContent = '🪙 ' + fmtInt(st.coins || 0) + ' coins';
     const unlocked = !!st.endlessUnlocked;
     el.btnEndless.classList.toggle('is-locked', !unlocked);
     el.btnEndless.setAttribute('aria-disabled', unlocked ? 'false' : 'true');
     el.endlessSub.textContent = unlocked
       ? (st.endlessBest > 0 ? 'Best · ' + fmtInt(st.endlessBest) + ' pts' : 'All the chaos you can handle')
       : 'Clear Level 3 to unlock';
+    maybeShowConsent();
   }
 
   function goTitle() {
     cancelInputs();
     clearResultTimers();
     hideEl(el.gameScreen); hideEl(el.levelSelect); hideEl(el.pauseScreen); hideEl(el.resultScreen); hideEl(el.outfitsScreen);
+    hideEl(el.shopScreen); hideEl(el.accountScreen); hideEl(el.legalScreen); hideEl(el.boostScreen);
+    state.boost = null; state.boostRetry = false; state.overlayReturn = null;
     showEl(el.titleScreen);
     blurActive();
     state.screen = 'title'; state.modal = null; state.paused = false; state.roundEnding = false; state.endAt = 0;
@@ -1044,7 +1328,9 @@
   }
 
   function startFromPlay() {
-    const next = Store.nextLevelToPlay();
+    const st = Store.state;
+    const resume = st.currentLevel || st.lastPlayed || 1;
+    const next = (resume >= 1 && resume <= st.unlocked) ? resume : Store.nextLevelToPlay();
     sound.start();
     startLevel(next);
   }
@@ -1057,7 +1343,7 @@
   function updateHud(dt) {
     const eng = state.engine; if (!eng) return;
     const lvl = eng.level, fx = state.fx;
-    const max = lvl.bladderMax || W.BLADDER_MAX;
+    const max = eng.maxBladder || lvl.bladderMax || W.BLADDER_MAX;
     if (state.bannerHideAt && state.fxTime >= state.bannerHideAt) { state.bannerHideAt = 0; el.levelBanner.classList.remove('show'); }
     if (state.hintHideAt && state.fxTime >= state.hintHideAt) { state.hintHideAt = 0; el.hintPill.classList.add('gone'); }
 
@@ -1132,6 +1418,7 @@
     // interaction states
     const cursorFiring = eng.phase === 'firing' || eng.phase === 'finishing' || state.roundEnding;
     setIfChanged('curFire', cursorFiring, function (v) { el.canvas.classList.toggle('is-firing', v); });
+    setIfChanged('coins', coinsNow(), function (v) { if (el.hudCoins) el.hudCoins.textContent = fmtInt(v); });
     if (state.endless) setIfChanged('score', state.endless.score, function (v) { el.hudScore.textContent = fmtInt(v); });
 
     // live sound loops
@@ -1186,7 +1473,7 @@
     A.drawWindArrows(ctx, engine, t, theme);
     A.drawVignette(ctx, theme, opts.ext);
     if (opts.preview !== false && (engine.phase === 'aiming' || engine.phase === 'firing')) {
-      A.drawPreview(ctx, engine, t);
+      A.drawPreview(ctx, engine, t, { laser: Store.hasShop('laser') });
     }
     A.drawParticles(ctx, fx.particles);
     ctx.restore();
@@ -1324,6 +1611,8 @@
       showEndlessFinalResult('banked', null);
     } else if (action === 'endless-again') {
       sound.start(); startEndless();
+    } else if (action === 'boost') {
+      startBoost('result');
     }
   }
 
@@ -1337,6 +1626,8 @@
     if (state.screen === 'title') {
       if (k === 'Escape' && state.modal === 'levels') { e.preventDefault(); sound.back(); closeLevels(); return; }
       if (k === 'Escape' && state.modal === 'outfits') { e.preventDefault(); sound.back(); closeOutfits(); return; }
+      if (k === 'Escape' && (state.modal === 'shop' || state.modal === 'account' || state.modal === 'legal')) { e.preventDefault(); closeOverlay(state.modal); return; }
+      if (k === 'Escape' && state.boost) { e.preventDefault(); closeBoost(); return; }
       if ((k === 'Enter' || k === ' ' || k === 'Spacebar') && !state.modal) {
         const ae = doc.activeElement;
         if (!ae || ae.tagName !== 'BUTTON') { e.preventDefault(); unlockAudio(); startFromPlay(); }
@@ -1386,18 +1677,22 @@
     }
   }
   function handleEscape() {
-    if (state.modal === 'pause') { sound.back(); closePause(); }
+    if (state.boost) { sound.back(); closeBoost(); }
+    else if (state.modal === 'pause') { sound.back(); closePause(); }
     else if (state.modal === 'levels') { sound.back(); closeLevels(); }
     else if (state.modal === 'outfits') { sound.back(); closeOutfits(); }
+    else if (state.modal === 'shop' || state.modal === 'account' || state.modal === 'legal') { closeOverlay(state.modal); }
     else if (state.modal === null) { sound.click(); openPause(); }
   }
 
   /* Android hardware Back button (called from MainActivity). Returns a synchronous
      string: 'handled' when an overlay/level consumed the press, 'exit' on the title. */
   function handleBack() {
+    if (state.boost) { sound.back(); closeBoost(); return 'handled'; }
     if (state.modal === 'pause') { sound.back(); closePause(); return 'handled'; }
     if (state.modal === 'levels') { sound.back(); closeLevels(); return 'handled'; }
     if (state.modal === 'outfits') { sound.back(); closeOutfits(); return 'handled'; }
+    if (state.modal === 'shop' || state.modal === 'account' || state.modal === 'legal') { closeOverlay(state.modal); return 'handled'; }
     if (state.screen === 'game') {
       if (state.modal === 'result') { sound.back(); goTitle(); return 'handled'; }
       if (state.modal === null) { sound.click(); openPause(); return 'handled'; }
@@ -1434,7 +1729,30 @@
         showToast((kind === 'outfit' ? 'Outfit equipped: ' : 'Stream trail equipped: ') + (item ? item.name : id), 1500);
       }
     });
-    if (el.updateBanner) el.updateBanner.addEventListener('click', function () { openUpdateUrl(); });
+    if (el.btnShop) el.btnShop.addEventListener('click', function () { unlockAudio(); sound.click(); openOverlay('shop'); });
+    if (el.btnShopBack) el.btnShopBack.addEventListener('click', function () { closeOverlay('shop'); });
+    if (el.shopList) el.shopList.addEventListener('click', function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest('[data-buy]') : null;
+      if (!btn || btn.disabled) return;
+      unlockAudio();
+      buyShopItem(btn.getAttribute('data-buy'));
+    });
+    if (el.btnShopUpi) el.btnShopUpi.addEventListener('click', shopUpiPay);
+    if (el.btnAccount) el.btnAccount.addEventListener('click', function () { unlockAudio(); sound.click(); openOverlay('account'); });
+    if (el.btnAccountBack) el.btnAccountBack.addEventListener('click', function () { closeOverlay('account'); });
+    if (el.btnProfileSave) el.btnProfileSave.addEventListener('click', saveProfile);
+    if (el.btnGoogleSave) el.btnGoogleSave.addEventListener('click', googleCloudSave);
+    if (el.btnExportSave) el.btnExportSave.addEventListener('click', copySyncCode);
+    if (el.btnImportSave) el.btnImportSave.addEventListener('click', restoreSyncCode);
+    [el.btnLegalTitle, el.btnLegalPause, el.btnConsentPolicy].forEach(function (b) {
+      if (b) b.addEventListener('click', function () { unlockAudio(); openOverlay('legal'); });
+    });
+    if (el.btnLegalBack) el.btnLegalBack.addEventListener('click', function () { closeOverlay('legal'); });
+    if (el.btnLegalAccept) el.btnLegalAccept.addEventListener('click', function () { acceptPrivacy(); closeOverlay('legal'); });
+    if (el.btnConsentAccept) el.btnConsentAccept.addEventListener('click', acceptPrivacy);
+    if (el.btnBoost) el.btnBoost.addEventListener('click', function () { unlockAudio(); startBoost('pause'); });
+    if (el.btnBoostClaim) el.btnBoostClaim.addEventListener('click', claimBoost);
+    if (el.btnBoostClose) el.btnBoostClose.addEventListener('click', closeBoost);
     if (el.btnReels) el.btnReels.addEventListener('click', function () { unlockAudio(); sound.click(); toggleReels(); });
     el.btnEndless.addEventListener('click', function () {
       unlockAudio();
@@ -1521,6 +1839,7 @@
     if (!(dt > 0)) dt = 0.016;
     if (dt > 0.1) dt = 0.1;
     state.fxTime += dt;
+    updateBoost(dt);
     if (state.screen === 'title') {
       updateAttract(dt);
       renderAttract();
@@ -1554,13 +1873,16 @@
     applyMuteUI();
     applyReelsUI();
     refreshTitle();
+    refreshCoins();
+    initMonetization();
+    maybeShowConsent();
     hideEl(el.gameScreen); hideEl(el.levelSelect); hideEl(el.pauseScreen); hideEl(el.resultScreen); hideEl(el.outfitsScreen);
+    hideEl(el.shopScreen); hideEl(el.accountScreen); hideEl(el.legalScreen); hideEl(el.boostScreen);
     showEl(el.titleScreen);
     state.screen = 'title'; state.modal = null;
     state.fx = makeFx();
     bindEvents();
     initAttract();
-    checkForUpdate();
     root.requestAnimationFrame(function () { fitHero(); });
     root.requestAnimationFrame(frame);
   }
@@ -1573,8 +1895,11 @@
     handleBack: handleBack,
     openOutfits: openOutfits, closeOutfits: closeOutfits, buildCosmetics: buildCosmetics,
     toggleReels: toggleReels, applyReelsUI: applyReelsUI,
-    checkForUpdate: checkForUpdate, showUpdateBanner: showUpdateBanner, openUpdateUrl: openUpdateUrl,
-    isNewerVersion: isNewerVersion
+    openOverlay: openOverlay, closeOverlay: closeOverlay, buildShop: buildShop, buyShopItem: buyShopItem,
+    refreshCoins: refreshCoins, refreshAccountUI: refreshAccountUI, saveProfile: saveProfile,
+    makeSyncCode: makeSyncCode, parseSyncCode: parseSyncCode, copySyncCode: copySyncCode, restoreSyncCode: restoreSyncCode,
+    googleCloudSave: googleCloudSave, startBoost: startBoost, updateBoost: updateBoost, claimBoost: claimBoost,
+    closeBoost: closeBoost, acceptPrivacy: acceptPrivacy, initMonetization: initMonetization
   };
 
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot);

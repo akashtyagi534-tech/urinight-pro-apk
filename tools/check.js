@@ -37,9 +37,12 @@ eq(UP.LEVELS.length, 40, '40 campaign levels');
 eq(UP.LEVEL_COUNT, UP.LEVELS.length, 'dynamic LEVEL_COUNT matches LEVELS.length');
 eq(UP.FINAL_LEVEL_ID, UP.LEVEL_COUNT, 'FINAL_LEVEL_ID is the last level');
 eq(UP.TOTAL_STARS, UP.LEVEL_COUNT * 3, 'TOTAL_STARS scales with level count');
-eq(UP.APP_VERSION, '1.2.0', 'APP_VERSION is 1.2.0');
+eq(UP.APP_VERSION, '1.3.0', 'APP_VERSION is 1.3.0');
 ok(UP.APP_EDITION.indexOf('Amit') >= 0, 'edition is Amit Edition');
-ok(/repos\/[^/]+\/[^/]+\/releases\/latest$/.test(UP.UPDATE_API), 'update API points at latest release');
+ok(!UP.UPDATE_API && !UP.RELEASE_PAGE, 'no in-app update endpoint in config');
+ok(UP.DEVELOPER_EMAIL === 'akashtyagioffice@gmail.com' && UP.DEVELOPER_NAME === 'Akash Tyagi', 'developer contact details set for store listings');
+ok(Array.isArray(UP.SHOP_ITEMS) && UP.SHOP_ITEMS.length === 4, '4 Pro Shop items defined');
+ok(['laser', 'tank', 'skins', 'vip'].every(function (id) { return UP.SHOP_ITEMS.some(function (it) { return it.id === id; }); }), 'shop has laser, tank, skins and VIP');
 ok(Array.isArray(UP.OUTFITS) && UP.OUTFITS.length >= 3, 'outfits defined');
 ok(UP.OUTFITS.some(function (o) { return o.cost === 8000; }) && UP.OUTFITS.some(function (o) { return o.cost === 20000; }), 'golden outfit at 8000 and astronaut at 20000');
 ok(Array.isArray(UP.TRAILS) && UP.TRAILS.length >= 3, 'trails defined');
@@ -310,7 +313,7 @@ Store.reset();
 
 /* 7. static HTML/asset wiring */
 const html = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8');
-['css/styles.css', 'js/config.js', 'js/storage.js', 'js/engine.js', 'js/audio.js', 'js/art-common.js', 'js/art-props.js', 'js/art-character.js', 'js/game.js'].forEach(function (asset) {
+['css/styles.css', 'monetization-config.js', 'privacy.html', 'js/config.js', 'js/storage.js', 'js/engine.js', 'js/audio.js', 'js/art-common.js', 'js/art-props.js', 'js/art-character.js', 'js/game.js'].forEach(function (asset) {
   ok(html.indexOf(asset) >= 0, 'index.html references ' + asset);
   ok(fs.existsSync(path.join(WEB, asset)), asset + ' exists');
 });
@@ -320,7 +323,7 @@ ok(!/url\(\s*['"]?https?:/i.test(css), 'styles.css has no remote urls');
 const game = fs.readFileSync(path.join(WEB, 'js/game.js'), 'utf8');
 const engineSrc = fs.readFileSync(path.join(WEB, 'js/engine.js'), 'utf8');
 ok(!/TODO|FIXME|placeholder/i.test(game), 'game.js has no TODO/placeholder leftovers');
-['gameScreen', 'titleScreen', 'levelSelect', 'pauseScreen', 'resultScreen', 'gameCanvas', 'heroCanvas', 'resultActions', 'globalToast', 'updateBanner', 'btnOutfits', 'outfitsScreen', 'outfitList', 'trailList', 'btnReels', 'editionBadge', 'statPoints'].forEach(function (id) {
+['gameScreen', 'titleScreen', 'levelSelect', 'pauseScreen', 'resultScreen', 'gameCanvas', 'heroCanvas', 'resultActions', 'globalToast', 'coinChip', 'btnShop', 'shopScreen', 'accountScreen', 'legalScreen', 'consentBanner', 'boostScreen', 'btnOutfits', 'outfitsScreen', 'outfitList', 'trailList', 'btnReels', 'editionBadge', 'statPoints'].forEach(function (id) {
   ok(html.indexOf('id="' + id + '"') >= 0, 'index.html has #' + id);
 });
 ok(html.indexOf('AMIT EDITION') >= 0, 'index.html carries the AMIT EDITION branding');
@@ -328,7 +331,8 @@ ok(html.indexOf('1–40') >= 0, 'index.html level select advertises 1–40');
 ok(html.indexOf('0 / 120') >= 0, 'index.html star total defaults to 0 / 120');
 ok(!/id === 18|id < 18|<= 18|clamp\([^)]*18\)|cleared \+ '\/18'|\/54/.test(game), 'game.js has no hardcoded 18-level / 54-star caps');
 ok(/Store\.LEVEL_COUNT/.test(game) && /Store\.TOTAL_STARS/.test(game), 'game.js reads dynamic level count and star total from Store');
-ok(/checkForUpdate/.test(game) && /UPDATE_API/.test(game) && /\.apk/.test(game), 'game.js wires update check + APK link');
+ok(!/checkForUpdate|UPDATE_API|RELEASE_PAGE|updateBanner/.test(game), 'game.js has no in-app APK updater');
+ok(!/update-banner/.test(css), 'no update banner styles remain');
 ok(/AUTO_BURST/.test(engineSrc) && /autoStopAt/.test(engineSrc) && /fireStop/.test(engineSrc), 'release-to-fire uses finite automatic bursts');
 ok(!/\b18\b/.test(fs.readFileSync(path.join(WEB, 'js/storage.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')), 'storage.js has no hardcoded 18 cap');
 const artChar = fs.readFileSync(path.join(WEB, 'js/art-character.js'), 'utf8');
@@ -340,7 +344,7 @@ const artChar = fs.readFileSync(path.join(WEB, 'js/art-character.js'), 'utf8');
 });
 const artProps = fs.readFileSync(path.join(WEB, 'js/art-props.js'), 'utf8');
 ok(/neon/.test(artProps) && /fire/.test(artProps), 'art-props.js supports neon + fire stream trails');
-ok(/reels-mode/.test(css) && /update-banner/.test(css) && /cosmetic-card/.test(css), 'styles.css has reels mode, update banner and outfit cards');
+ok(/reels-mode/.test(css) && /cosmetic-card/.test(css) && /shop-card/.test(css) && /consent-banner/.test(css), 'styles.css has reels mode, outfit/shop cards and consent banner');
 const artCommon = fs.readFileSync(path.join(WEB, 'js/art-common.js'), 'utf8');
 /* 8. full-screen edge-to-edge layout, drag-release firing, short aim arrow, update banner copy */
 ok(!/id="fireBtn"/.test(html) && !/\.fire-btn\b/.test(css) && !/HOLD FIRE/.test(html) && !/el\.fireBtn/.test(game), 'legacy HOLD FIRE button fully removed');
@@ -354,13 +358,37 @@ const upMatch = game.match(/function onCanvasUp\(e\) \{[\s\S]*?\n  \}/);
 ok(!!upMatch && /startFiring\('auto'\)/.test(upMatch[0]) && /e\.type === 'pointerup'/.test(upMatch[0]), 'onCanvasUp auto-fires on pointer release');
 ok(!/Hold FIRE|hoot FIRE/.test(game) && !/Hold FIRE|hoot FIRE/.test(html), 'no stale hold-FIRE copy remains');
 ok(/Drag to Aim • Release to Fire/.test(game) && /id="hintPill">Drag to Aim • Release to Fire</.test(html), 'drag-release hint copy present');
-ok(/Only the first ~25% of the launch arc/.test(artProps) && /dotCount = 6/.test(artProps) && /#ff6b3d/.test(artProps) && !/outcome reticle/.test(artProps), 'short 6-dot orange aim arrow replaces the full trajectory');
+ok(/Only the first ~25% of the launch arc/.test(artProps) && /dotCount = opts.laser \? 8 : 6/.test(artProps) && /#ff6b3d/.test(artProps) && !/outcome reticle/.test(artProps), 'short orange aim arrow replaces the full trajectory (8 dots with Laser Sight)');
 ok(/AIM HIGH!/.test(artCommon) && /soap dispenser/.test(artCommon) && /curtain/i.test(artCommon) && /towel/i.test(artCommon), 'cartoon bathroom dressing: poster, soap, curtains, towel');
-ok(html.indexOf('🚀 NEW UPDATE AVAILABLE! Tap to Download APK') >= 0, 'update banner has exact tap-to-download copy');
 ok(/A\.getBackdrop = function \(themeName, ext\)/.test(artCommon) && /function drawBackdrop\(ctx, T, theme, bounds\)/.test(artCommon), 'backdrop renders beyond the 1600x900 arena');
 ok(/A\.drawVignette = function \(ctx, themeName, ext\)/.test(artProps), 'vignette accepts extended bounds');
 ok(html.indexOf('id="levelPager"') >= 0 && /LEVELS_PER_PAGE/.test(game), 'level select is paginated and scales to any level count');
 ok(/\.level-card\.is-offpage\s*\{\s*display:\s*none/.test(css), 'off-page level cards hidden');
+
+/* 9. publish-ready compliance: config slots, legal pages, store manifest */
+(function () {
+  const monoRaw = fs.readFileSync(path.join(WEB, 'monetization-config.js'), 'utf8');
+  ['adsEnabled', 'adsensePublisherId', 'admobRewardedUnitId', 'upiId', 'firebaseEnabled', 'firebaseConfig'].forEach(function (tok) {
+    ok(monoRaw.indexOf(tok) >= 0, 'monetization-config.js has ' + tok);
+  });
+  ok(/adsEnabled:\s*false/.test(monoRaw) && /firebaseEnabled:\s*false/.test(monoRaw), 'ads and firebase default to disabled');
+  ok(html.indexOf('monetization-config.js') >= 0 && html.indexOf('monetization-config.js') < html.indexOf('js/config.js'), 'monetization config loads before the game');
+  const privacy = fs.readFileSync(path.join(WEB, 'privacy.html'), 'utf8');
+  ok(privacy.indexOf('Akash Tyagi') >= 0 && privacy.indexOf('akashtyagioffice@gmail.com') >= 0, 'privacy.html has developer details');
+  ok(/localStorage/.test(privacy) && /AdSense|AdMob/.test(privacy) && /13\+/.test(privacy), 'privacy.html covers storage, ads and 13+ rating');
+  const store = fs.readFileSync(path.join(WEB, 'js/storage.js'), 'utf8');
+  ['coins', 'shop', 'gifts', 'currentLevel', 'privacyAccepted', 'exportSave', 'importSave'].forEach(function (tok) {
+    ok(store.indexOf(tok) >= 0, 'storage.js persists ' + tok);
+  });
+  const vars = fs.readFileSync(path.join(ROOT, 'android/variables.gradle'), 'utf8');
+  ok(/targetSdkVersion\s*=\s*36/.test(vars), 'Android targetSdkVersion is 36');
+  const manifest = fs.readFileSync(path.join(ROOT, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+  ok(manifest.indexOf('REQUEST_INSTALL_PACKAGES') < 0, 'manifest does not request REQUEST_INSTALL_PACKAGES');
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  eq(pkg.version, '1.3.0', 'package.json version is 1.3.0');
+  const gradle = fs.readFileSync(path.join(ROOT, 'android/app/build.gradle'), 'utf8');
+  ok(/versionCode 4/.test(gradle) && /versionName "1.3"/.test(gradle), 'Android versionCode 4 / versionName 1.3');
+})();
 
 console.log('Checks: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

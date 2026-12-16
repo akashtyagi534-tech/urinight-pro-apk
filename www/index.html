@@ -38,6 +38,13 @@
       <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 2.5c2.1 4 6.4 7.6 6.4 12.6a6.4 6.4 0 0 1-12.8 0c0-2.5 1.2-4.5 2.6-6.2.4 1.6 1.2 2.5 2.1 3 .1-3.6 1-7 1.7-9.4z" fill="currentColor"/></symbol>
       <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="6" width="12.4" height="12" rx="3"/><path d="M15.2 10.6l5.4-3v8.8l-5.4-3z" fill="currentColor"/><circle cx="7.4" cy="10.2" r="1.6" fill="currentColor" stroke="none"/></symbol>
       <symbol id="i-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l4.2 3.2L12 5l4.8 6.7L21 8.5l-1.7 9.2H4.7L3 8.5z" fill="currentColor"/><path d="M6.2 20.2h11.6"/></symbol>
+      <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#7a4b00" stroke-width="1.6" opacity=".55"/><path d="M12 7.2v9.6M14.6 9.2c-.5-.7-1.4-1.1-2.6-1.1-1.5 0-2.5.8-2.5 1.9 0 2.7 5.2 1.3 5.2 4.1 0 1.2-1.1 2-2.7 2-1.3 0-2.3-.5-2.8-1.3" fill="none" stroke="#7a4b00" stroke-width="1.7" stroke-linecap="round"/></symbol>
+      <symbol id="i-shop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h16l-1.2 11a1.8 1.8 0 0 1-1.8 1.6H7a1.8 1.8 0 0 1-1.8-1.6L4 8.5z"/><path d="M8.5 8.5V6.8a3.5 3.5 0 0 1 7 0v1.7"/><circle cx="9" cy="13" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.2a7.5 7.5 0 0 1 15 0"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l7.5 3v6.1c0 4.6-3.1 7.7-7.5 9.3-4.4-1.6-7.5-4.7-7.5-9.3V5.8l7.5-3z"/><path d="M8.8 12l2.3 2.3 4.2-4.6"/></symbol>
+      <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M3.5 12.8h17M12 9v11.5"/><path d="M12 9c-1.6 0-4.8-.6-4.8-2.8A2.2 2.2 0 0 1 9.4 4C11.4 4 12 7.2 12 9zm0 0c1.6 0 4.8-.6 4.8-2.8A2.2 2.2 0 0 0 14.6 4C12.6 4 12 7.2 12 9z"/></symbol>
+      <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="5.5" width="18.4" height="13" rx="2.5"/><path d="M7 5.5v13M17 5.5v13M2.8 9.5h4.2M2.8 14.5h4.2M17 9.5h4.2M17 14.5h4.2"/></symbol>
+      <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5a4.5 4.5 0 0 1-.8-8.9A6 6 0 0 1 17.8 8a5.2 5.2 0 0 1 .7 10.5H7z"/><path d="M12 11.5v6M9.5 14l2.5-2.5 2.5 2.5"/></symbol>
     </defs>
   </svg>
 
@@ -69,6 +76,10 @@
           <div class="score-chip is-hidden" id="scoreChip">
             <small>SCORE</small>
             <b id="hudScore">0</b>
+          </div>
+          <div class="coin-chip" id="coinChip">
+            <svg class="coin-icon"><use href="#i-coin"></use></svg>
+            <b id="hudCoins">0</b>
           </div>
           <div class="aim-badge" id="aimBadge">
             <span class="aim-dot" id="aimDot"></span>
@@ -108,6 +119,7 @@
           <button class="hud-btn reels-btn" id="btnReels" type="button" title="Clean Reels Mode (C)" aria-label="Toggle Clean Reels Mode" aria-pressed="false"><svg><use href="#i-video"></use></svg><span class="reels-dot" aria-hidden="true"></span></button>
           <button class="hud-btn" id="btnRestart" type="button" title="Restart level (R)" aria-label="Restart level"><svg><use href="#i-restart"></use></svg></button>
           <button class="hud-btn sound-btn" id="btnMuteHud" type="button" title="Mute (M)" aria-label="Mute sound"><svg><use href="#i-sound"></use></svg></button>
+          <button class="hud-btn" id="btnAccount" type="button" title="Save Progress" aria-label="Save progress and cloud sync"><svg><use href="#i-user"></use></svg></button>
           <button class="hud-btn" id="btnHome" type="button" title="Pause (Esc)" aria-label="Pause and open menu"><svg><use href="#i-pause"></use></svg></button>
         </div>
       </header>
@@ -146,10 +158,6 @@
 
       <div class="title-wrap">
         <div class="hero-copy">
-          <button class="update-banner is-hidden" id="updateBanner" type="button" aria-label="🚀 NEW UPDATE AVAILABLE! Tap to Download APK">
-            <span class="update-icon">🚀</span> <span class="update-copy"><strong>NEW UPDATE AVAILABLE!</strong> <small>Tap to Download APK</small></span>
-            <span class="update-cta">DOWNLOAD<svg><use href="#i-next"></use></svg></span>
-          </button>
           <div class="eyebrow"><span class="eyebrow-dot"></span>AMIT EDITION<span class="eyebrow-sep">•</span>40 WILD LEVELS<span class="eyebrow-sep">•</span>ENDLESS ARCADE</div>
           <h1 class="logo" aria-label="Urinight Pro">
             <span class="logo-uri">URI</span><span class="logo-night">NIGHT</span><span class="logo-pro">PRO</span>
@@ -164,10 +172,14 @@
               <span class="btn-play-copy"><small id="playKicker">START YOUR RUN</small><strong id="playLabel">PLAY · LEVEL 01</strong></span>
               <svg class="btn-arrow"><use href="#i-next"></use></svg>
             </button>
-            <div class="menu-row three">
+            <div class="menu-row four">
               <button class="btn btn-secondary" id="btnLevels" type="button">
                 <svg><use href="#i-levels"></use></svg>
                 <span class="btn-stack"><strong>LEVELS</strong><small id="levelsSub">1–40</small></span>
+              </button>
+              <button class="btn btn-secondary" id="btnShop" type="button">
+                <svg><use href="#i-shop"></use></svg>
+                <span class="btn-stack"><strong>SHOP</strong><small id="shopSub">🪙 0 coins</small></span>
               </button>
               <button class="btn btn-secondary" id="btnOutfits" type="button">
                 <svg><use href="#i-crown"></use></svg>
@@ -184,6 +196,7 @@
             <div class="t-stat"><span class="t-stat-icon teal"><svg><use href="#i-check"></use></svg></span><div><b id="statCleared">0/40</b><small>LEVELS CLEARED</small></div></div>
             <div class="t-stat"><span class="t-stat-icon gold"><svg><use href="#i-star"></use></svg></span><div><b id="statStars">0/120</b><small>STARS EARNED</small></div></div>
             <div class="t-stat"><span class="t-stat-icon violet"><svg><use href="#i-crown"></use></svg></span><div><b id="statPoints">0</b><small>AIM POINTS</small></div></div>
+            <div class="t-stat"><span class="t-stat-icon gold"><svg><use href="#i-coin"></use></svg></span><div><b id="statCoins">0</b><small>COINS</small></div></div>
             <div class="t-stat"><span class="t-stat-icon coral"><svg><use href="#i-trophy"></use></svg></span><div><b id="statEndless">0</b><small>ENDLESS BEST</small></div></div>
           </div>
         </div>
@@ -205,8 +218,12 @@
         </div>
       </div>
 
+      <div class="ad-slot is-hidden" id="adBanner" aria-hidden="true"></div>
+
       <footer class="title-footer">
-        <span><kbd>DRAG</kbd> aim</span><span><kbd>RELEASE</kbd> fire</span><span><kbd>SPACE</kbd> fire</span><span><kbd>R</kbd> restart</span><span><kbd>M</kbd> mute</span><span class="footer-note">Auto-update ready · Saves automatically</span>
+        <span><kbd>DRAG</kbd> aim</span><span><kbd>RELEASE</kbd> fire</span><span><kbd>SPACE</kbd> fire</span><span><kbd>R</kbd> restart</span><span><kbd>M</kbd> mute</span>
+        <button class="footer-link" id="btnLegalTitle" type="button"><svg><use href="#i-shield"></use></svg>Privacy &amp; Terms</button>
+        <span class="footer-note">Progress saves automatically</span>
       </footer>
     </section>
 
@@ -279,6 +296,10 @@
           <button class="btn btn-secondary" id="btnPauseLevels" type="button"><svg><use href="#i-levels"></use></svg>LEVELS</button>
           <button class="btn btn-ghost" id="btnPauseTitle" type="button"><svg><use href="#i-home"></use></svg>TITLE</button>
         </div>
+        <div class="pause-extra">
+          <button class="btn btn-boost" id="btnBoost" type="button"><svg><use href="#i-film"></use></svg>Free Boost<small>+30% Stream</small></button>
+          <button class="btn btn-ghost" id="btnLegalPause" type="button"><svg><use href="#i-shield"></use></svg>Privacy &amp; Terms</button>
+        </div>
         <div class="pause-foot">Press <kbd>Esc</kbd> to resume · <kbd>R</kbd> to restart · <kbd>M</kbd> to mute</div>
       </div>
     </section>
@@ -306,6 +327,117 @@
       </div>
     </section>
 
+    <!-- ============ PRO SHOP ============ -->
+    <section id="shopScreen" class="screen modal-screen is-hidden" aria-hidden="true" aria-label="Pro Shop">
+      <div class="modal-panel shop-panel">
+        <div class="panel-head">
+          <button class="round-btn" id="btnShopBack" type="button" aria-label="Back to title"><svg><use href="#i-back"></use></svg></button>
+          <div class="panel-title">
+            <span class="eyebrow small"><span class="eyebrow-dot"></span>SPEND YOUR LOOT</span>
+            <h2>PRO SHOP</h2>
+          </div>
+          <div class="points-total coin-total"><span class="points-total-icon"><svg><use href="#i-coin"></use></svg></span><b id="shopCoins">0</b><small>COINS</small></div>
+        </div>
+        <p class="outfits-hint">Earn 🪙 Coins by clearing levels, earning stars, keeping spills low and opening a Gift Box every 5 levels. Purchases save instantly on this device.</p>
+        <div class="shop-grid" id="shopList"></div>
+        <div class="shop-upi is-hidden" id="shopUpi">
+          <span>UPI payments go to <b id="shopUpiId"></b> (<span id="shopUpiPrice">₹49</span> VIP). Honor-based until a payment server is added.</span>
+          <button class="btn btn-secondary" id="btnShopUpi" type="button">Pay with UPI</button>
+        </div>
+        <div class="panel-foot">
+          <span><svg><use href="#i-gift"></use></svg> Gift Box every 5 levels: bonus coins + milestone skins.</span>
+          <span class="panel-foot-tip" id="shopFootCoins">🪙 0 coins saved</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SAVE PROGRESS / CLOUD ============ -->
+    <section id="accountScreen" class="screen modal-screen is-hidden" aria-hidden="true" aria-label="Save progress and cloud sync">
+      <div class="modal-panel account-panel">
+        <div class="panel-head">
+          <button class="round-btn" id="btnAccountBack" type="button" aria-label="Close"><svg><use href="#i-back"></use></svg></button>
+          <div class="panel-title">
+            <span class="eyebrow small"><span class="eyebrow-dot"></span>NEVER LOSE A STAGE</span>
+            <h2>SAVE PROGRESS</h2>
+          </div>
+          <div class="cloud-badge" id="cloudBadge"><svg><use href="#i-cloud"></use></svg><span>LOCAL + SYNC CODE</span></div>
+        </div>
+        <div class="account-grid">
+          <div class="account-card">
+            <h3>👤 Player Profile</h3>
+            <label class="field-label" for="accountName">Name</label>
+            <input class="field-input" id="accountName" maxlength="40" placeholder="Your name" autocomplete="name" />
+            <label class="field-label" for="accountEmail">Email / Sync ID</label>
+            <input class="field-input" id="accountEmail" maxlength="80" placeholder="you@example.com" inputmode="email" autocomplete="email" />
+            <button class="btn btn-primary btn-block" id="btnProfileSave" type="button"><svg><use href="#i-check"></use></svg>Save Profile</button>
+            <button class="btn btn-secondary btn-block" id="btnGoogleSave" type="button"><svg><use href="#i-cloud"></use></svg>Continue with Google</button>
+            <p class="account-status" id="cloudStatus">Cloud save is not configured in this build. Progress is saved on this device and can be moved with a Sync Code.</p>
+          </div>
+          <div class="account-card">
+            <h3>🔁 Sync Code</h3>
+            <p class="account-note">Export your stage, stars, coins, skins and gifts on one phone, then paste the code on another. Works fully offline.</p>
+            <textarea class="field-input sync-code" id="syncCode" rows="4" placeholder="URINIGHT1-..."></textarea>
+            <div class="sync-actions">
+              <button class="btn btn-secondary" id="btnExportSave" type="button"><svg><use href="#i-cloud"></use></svg>Export / Copy</button>
+              <button class="btn btn-primary" id="btnImportSave" type="button"><svg><use href="#i-check"></use></svg>Restore</button>
+            </div>
+            <p class="account-status" id="syncStatus">Autosave is always on for this device.</p>
+          </div>
+        </div>
+        <div class="panel-foot">
+          <span><svg><use href="#i-shield"></use></svg> Only game progress is synced. No passwords, no payment data.</span>
+          <span class="panel-foot-tip">Level, stars, coins, gifts and skins are saved automatically.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PRIVACY & TERMS ============ -->
+    <section id="legalScreen" class="screen modal-screen is-hidden" aria-hidden="true" aria-label="Privacy Policy and Terms">
+      <div class="modal-panel legal-panel">
+        <div class="panel-head">
+          <button class="round-btn" id="btnLegalBack" type="button" aria-label="Close"><svg><use href="#i-back"></use></svg></button>
+          <div class="panel-title">
+            <span class="eyebrow small"><span class="eyebrow-dot"></span>STORE-READY COMPLIANCE</span>
+            <h2>PRIVACY &amp; TERMS</h2>
+          </div>
+          <div class="cloud-badge"><svg><use href="#i-shield"></use></svg><span>13+ ARCADE</span></div>
+        </div>
+        <div class="legal-body">
+          <h3>Privacy Policy</h3>
+          <p><b>Urinight Pro: Bathroom Aim Master</b> is made by <b>Akash Tyagi</b> (<a href="mailto:akashtyagioffice@gmail.com">akashtyagioffice@gmail.com</a>).</p>
+          <p>Game progress (current level, stars, coins, unlocked gifts and skins) is saved locally with <code>localStorage</code>. Nothing is uploaded to an external server unless you optionally sync your progress with a Google/Firebase account or a Sync Code. We never sell personal data.</p>
+          <p>If advertising is enabled in a future update (Google AdSense on web, Google AdMob on Android), those services may use cookies or device identifiers for non-personalized ads. You will be asked for consent before any personalized advertising.</p>
+          <h3>Terms of Use</h3>
+          <p>This is a casual arcade game for entertainment. Progress lives on your device; keep a Sync Code if you change phones. Coins and virtual items have no real-world cash value and cannot be refunded or exchanged.</p>
+          <h3>Disclaimer</h3>
+          <p>Urinight Pro is a cartoon comedy game. It is not medical or bathroom advice. Rated 13+ for cartoon toilet humor and mild suggestiveness. Provided “as is” without warranty.</p>
+        </div>
+        <div class="legal-actions">
+          <a class="btn btn-ghost" id="legalOpenPage" href="privacy.html" target="_blank" rel="noopener">Open Full Page</a>
+          <button class="btn btn-primary" id="btnLegalAccept" type="button"><svg><use href="#i-check"></use></svg>Accept &amp; Continue</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FREE BOOST / SPONSOR TIP ============ -->
+    <section id="boostScreen" class="screen modal-screen is-hidden" aria-hidden="true" aria-label="Free boost">
+      <div class="modal-panel boost-panel">
+        <span class="boost-kicker">🎬 SPONSOR TIP</span>
+        <h2 id="boostTitle">Free Boost</h2>
+        <p id="boostDesc">A short sponsor message keeps Urinight Pro free. Your +30% stream boost is almost ready…</p>
+        <div class="boost-track"><div class="boost-fill" id="boostFill"></div></div>
+        <b class="boost-count" id="boostCount">5</b>
+        <button class="btn btn-primary btn-block" id="btnBoostClaim" type="button" disabled><svg><use href="#i-bolt"></use></svg>Claim +30% Stream</button>
+        <button class="btn btn-ghost btn-block" id="btnBoostClose" type="button">Not now</button>
+        <div class="ad-slot is-hidden" id="boostAdSlot" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <div class="consent-banner is-hidden" id="consentBanner">
+      <p><svg><use href="#i-shield"></use></svg> We save your progress on this device only. No personal data leaves your phone. Read the <button class="inline-link" id="btnConsentPolicy" type="button">Privacy Policy</button>.</p>
+      <button class="btn btn-primary" id="btnConsentAccept" type="button">Accept</button>
+    </div>
+
     <div class="global-toast" id="globalToast" role="status" aria-live="polite"></div>
   </div>
 
@@ -315,6 +447,7 @@
     </div>
   </noscript>
 
+  <script src="monetization-config.js"></script>
   <script src="js/config.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/engine.js"></script>

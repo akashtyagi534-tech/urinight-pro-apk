@@ -1,13 +1,34 @@
-/* Urinight Pro — configuration, constants, 40-level campaign, outfits and update metadata */
+/* Urinight Pro — configuration, constants, 40-level campaign, outfits and shop data */
 (function (root) {
   'use strict';
   const UP = (root.UP = root.UP || {});
 
-  UP.APP_VERSION = '1.2.0';
+  UP.APP_VERSION = '1.3.0';
   UP.APP_EDITION = 'Amit Edition';
-  UP.UPDATE_REPO = 'akashtyagi534-tech/urinight-pro-apk';
-  UP.UPDATE_API = 'https://api.github.com/repos/' + UP.UPDATE_REPO + '/releases/latest';
-  UP.RELEASE_PAGE = 'https://github.com/' + UP.UPDATE_REPO + '/releases/latest';
+  UP.APP_NAME = 'Urinight Pro: Bathroom Aim Master';
+  UP.DEVELOPER_NAME = 'Akash Tyagi';
+  UP.DEVELOPER_EMAIL = 'akashtyagioffice@gmail.com';
+  UP.PRIVACY_PAGE = 'privacy.html';
+  UP.SAVE_KEY = 'urinight-pro-save-v1';
+  UP.SYNC_CODE_PREFIX = 'URINIGHT1-';
+
+  /* Pro Shop items bought with Coins. Gameplay effects are applied in game.js. */
+  UP.SHOP_ITEMS = [
+    { id: 'laser', name: 'Laser Precision Sight', desc: 'A slightly longer aim arrow with extra guide dots.', cost: 300, icon: '🎯', badge: 'AIM' },
+    { id: 'tank', name: 'Mega Tank', desc: '+25% max stream on every level and Endless round.', cost: 500, icon: '💧', badge: 'POWER' },
+    { id: 'skins', name: 'Golden Royal & Neon Stream', desc: 'Unlocks the Neon and Fire stream skins instantly.', cost: 700, icon: '✨', badge: 'STYLE' },
+    { id: 'vip', name: 'VIP Pro Pack', desc: 'Every shop item plus 2,500 bonus coins.', cost: 1500, icon: '👑', badge: 'BEST VALUE' }
+  ];
+  UP.SHOP_UPI_PRICE = '₹49'; // shown only when a UPI ID is configured
+
+  /* Coin payouts */
+  UP.COINS = {
+    FIRST_CLEAR: 20,
+    PER_STAR: 10,
+    LOW_SPILL_BONUS: 15,
+    ENDLESS_PER_100: 1,
+    GIFT_COINS: 150
+  };
 
   /* Unlockable Amit outfits & stream trails (prices in lifetime Aim Points) */
   UP.OUTFITS = [
