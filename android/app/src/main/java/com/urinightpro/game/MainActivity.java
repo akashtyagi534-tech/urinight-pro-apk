@@ -13,6 +13,8 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -30,6 +32,33 @@ public class MainActivity extends BridgeActivity {
         setupWindow();
         setupWebView();
         setupBackHandling();
+        setupLifecycle();
+    }
+
+    /**
+     * Pause/resume hooks via the Activity lifecycle (BridgeActivity's own onPause/onResume are final,
+     * so they cannot be overridden).
+     */
+    private void setupLifecycle() {
+        getLifecycle().addObserver(new DefaultLifecycleObserver() {
+            @Override
+            public void onResume(LifecycleOwner owner) {
+                hideSystemBars();
+                WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+                if (webView != null) webView.resumeTimers();
+            }
+
+            @Override
+            public void onPause(LifecycleOwner owner) {
+                // Pause gameplay and audio loops whenever the app leaves the foreground.
+                WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+                if (webView != null) {
+                    webView.evaluateJavascript(
+                        "(window.UP && UP.game && UP.game.openPause) ? (UP.game.openPause(), 'ok') : 'ok'",
+                        null);
+                }
+            }
+        });
     }
 
     /** Full-screen immersive mode: hide status + navigation bars, draw into the notch area. */
@@ -121,26 +150,6 @@ public class MainActivity extends BridgeActivity {
     private void exitApp() {
         if (backCallback != null) backCallback.setEnabled(false);
         getOnBackPressedDispatcher().onBackPressed();
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        hideSystemBars();
-        WebView webView = getBridge() != null ? getBridge().getWebView() : null;
-        if (webView != null) webView.resumeTimers();
-    }
-
-    @Override
-    protected void onPause() {
-        // Pause gameplay and loops whenever the app leaves the foreground.
-        WebView webView = getBridge() != null ? getBridge().getWebView() : null;
-        if (webView != null) {
-            webView.evaluateJavascript(
-                "(window.UP && UP.game && UP.game.openPause) ? (UP.game.openPause(), 'ok') : 'ok'",
-                null);
-        }
-        super.onPause();
     }
 
     @Override
