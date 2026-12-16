@@ -85,7 +85,7 @@ The native shell is a standard [Capacitor 9](https://capacitorjs.com/) Android p
 | Display | Sticky immersive full-screen, transparent system bars, draw into notch/cutout area, keep screen on |
 | WebView | Hardware accelerated (`LAYER_TYPE_HARDWARE`), JavaScript + DOM storage + database, media playback without extra gesture, zoom and scrollbars disabled, dark `#081A2E` background |
 | Lifecycle | `onResume` re-hides system bars and resumes WebView timers; `onPause` pauses gameplay/audio via the page; predictive Back handling routes to `UP.game.handleBack()` |
-| Build | Gradle 9.8.2, Android Gradle Plugin 9.4.1, JDK 17, compile/target SDK 37 (platform `android-37.0`), min SDK 26 |
+| Build | Gradle 9.8.2, Android Gradle Plugin 9.4.1, JDK 21 (required by Capacitor 9's Android library; AGP 9.4.1 itself runs on JDK 17+), compile/target SDK 37 (platform `android-37.0`), min SDK 26 |
 | Output | `UrinightPro-v1.0.apk` (signed release build) |
 
 **Native source:** `android/app/src/main/java/com/urinightpro/game/MainActivity.java`, `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/res/`.
@@ -94,7 +94,7 @@ The native shell is a standard [Capacitor 9](https://capacitorjs.com/) Android p
 
 ### Building the APK yourself
 
-Local build (needs JDK 17 and the Android SDK with `platforms;android-37.0` and `build-tools;37.0.0`):
+Local build (needs JDK 21 and the Android SDK with `platforms;android-37.0` and `build-tools;37.0.0`):
 
 ```bash
 npm ci
@@ -109,7 +109,7 @@ Without a keystore configured, Gradle signs the release build with the local deb
 
 `.github/workflows/build_apk.yml` runs on every push to `main` and on manual dispatch (`workflow_dispatch`):
 
-1. Sets up **Node.js 24**, **JDK 17** (Temurin) and the **Android SDK**, installing `platforms;android-37.0`, `build-tools;37.0.0` and `platform-tools`.
+1. Sets up **Node.js 24**, **JDK 21** (Temurin; Capacitor 9's Android library compiles with Java 21) and the runner's preinstalled **Android SDK**, installing `platforms;android-37.0`, `build-tools;37.0.0` and `platform-tools`.
 2. Runs `npm ci`, the zero-dependency game logic checks (`npm run check`), and `npm run sync:android`.
 3. Materializes the release keystore from repository secrets (or falls back to an auto-generated key with a warning) and runs `./gradlew assembleRelease`.
 4. Verifies the signature with `apksigner`, renames the APK to `UrinightPro-v1.0.apk`, writes a SHA-256 checksum, uploads it as a workflow artifact and publishes/updates the **`v1.0` GitHub Release** with the APK and checksum attached.
