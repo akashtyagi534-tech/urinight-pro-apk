@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Urinight Pro</string>
+    <string name="title_activity_main">Urinight Pro</string>
+    <string name="package_name">com.urinightpro.game</string>
+    <string name="custom_url_scheme">com.urinightpro.game</string>
+</resources>

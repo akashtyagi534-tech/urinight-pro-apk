@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Local server / editor noise
+*.log
+.DS_Store
+.local/
+
+# Android build output & machine-specific config
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Tooling downloads
+dist/

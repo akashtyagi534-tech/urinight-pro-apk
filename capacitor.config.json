@@ -1,0 +1,12 @@
+{
+  "appId": "com.urinightpro.game",
+  "appName": "Urinight Pro",
+  "webDir": "www",
+  "backgroundColor": "#0b2238",
+  "android": {
+    "backgroundColor": "#0b2238",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

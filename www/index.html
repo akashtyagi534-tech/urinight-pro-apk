@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#071a2b">
+  <meta name="description" content="Urinight Pro: Bathroom Aim Master — a 60fps cartoon physics trajectory game with 18 wild levels and an Endless Arcade mode.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Urinight Pro: Bathroom Aim Master</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b2238'/%3E%3Cpath d='M32 9c4 8 13 16 13 27a13 13 0 0 1-26 0c0-11 9-19 13-27z' fill='%23ffd23f' stroke='%23132130' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- SVG icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.52.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5z" fill="currentColor"/></symbol>
+      <symbol id="i-levels" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+      <symbol id="i-infinity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-3-3.6-4.6-5.7-4.6a4.6 4.6 0 0 0 0 9.2c2.1 0 3.7-1.6 5.7-4.6zm0 0c2 3 3.6 4.6 5.7 4.6a4.6 4.6 0 0 0 0-9.2c-2.1 0-3.7 1.6-5.7 4.6z"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.86 5.86 6.44.92-4.67 4.55 1.12 6.43L12 17.32l-5.75 3.04 1.12-6.43L2.7 9.38l6.44-.92L12 2.6z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.8" r="1.5" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5.5" y="4" width="4.6" height="16" rx="1.8" fill="currentColor"/><rect x="13.9" y="4" width="4.6" height="16" rx="1.8" fill="currentColor"/></symbol>
+      <symbol id="i-restart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M3.5 4.5v5h5"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5l4.5 3.8V5.7L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4.3 4.3 0 0 1 0 6M18.3 6.4a8 8 0 0 1 0 11.2"/></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5l4.5 3.8V5.7L7.5 9.5H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+      <symbol id="i-wind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5h11.2a2.8 2.8 0 1 0-2.8-2.8"/><path d="M3 12.5h16a2.6 2.6 0 1 1-2.6 2.6"/><path d="M3 16.5h7.5a2.2 2.2 0 1 1-2.2 2.2"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="M8.3 10.8l7.4-4M8.3 13.2l7.4 4"/></symbol>
+      <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.6c2.2 4 6.4 8 6.4 13a6.4 6.4 0 0 1-12.8 0c0-5 4.2-9 6.4-13z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/><path d="M12 1.8v3.4M12 18.8v3.4M1.8 12h3.4M18.8 12h3.4"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12.5 5.5L19 12l-6.5 6.5"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M11.5 5.5L5 12l6.5 6.5"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.2L12 3.8l8.5 7.4"/><path d="M5.8 9.8v9.4a1.3 1.3 0 0 0 1.3 1.3h9.8a1.3 1.3 0 0 0 1.3-1.3V9.8"/><path d="M10 20.5v-5.5h4v5.5"/></symbol>
+      <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4.5a5 5 0 0 1-10 0V4z" fill="currentColor"/><path d="M7 5.5H4.2v1.6A3.4 3.4 0 0 0 7.6 10.5M17 5.5h2.8v1.6a3.4 3.4 0 0 1-3.4 3.4"/><path d="M12 13.5V17M8.2 20.5h7.6M9.5 17h5l1 3.5h-7l1-3.5z"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.2 2.2L4.6 13.4h6.2l-1 8.4 8.6-11.2h-6.2l1-8.4z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></symbol>
+      <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2z" fill="currentColor"/></symbol>
+      <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 2.5c2.1 4 6.4 7.6 6.4 12.6a6.4 6.4 0 0 1-12.8 0c0-2.5 1.2-4.5 2.6-6.2.4 1.6 1.2 2.5 2.1 3 .1-3.6 1-7 1.7-9.4z" fill="currentColor"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="app">
+    <!-- ============ GAME SCREEN ============ -->
+    <section id="gameScreen" class="game-screen is-hidden" aria-hidden="true">
+      <div class="game-bg" aria-hidden="true"></div>
+
+      <div class="stage-wrap" id="stageWrap">
+        <div class="stage" id="stage">
+          <canvas id="gameCanvas" aria-label="Urinight Pro playfield"></canvas>
+
+          <div class="level-banner" id="levelBanner" aria-live="polite">
+            <span class="level-banner-kicker" id="bannerKicker">LEVEL 01</span>
+            <strong class="level-banner-title" id="bannerTitle">First Flow</strong>
+            <span class="level-banner-tip" id="bannerTip">Drag, release, and let the golden stream fly.</span>
+          </div>
+
+          <div class="hint-pill" id="hintPill">DRAG TO AIM · RELEASE TO POUR</div>
+
+          <div class="aim-badge" id="aimBadge">
+            <span class="aim-dot" id="aimDot"></span>
+            <span class="aim-item"><small>ANGLE</small><b id="aimAngle">46°</b></span>
+            <span class="aim-sep"></span>
+            <span class="aim-item"><small>PRESSURE</small><b id="aimPower">82%</b></span>
+          </div>
+
+          <button class="fire-btn" id="fireBtn" type="button" aria-label="Hold to fire the stream">
+            <span class="fire-pulse"></span>
+            <span class="fire-icon"><svg><use href="#i-drop"></use></svg></span>
+            <span class="fire-label"><b>HOLD</b><small>FIRE</small></span>
+          </button>
+
+        </div>
+      </div>
+
+      <header class="hud" id="hud">
+        <div class="hud-group hud-left">
+          <button class="hud-btn" id="btnHome" type="button" title="Pause (Esc)" aria-label="Pause and open menu"><svg><use href="#i-pause"></use></svg></button>
+          <div class="level-chip">
+            <div class="level-chip-top"><span id="hudKicker">LEVEL</span><b id="hudLevel">01</b></div>
+            <span class="level-name" id="hudLevelName">First Flow</span>
+          </div>
+          <div class="score-chip is-hidden" id="scoreChip">
+            <small>SCORE</small>
+            <b id="hudScore">0</b>
+          </div>
+        </div>
+
+        <div class="hud-group hud-center">
+          <div class="meter meter-stream">
+            <div class="meter-head">
+              <span class="meter-label"><svg><use href="#i-drop"></use></svg>STREAM</span>
+              <b id="streamValue">100%</b>
+            </div>
+            <div class="meter-track"><div class="meter-fill" id="streamFill"></div></div>
+          </div>
+          <div class="meter meter-toilet">
+            <div class="meter-head">
+              <span class="meter-label"><svg><use href="#i-target"></use></svg>TOILET FILL</span>
+              <b id="fillValue">0%</b>
+            </div>
+            <div class="meter-track"><div class="meter-fill" id="fillFill"></div></div>
+          </div>
+          <div class="spill-chip" id="spillChip">
+            <span class="spill-label">SPILL</span>
+            <div class="spill-track"><div class="spill-fill" id="spillFill"></div><i class="spill-marker" id="spillMarker"></i></div>
+            <b id="spillValue">0/55</b>
+          </div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <div class="wind-chip" id="windChip">
+            <span class="wind-arrow" id="windArrow"><svg><use href="#i-wind"></use></svg></span>
+            <div class="wind-copy"><small>WIND</small><b id="windValue">CALM</b></div>
+          </div>
+          <button class="hud-btn" id="btnRestart" type="button" title="Restart level (R)" aria-label="Restart level"><svg><use href="#i-restart"></use></svg></button>
+          <button class="hud-btn sound-btn" id="btnMuteHud" type="button" title="Mute (M)" aria-label="Mute sound"><svg><use href="#i-sound"></use></svg></button>
+        </div>
+      </header>
+
+      <div class="below-stage" id="belowStage">
+        <div class="objective-card">
+          <span class="objective-icon"><svg><use href="#i-target"></use></svg></span>
+          <div>
+            <small id="objectiveKicker">LEVEL 01 · WARM-UP</small>
+            <p id="objectiveTip">Drag anywhere on the bathroom to aim. Let go to pour!</p>
+          </div>
+        </div>
+        <div class="gesture-row">
+          <div class="gesture"><span class="gesture-num">1</span><b>DRAG</b><small>angle + pressure</small></div>
+          <div class="gesture"><span class="gesture-num">2</span><b>RELEASE</b><small>pour it all</small></div>
+          <div class="gesture"><span class="gesture-num">3</span><b>HOLD FIRE</b><small>controlled bursts</small></div>
+        </div>
+        <div class="portrait-aim" id="portraitAim">
+          <span class="aim-dot" id="aimDotMobile"></span>
+          <span>ANGLE <b id="aimAngleMobile">46°</b></span>
+          <span>PRESSURE <b id="aimPowerMobile">82%</b></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TITLE SCREEN ============ -->
+    <section id="titleScreen" class="screen title-screen" aria-label="Main menu">
+      <div class="title-decor" aria-hidden="true">
+        <span class="blob blob-a"></span><span class="blob blob-b"></span><span class="blob blob-c"></span>
+        <div class="tile-pattern"></div>
+        <span class="float-bubble fb1"></span><span class="float-bubble fb2"></span><span class="float-bubble fb3"></span>
+        <span class="float-bubble fb4"></span><span class="float-bubble fb5"></span>
+      </div>
+
+      <button class="title-mute sound-btn" id="btnMuteTitle" type="button" title="Mute (M)" aria-label="Mute sound"><svg><use href="#i-sound"></use></svg></button>
+
+      <div class="title-wrap">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>PRO EDITION<span class="eyebrow-sep">•</span>18 WILD LEVELS<span class="eyebrow-sep">•</span>ENDLESS ARCADE</div>
+          <h1 class="logo" aria-label="Urinight Pro">
+            <span class="logo-uri">URI</span><span class="logo-night">NIGHT</span><span class="logo-pro">PRO</span>
+          </h1>
+          <div class="logo-sub"><span class="logo-sub-line"></span><span>BATHROOM AIM MASTER</span><span class="logo-sub-line"></span></div>
+          <p class="hero-blurb">Steady hands. Golden streams. Zero bathroom breaks. Master 18 wild stages, bank shots off mirrors and become the ultimate Aim Master.</p>
+
+          <div class="title-menu">
+            <button class="btn btn-primary btn-play" id="btnPlay" type="button">
+              <span class="btn-icon-round"><svg><use href="#i-play"></use></svg></span>
+              <span class="btn-play-copy"><small id="playKicker">START YOUR RUN</small><strong id="playLabel">PLAY · LEVEL 1</strong></span>
+              <svg class="btn-arrow"><use href="#i-next"></use></svg>
+            </button>
+            <div class="menu-row">
+              <button class="btn btn-secondary" id="btnLevels" type="button">
+                <svg><use href="#i-levels"></use></svg>
+                <span class="btn-stack"><strong>LEVEL SELECT</strong><small>1–18</small></span>
+              </button>
+              <button class="btn btn-secondary" id="btnEndless" type="button">
+                <svg><use href="#i-infinity"></use></svg>
+                <span class="btn-stack"><strong>ENDLESS MODE</strong><small id="endlessSub">Clear Level 3 to unlock</small></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="title-stats">
+            <div class="t-stat"><span class="t-stat-icon teal"><svg><use href="#i-check"></use></svg></span><div><b id="statCleared">0/18</b><small>LEVELS CLEARED</small></div></div>
+            <div class="t-stat"><span class="t-stat-icon gold"><svg><use href="#i-star"></use></svg></span><div><b id="statStars">0/54</b><small>STARS EARNED</small></div></div>
+            <div class="t-stat"><span class="t-stat-icon coral"><svg><use href="#i-trophy"></use></svg></span><div><b id="statEndless">0</b><small>ENDLESS BEST</small></div></div>
+          </div>
+        </div>
+
+        <div class="hero-art">
+          <div class="hero-frame">
+            <canvas id="heroCanvas" aria-label="Live gameplay demo"></canvas>
+            <div class="hero-live"><span class="live-dot"></span>LIVE DEMO</div>
+            <div class="hero-fps">60 FPS · CANVAS 2D</div>
+            <div class="hero-caption"><span class="caption-dot"></span><span id="heroCaption">Aim. Release. Flush your doubts away.</span></div>
+          </div>
+          <div class="how-strip">
+            <div class="how-step"><span class="how-num">1</span><div><b>DRAG</b><small>Set angle &amp; pressure</small></div></div>
+            <div class="how-arrow"><svg><use href="#i-next"></use></svg></div>
+            <div class="how-step"><span class="how-num">2</span><div><b>RELEASE</b><small>Pour a golden stream</small></div></div>
+            <div class="how-arrow"><svg><use href="#i-next"></use></svg></div>
+            <div class="how-step"><span class="how-num">3</span><div><b>HOLD FIRE</b><small>Stop &amp; re-aim anytime</small></div></div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="title-footer">
+        <span><kbd>DRAG</kbd> aim &amp; power</span><span><kbd>FIRE</kbd> hold to pour</span><span><kbd>R</kbd> restart</span><span><kbd>M</kbd> mute</span><span class="footer-note">No downloads · Saves automatically</span>
+      </footer>
+    </section>
+
+    <!-- ============ LEVEL SELECT ============ -->
+    <section id="levelSelect" class="screen modal-screen is-hidden" aria-hidden="true" aria-label="Level select">
+      <div class="modal-panel level-panel">
+        <div class="panel-head">
+          <button class="round-btn" id="btnLevelsBack" type="button" aria-label="Back to title"><svg><use href="#i-back"></use></svg></button>
+          <div class="panel-title">
+            <span class="eyebrow small"><span class="eyebrow-dot"></span>CHOOSE YOUR CHALLENGE</span>
+            <h2>LEVEL SELECT</h2>
+          </div>
+          <div class="star-total"><span class="star-total-icon"><svg><use href="#i-star"></use></svg></span><b id="levelsStarTotal">0 / 54</b><small>STARS</small></div>
+        </div>
+        <div class="chapter-strip" id="chapterStrip"></div>
+        <div class="level-grid" id="levelGrid"></div>
+        <div class="panel-foot">
+          <span><svg><use href="#i-star"></use></svg> Earn up to 3 stars per level: keep spills low for a perfect rating.</span>
+          <span class="panel-foot-tip">Clear Level 3 to unlock Endless Mode.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PAUSE ============ -->
+    <section id="pauseScreen" class="screen modal-screen is-hidden" aria-hidden="true" aria-label="Paused">
+      <div class="modal-panel pause-panel">
+        <div class="panel-head compact">
+          <div class="panel-title">
+            <span class="eyebrow small"><span class="eyebrow-dot"></span>TAKE A BREATHER</span>
+            <h2>PAUSED</h2>
+          </div>
+          <div class="pause-level" id="pauseLevel">LEVEL 01 · FIRST FLOW</div>
+        </div>
+        <div class="pause-tips">
+          <div class="pause-tip"><span class="how-num">1</span><div><b>DRAG ANYWHERE</b><small>Direction sets the angle, drag length sets the pressure. The dotted arc predicts the path — including mirror bounces.</small></div></div>
+          <div class="pause-tip"><span class="how-num">2</span><div><b>RELEASE TO POUR</b><small>Letting go starts a continuous golden stream. While pouring, drag again to steer your aim.</small></div></div>
+          <div class="pause-tip"><span class="how-num">3</span><div><b>HOLD FIRE FOR CONTROL</b><small>Keep FIRE pressed to pour only while you hold it. Let go to pause, re-aim and save stream for the perfect window.</small></div></div>
+        </div>
+        <div class="pause-actions">
+          <button class="btn btn-primary" id="btnResume" type="button"><svg><use href="#i-play"></use></svg>RESUME</button>
+          <button class="btn btn-secondary" id="btnPauseRestart" type="button"><svg><use href="#i-restart"></use></svg>RESTART</button>
+          <button class="btn btn-secondary" id="btnPauseLevels" type="button"><svg><use href="#i-levels"></use></svg>LEVELS</button>
+          <button class="btn btn-ghost" id="btnPauseTitle" type="button"><svg><use href="#i-home"></use></svg>TITLE</button>
+        </div>
+        <div class="pause-foot">Press <kbd>Esc</kbd> to resume · <kbd>R</kbd> to restart · <kbd>M</kbd> to mute</div>
+      </div>
+    </section>
+
+    <!-- ============ RESULT ============ -->
+    <section id="resultScreen" class="screen result-screen is-hidden" aria-hidden="true" aria-label="Level result">
+      <div class="result-panel" id="resultPanel">
+        <div class="result-ribbon" id="resultRibbon">LEVEL CLEAR</div>
+        <div class="result-head">
+          <div>
+            <span class="result-kicker" id="resultKicker">LEVEL 01 · FIRST FLOW</span>
+            <h2 id="resultTitle">BULLSEYE!</h2>
+            <p id="resultSubtitle">The throne is yours.</p>
+          </div>
+          <div class="result-stars" id="resultStars" aria-label="Star rating">
+            <span class="r-star" data-star="0"><svg><use href="#i-star"></use></svg></span>
+            <span class="r-star" data-star="1"><svg><use href="#i-star"></use></svg></span>
+            <span class="r-star" data-star="2"><svg><use href="#i-star"></use></svg></span>
+          </div>
+        </div>
+        <div class="result-stats" id="resultStats"></div>
+        <div class="result-unlock is-hidden" id="resultUnlock"></div>
+        <div class="new-best is-hidden" id="resultNewBest"><svg><use href="#i-sparkle"></use></svg>NEW HIGH SCORE!</div>
+        <div class="result-actions" id="resultActions"></div>
+      </div>
+    </section>
+
+    <div class="global-toast" id="globalToast" role="status" aria-live="polite"></div>
+  </div>
+
+  <noscript>
+    <div style="position:fixed;inset:0;display:grid;place-items:center;background:#071a2b;color:#fff;font-family:sans-serif;text-align:center;padding:24px;z-index:99">
+      <div><h1>Urinight Pro needs JavaScript</h1><p>Please enable JavaScript in your browser to play.</p></div>
+    </div>
+  </noscript>
+
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/art-common.js"></script>
+  <script src="js/art-props.js"></script>
+  <script src="js/art-character.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
