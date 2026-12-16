@@ -1,4 +1,4 @@
-# Urinight Pro: Bathroom Aim Master — Publish-Ready Edition (v1.3)
+# Urinight Pro: Bathroom Aim Master — AdMob Edition (v1.3.1)
 
 A complete 2D cartoon physics trajectory game for the browser and Android — HTML5 Canvas, vanilla JavaScript and responsive CSS, with zero runtime dependencies, zero external assets and synthesized Web Audio sound effects.
 
@@ -7,11 +7,11 @@ Aim a golden stream across a glossy tiled bathroom, beat gravity, wind, rolling 
 ## Download the Android APK
 
 - **Latest release:** <https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/latest>
-- **Direct APK (v1.3 — Publish-Ready Edition):** <https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v1.3/UrinightPro-v1.3.apk>
-- **SHA-256 checksum:** <https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v1.3/UrinightPro-v1.3.apk.sha256>
+- **Direct APK (v1.3.1 — AdMob Edition):** <https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v1.3.1/UrinightPro-v1.3.1.apk>
+- **SHA-256 checksum:** <https://github.com/akashtyagi534-tech/urinight-pro-apk/releases/download/v1.3.1/UrinightPro-v1.3.1.apk.sha256>
 - **Play the web version:** <https://akashtyagi534-tech.github.io/urinight-pro-apk/>
 
-**Updating from v1.0 / v1.1 / v1.2:** v1.3 is signed with the same release key, so it installs straight over any earlier version — no uninstall and no lost stars, coins or skins. There is deliberately **no in-app APK updater**: updates ship through the app stores (Indus Appstore / Google Play), which keeps the APK compliant with store review policies.
+**Updating from v1.0 / v1.1 / v1.2 / v1.3:** v1.3.1 is signed with the same release key, so it installs straight over any earlier version — no uninstall and no lost stars, coins or skins. There is deliberately **no in-app APK updater**: updates ship through the app stores (Indus Appstore / Google Play), which keeps the APK compliant with store review policies.
 
 The APK is a signed release build for **Android 8.0+ (API 26+)**, runs fully offline, locks to landscape, uses sticky full-screen immersive mode (status + navigation bars hidden, notch area used) and a hardware-accelerated WebView with Web Audio enabled.
 
@@ -57,9 +57,9 @@ The server prints a LAN address you can open on a phone. It is a single zero-dep
 - **Stars:** 3★ for staying under the level's 3-star spill threshold (shown by the white tick on the HUD spill bar), 2★ for a moderate spill, 1★ for any clear. Stars and unlocks save automatically in `localStorage`.
 - **Android Back button:** closes level select/pause, pauses gameplay, leaves a result screen for the title, and exits the app from the title screen.
 
-## Publish-ready systems (v1.3)
+## Publish-ready systems (v1.3.1)
 
-- **Monetization config:** `www/monetization-config.js` holds empty, clearly labelled slots for AdSense, AdMob, UPI and Firebase. With the defaults (`adsEnabled: false`, `firebaseEnabled: false`) every ad container stays hidden, no external request is made and the game is fully playable offline.
+- **Monetization config:** `www/monetization-config.js` holds the production AdMob app id (`ca-app-pub-8854269216923512~5531174916`), banner unit (`.../2086753929`), rewarded unit (`.../8307538184`), the AdSense publisher id and empty UPI/Firebase slots. The native AdMob bridge shows a bottom banner only on menus/overlays so it never covers the aim canvas, and the Free Boost falls back to the 5-second sponsor countdown whenever an ad has no fill. `www/app-ads.txt` publishes the AdMob verification line.
 - **Coin economy & Pro Shop:** earn 🪙 coins for every clear, star and low-spill finish; open a Gift Box every 5 levels (bonus coins + milestone skins). Spend coins on the Laser Precision Sight (longer aim arrow), Mega Tank (+25% max stream), Golden Royal & Neon Stream skins, or the VIP Pro Pack (everything + 2,500 coins). If a UPI ID is configured, the VIP card also offers a UPI payment link.
 - **Save progress / cloud:** every level start, clear, gift and purchase autosaves `currentLevel`, `highestUnlockedLevel`, `coins`, `unlockedGifts`, `unlockedSkins`, `equippedSkin`, `vipStatus` and `levelStars`. The 👤 HUD button opens a profile/cloud modal with Google/Firebase sign-in (when keys are configured) and a 100% offline **Export / Restore Sync Code**.
 - **Legal & consent:** first-launch Accept banner, in-game Privacy & Terms modal (title footer + pause) and a full `www/privacy.html` page covering local storage, optional cloud save, future AdSense/AdMob cookies, the 13+ arcade disclaimer and data deletion.
@@ -107,7 +107,7 @@ The native shell is a standard [Capacitor 9](https://capacitorjs.com/) Android p
 | WebView | Hardware accelerated (`LAYER_TYPE_HARDWARE`), JavaScript + DOM storage + database, media playback without extra gesture, zoom and scrollbars disabled, dark `#081A2E` background |
 | Lifecycle | `onResume` re-hides system bars and resumes WebView timers; `onPause` pauses gameplay/audio via the page; predictive Back handling routes to `UP.game.handleBack()` |
 | Build | Gradle 9.8.2, Android Gradle Plugin 9.4.1, JDK 21 (required by Capacitor 9's Android library; AGP 9.4.1 itself runs on JDK 17+), compile/target SDK 37 (platform `android-37.0`), min SDK 26 |
-| Output | `UrinightPro-v1.3.apk` (signed release build, versionCode 4, versionName 1.3, targetSdk 36) |
+| Output | `UrinightPro-v1.3.1.apk` (signed release build, versionCode 5, versionName 1.3.1, targetSdk 36) |
 
 **Native source:** `android/app/src/main/java/com/urinightpro/game/MainActivity.java`, `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/res/`.
 
@@ -133,7 +133,7 @@ Without a keystore configured, Gradle signs the release build with the local deb
 1. Sets up **Node.js 24**, **JDK 21** (Temurin; Capacitor 9's Android library compiles with Java 21) and the runner's preinstalled **Android SDK**, installing `platforms;android-37.0`, `build-tools;37.0.0` and `platform-tools`.
 2. Runs `npm ci`, the zero-dependency game logic checks (`npm run check`), the skilled-player oracle over all 40 levels (`node tools/oracle.js`, must win and 3★ every level), and `npm run sync:android`.
 3. Materializes the release keystore from repository secrets (or falls back to an auto-generated key with a warning) and runs `./gradlew assembleRelease`.
-4. Verifies the signature with `apksigner`, gates on store compliance (targetSdk 36, no `REQUEST_INSTALL_PACKAGES`, no in-app updater), renames the APK to `UrinightPro-v1.3.apk`, writes a SHA-256 checksum, uploads it as a workflow artifact and publishes/updates the **`v1.3` GitHub Release**.
+4. Verifies the signature with `apksigner`, gates on store compliance (targetSdk 36, no `REQUEST_INSTALL_PACKAGES`, no in-app updater), renames the APK to `UrinightPro-v1.3.1.apk`, writes a SHA-256 checksum, uploads it as a workflow artifact and publishes/updates the **`v1.3.1` GitHub Release**.
 5. A second `deploy-web` job publishes `www/` to **GitHub Pages** (the live web game) with `actions/upload-pages-artifact` + `actions/deploy-pages`.
 
 Repository secrets used for stable release signing (already configured for this repo):
@@ -168,6 +168,9 @@ urinight-pro/
 ├── android/                  Capacitor 9 native Android project (com.urinightpro.game)
 ├── assets/                   generated icon / feature graphic / splash preview PNGs
 ├── capacitor.config.json     Capacitor config (appId, appName, webDir: www)
+├── www/monetization-config.js AdSense/AdMob/UPI/Firebase ID slots (safe defaults)
+├── www/app-ads.txt           AdMob app verification record
+├── www/privacy.html          Full Privacy Policy, Terms & Disclaimer page
 ├── .github/workflows/build_apk.yml   CI: signed APK build + GitHub Release + GitHub Pages deploy
 ├── server.js                 zero-dependency static server for www/
 ├── package.json              npm start / check / sync:android / assets
@@ -206,7 +209,7 @@ UP_FONT_DISPLAY=/path/to/LuckiestGuy-Regular.ttf UP_FONT_BODY=/path/to/Nunito-Bo
   NODE_PATH=./node_modules node tools/make-assets.js
 ```
 
-`tools/smoke.js` exercises title/attract demo, 40-card level select, outfits & trails modal (locked/equip), Clean Reels Mode toggle + `C` hotkey, drag-to-aim, release-to-fire bursts, short preview arc, steering while firing, edge-to-edge canvas scale, paginated level select, consent banner + legal modal, coin HUD + Pro Shop purchases (laser, tank, skins, VIP), profile + sync-code export/restore, boost countdown/claim, keyboard controls, pause/resume, win/lose overlays, level 40 finale, star persistence, unlock notices, endless round/final flows, share-to-clipboard and mute — 263 assertions. `tools/oracle.js` confirms all 40 levels are completable under engine physics and earn 3★ with individually tuned spill thresholds.
+`tools/smoke.js` exercises title/attract demo, 40-card level select, outfits & trails modal (locked/equip), Clean Reels Mode toggle + `C` hotkey, drag-to-aim, release-to-fire bursts, short preview arc, steering while firing, edge-to-edge canvas scale, paginated level select, consent banner + legal modal, coin HUD + Pro Shop purchases (laser, tank, skins, VIP), profile + sync-code export/restore, boost countdown/claim, keyboard controls, pause/resume, win/lose overlays, level 40 finale, star persistence, unlock notices, endless round/final flows, share-to-clipboard, native AdMob banner/rewarded stubs and mute — 283 assertions. `tools/oracle.js` confirms all 40 levels are completable under engine physics and earn 3★ with individually tuned spill thresholds.
 
 ## Browser support
 

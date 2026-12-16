@@ -5,19 +5,37 @@
    Everything is optional: with empty values the game hides the
    related UI cleanly and stays fully playable offline.
 
-   Ads:        adsEnabled + AdSense or AdMob IDs
+   Ads:        adsEnabled + AdSense (web) or AdMob (Android)
    Payments:   upiId (UPI deep links for the VIP pack)
    Cloud save: firebaseEnabled + firebaseConfig
    ========================================================= */
 (function (root) {
   'use strict';
+
+  /* Google AdMob (native Android). testMode must stay false in production. */
+  const admob = {
+    enabled: true,
+    appId: "ca-app-pub-8854269216923512~5531174916",
+    bannerId: "ca-app-pub-8854269216923512/2086753929",
+    rewardedId: "ca-app-pub-8854269216923512/8307538184",
+    testMode: false
+  };
+
+  /* Google AdSense (web). Add a banner slot id to enable the H5 banner. */
+  const adsense = {
+    publisherId: "ca-pub-8854269216923512",
+    bannerSlotId: ""
+  };
+
   root.APP_CONFIG = {
-    adsEnabled: false, // Set to true once real IDs are added
-    adsensePublisherId: "", // e.g. "ca-pub-XXXXXXXXXXXXXXXX"
-    adsenseBannerSlotId: "", // e.g. "1234567890"
-    admobAppId: "", // e.g. "ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY"
-    admobBannerUnitId: "",
-    admobRewardedUnitId: "",
+    adsEnabled: true,
+    adsensePublisherId: adsense.publisherId,
+    adsenseBannerSlotId: adsense.bannerSlotId,
+    admobAppId: admob.appId,
+    admobBannerUnitId: admob.bannerId,
+    admobRewardedUnitId: admob.rewardedId,
+    admob: admob,
+    adsense: adsense,
     upiId: "", // e.g. "yourname@ybl"
     merchantName: "Urinight Pro Store",
     firebaseEnabled: false, // Set to true once the Firebase web config is added

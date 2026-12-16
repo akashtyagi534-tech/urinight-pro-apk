@@ -83,6 +83,7 @@ function frames(n, dtMs) {
 const wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 
 /* ---- load scripts ---- */
+win.eval(fs.readFileSync(path.join(ROOT, 'monetization-config.js'), 'utf8'));
 const scripts = ['config', 'storage', 'engine', 'audio', 'art-common', 'art-props', 'art-character', 'game'];
 for (const s of scripts) win.eval(fs.readFileSync(path.join(ROOT, 'js', s + '.js'), 'utf8'));
 const doc = win.document;
@@ -111,6 +112,16 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
 (async function run() {
   const G = UP.game.state, S = UP.Store;
   const l1 = UP.getLevel(1);
+
+  /* ---------- 0. monetization config ---------- */
+  const AC = win.APP_CONFIG;
+  ok(AC && AC.adsEnabled === true, 'production config enables ads');
+  eq(AC.admob && AC.admob.appId, 'ca-app-pub-8854269216923512~5531174916', 'AdMob app id');
+  eq(AC.admob && AC.admob.bannerId, 'ca-app-pub-8854269216923512/2086753929', 'AdMob banner unit id');
+  eq(AC.admob && AC.admob.rewardedId, 'ca-app-pub-8854269216923512/8307538184', 'AdMob rewarded unit id');
+  eq(AC.adsense && AC.adsense.publisherId, 'ca-pub-8854269216923512', 'AdSense publisher id');
+  eq(AC.admob && AC.admob.testMode, false, 'AdMob test mode off');
+  eq(win.MONETIZATION_CONFIG, AC, 'MONETIZATION_CONFIG aliases APP_CONFIG');
 
   /* ---------- 1. title / attract ---------- */
   ok(visible('titleScreen'), 'title screen visible at boot');
@@ -570,6 +581,49 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   ok(!visible('boostScreen'), 'boost overlay closes after claim');
   ok(G.engine.bladder > bladderBefore || G.engine.bladder === G.engine.maxBladder, 'boost adds +30% stream');
   ok(!visible('pauseScreen'), 'pause closes after boost claim');
+
+  // native AdMob bridge (stubbed Capacitor plugin)
+  click('btnHome'); frames(1); // menus are allowed to show the native banner
+  const admobCalls = [];
+  win.Capacitor = {
+    isNativePlatform: function () { return true; },
+    Plugins: {
+      AdMob: {
+        initialize: function (o) { admobCalls.push(['init', o]); return Promise.resolve(); },
+        addListener: function (ev, cb) { admobCalls.push(['listen', ev, cb]); return Promise.resolve({ remove: function () {} }); },
+        showBanner: function (o) { admobCalls.push(['banner', o]); return Promise.resolve(); },
+        hideBanner: function () { admobCalls.push(['hide']); return Promise.resolve(); },
+        prepareRewardVideoAd: function (o) { admobCalls.push(['prep', o]); return Promise.resolve({}); },
+        showRewardVideoAd: function () { admobCalls.push(['show']); return Promise.resolve({}); }
+      }
+    }
+  };
+  UP.game.initMonetization();
+  await wait(10); frames(2);
+  ok(admobCalls.some(c => c[0] === 'init'), 'native AdMob initializes');
+  const bannerCall = admobCalls.find(c => c[0] === 'banner');
+  ok(!!bannerCall, 'native banner is shown on the menu');
+  if (bannerCall) {
+    eq(bannerCall[1].adId, 'ca-app-pub-8854269216923512/2086753929', 'banner uses the real unit id');
+    eq(bannerCall[1].position, 'BOTTOM_CENTER', 'banner sits at the bottom');
+    eq(bannerCall[1].isTesting, false, 'banner is not a test ad');
+  }
+  ok(win.document.body.classList.contains('has-native-banner'), 'layout reserves space for the native banner');
+  click('btnBoost'); await wait(10); frames(2);
+  ok(admobCalls.some(c => c[0] === 'prep' && c[1].adId === 'ca-app-pub-8854269216923512/8307538184'), 'rewarded video preloads the real unit id');
+  ok(admobCalls.some(c => c[0] === 'show'), 'rewarded video shows for Free Boost');
+  G.boost.remaining = 0.01; frames(2);
+  click('btnBoostClaim'); await wait(10); frames(3);
+  ok(!admobCalls.some(c => c[0] === 'hide'), 'banner stays visible during gameplay');
+  ok(win.document.body.classList.contains('has-native-banner'), 'reserved banner strip stays below the canvas');
+  // no-fill / not-yet-reviewed fallback: the failure event hides the banner and frees the strip
+  const failedCb = admobCalls.filter(c => c[0] === 'listen' && c[1] === 'bannerAdFailedToLoad').map(c => c[2])[0];
+  ok(typeof failedCb === 'function', 'banner failure listener registered');
+  if (typeof failedCb === 'function') failedCb();
+  await wait(5); frames(2);
+  ok(admobCalls.some(c => c[0] === 'hide'), 'banner failure hides the ad');
+  ok(!win.document.body.classList.contains('has-native-banner'), 'banner failure restores full-screen canvas');
+  delete win.Capacitor;
 
   // legal from title footer, no updater anywhere
   UP.game.goTitle(); frames(2);

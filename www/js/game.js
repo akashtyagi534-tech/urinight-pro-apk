@@ -83,7 +83,8 @@
     endless: null, endlessScored: false,
     previewInfo: null, resultSerial: 0,
     levelPage: 1,
-    overlayReturn: null, boost: null, boostRetry: false
+    overlayReturn: null, boost: null, boostRetry: false,
+    admobReady: false, nativeBannerOn: false, admobBannerFailed: false
   };
 
   function makeFx() {
@@ -436,10 +437,19 @@
     sound.starDing(0);
   }
   function tryRewardedAd(onReward) {
-    if (!cfg.adsEnabled) return false;
-    const mob = root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.AdMob;
-    if (mob && cfg.admobRewardedUnitId && typeof mob.showRewardVideoAd === 'function') {
-      try { mob.showRewardVideoAd({ adId: cfg.admobRewardedUnitId }).then(onReward, function () {}); return true; } catch (e) {}
+    const ac = adsConfig();
+    if (!ac.enabled) return false;
+    const mob = admobPlugin();
+    if (mob && ac.rewardedId) {
+      try {
+        const prep = typeof mob.prepareRewardVideoAd === 'function'
+          ? mob.prepareRewardVideoAd({ adId: ac.rewardedId, isTesting: ac.testMode })
+          : Promise.resolve();
+        Promise.resolve(prep).then(function () {
+          return typeof mob.showRewardVideoAd === 'function' ? mob.showRewardVideoAd() : null;
+        }).then(onReward, function () {});
+        return true;
+      } catch (e) {}
     }
     if (typeof root.adBreak === 'function') {
       try { root.adBreak({ type: 'reward', name: 'free-boost', adBreakDone: onReward }); return true; } catch (e) {}
@@ -494,27 +504,86 @@
   }
 
   /* =========================================================
-     ADS (hidden until real IDs are configured)
+     ADS (AdMob on Android, AdSense on web, hidden when unset)
      ========================================================= */
+  function adsConfig() {
+    const a = cfg.admob || {};
+    const s = cfg.adsense || {};
+    return {
+      enabled: !!cfg.adsEnabled && a.enabled !== false,
+      appId: a.appId || cfg.admobAppId || '',
+      bannerId: a.bannerId || cfg.admobBannerUnitId || '',
+      rewardedId: a.rewardedId || cfg.admobRewardedUnitId || '',
+      testMode: !!a.testMode,
+      adsensePublisher: s.publisherId || cfg.adsensePublisherId || '',
+      adsenseSlot: s.bannerSlotId || cfg.adsenseBannerSlotId || ''
+    };
+  }
+  function admobPlugin() {
+    const cap = root.Capacitor;
+    if (!cap || !cap.Plugins || !cap.Plugins.AdMob) return null;
+    if (typeof cap.isNativePlatform === 'function' && !cap.isNativePlatform()) return null;
+    return cap.Plugins.AdMob;
+  }
+  /* The native banner sits in a reserved strip below the canvas, so it never covers it. */
+  function syncNativeBanner(want) {
+    const mob = admobPlugin(), ac = adsConfig();
+    if (!mob || !ac.enabled || !ac.bannerId || !state.admobReady || state.admobBannerFailed) return;
+    if (want === state.nativeBannerOn) return;
+    state.nativeBannerOn = want;
+    if (doc.body) doc.body.classList.toggle('has-native-banner', want);
+    try {
+      const req = want
+        ? mob.showBanner({ adId: ac.bannerId, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0, isTesting: ac.testMode })
+        : mob.hideBanner();
+      if (req && typeof req.catch === 'function') req.catch(function () {
+        state.admobBannerFailed = true; state.nativeBannerOn = false;
+        if (doc.body) doc.body.classList.remove('has-native-banner');
+        try { mob.hideBanner(); } catch (e) {}
+      });
+    } catch (e) {
+      state.admobBannerFailed = true; state.nativeBannerOn = false;
+      if (doc.body) doc.body.classList.remove('has-native-banner');
+    }
+  }
+  function initAdMob() {
+    const mob = admobPlugin(), ac = adsConfig();
+    if (!mob || !ac.enabled || !ac.appId) return;
+    try {
+      if (typeof mob.addListener === 'function') {
+        mob.addListener('bannerAdFailedToLoad', function () {
+          state.admobBannerFailed = true; state.nativeBannerOn = false;
+          if (doc.body) doc.body.classList.remove('has-native-banner');
+          try { mob.hideBanner(); } catch (e) {}
+        });
+      }
+    } catch (e) {}
+    try {
+      const ready = typeof mob.initialize === 'function' ? mob.initialize({}) : Promise.resolve();
+      Promise.resolve(ready).then(function () {
+        state.admobReady = true;
+        syncNativeBanner(true);
+      }).catch(function () {});
+    } catch (e) {}
+  }
   function initMonetization() {
-    const adsOn = !!cfg.adsEnabled && !!(cfg.adsensePublisherId && cfg.adsenseBannerSlotId);
+    const ac = adsConfig();
+    /* Web AdSense banner only when a real publisher + slot id is configured. */
+    const adsOn = ac.enabled && !!(ac.adsensePublisher && ac.adsenseSlot);
     if (!adsOn) {
       hideEl(el.adBanner); hideEl(el.boostAdSlot);
     } else {
-      loadScriptOnce('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(cfg.adsensePublisherId),
+      loadScriptOnce('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ac.adsensePublisher),
         function () {
           if (el.adBanner) {
-            el.adBanner.innerHTML = '<ins class="adsbygoogle" style="display:block" data-ad-client="' + cfg.adsensePublisherId +
-              '" data-ad-slot="' + cfg.adsenseBannerSlotId + '" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+            el.adBanner.innerHTML = '<ins class="adsbygoogle" style="display:block" data-ad-client="' + ac.adsensePublisher +
+              '" data-ad-slot="' + ac.adsenseSlot + '" data-ad-format="auto" data-full-width-responsive="true"></ins>';
             showEl(el.adBanner);
             try { (root.adsbygoogle = root.adsbygoogle || []).push({}); } catch (e) {}
           }
         }, function () { hideEl(el.adBanner); });
     }
-    const mob = root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.AdMob;
-    if (cfg.adsEnabled && mob && cfg.admobBannerUnitId && typeof mob.showBanner === 'function') {
-      try { mob.showBanner({ adId: cfg.admobBannerUnitId, position: 'TOP' }); } catch (e) {}
-    }
+    initAdMob();
   }
 
   /* ---------- canvas fitting ---------- */
@@ -1840,6 +1909,7 @@
     if (dt > 0.1) dt = 0.1;
     state.fxTime += dt;
     updateBoost(dt);
+    if (!state.nativeBannerOn) syncNativeBanner(true);
     if (state.screen === 'title') {
       updateAttract(dt);
       renderAttract();

@@ -37,7 +37,7 @@ eq(UP.LEVELS.length, 40, '40 campaign levels');
 eq(UP.LEVEL_COUNT, UP.LEVELS.length, 'dynamic LEVEL_COUNT matches LEVELS.length');
 eq(UP.FINAL_LEVEL_ID, UP.LEVEL_COUNT, 'FINAL_LEVEL_ID is the last level');
 eq(UP.TOTAL_STARS, UP.LEVEL_COUNT * 3, 'TOTAL_STARS scales with level count');
-eq(UP.APP_VERSION, '1.3.0', 'APP_VERSION is 1.3.0');
+eq(UP.APP_VERSION, '1.3.1', 'APP_VERSION is 1.3.1');
 ok(UP.APP_EDITION.indexOf('Amit') >= 0, 'edition is Amit Edition');
 ok(!UP.UPDATE_API && !UP.RELEASE_PAGE, 'no in-app update endpoint in config');
 ok(UP.DEVELOPER_EMAIL === 'akashtyagioffice@gmail.com' && UP.DEVELOPER_NAME === 'Akash Tyagi', 'developer contact details set for store listings');
@@ -371,7 +371,16 @@ ok(/\.level-card\.is-offpage\s*\{\s*display:\s*none/.test(css), 'off-page level 
   ['adsEnabled', 'adsensePublisherId', 'admobRewardedUnitId', 'upiId', 'firebaseEnabled', 'firebaseConfig'].forEach(function (tok) {
     ok(monoRaw.indexOf(tok) >= 0, 'monetization-config.js has ' + tok);
   });
-  ok(/adsEnabled:\s*false/.test(monoRaw) && /firebaseEnabled:\s*false/.test(monoRaw), 'ads and firebase default to disabled');
+  ok(/adsEnabled:\s*true/.test(monoRaw) && /firebaseEnabled:\s*false/.test(monoRaw), 'ads enabled, firebase still unconfigured');
+  ok(/admob:\s*admob/.test(monoRaw) && /adsense:\s*adsense/.test(monoRaw), 'monetization config exposes admob + adsense groups');
+  ['ca-app-pub-8854269216923512~5531174916', 'ca-app-pub-8854269216923512/2086753929', 'ca-app-pub-8854269216923512/8307538184', 'ca-pub-8854269216923512'].forEach(function (id) {
+    ok(monoRaw.indexOf(id) >= 0, 'monetization-config.js has real ad id ' + id);
+  });
+  ok(/enabled:\s*true/.test(monoRaw) && /testMode:\s*false/.test(monoRaw), 'AdMob is enabled in production (not test) mode');
+  const appAds = fs.readFileSync(path.join(WEB, 'app-ads.txt'), 'utf8').trim();
+  eq(appAds, 'google.com, pub-8854269216923512, DIRECT, f08c47fec0942fa0', 'app-ads.txt has the AdMob verification line');
+  const manifestAds = fs.readFileSync(path.join(ROOT, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+  ok(/com\.google\.android\.gms\.ads\.APPLICATION_ID[\s\S]*?ca-app-pub-8854269216923512~5531174916/.test(manifestAds), 'AndroidManifest declares the AdMob APPLICATION_ID');
   ok(html.indexOf('monetization-config.js') >= 0 && html.indexOf('monetization-config.js') < html.indexOf('js/config.js'), 'monetization config loads before the game');
   const privacy = fs.readFileSync(path.join(WEB, 'privacy.html'), 'utf8');
   ok(privacy.indexOf('Akash Tyagi') >= 0 && privacy.indexOf('akashtyagioffice@gmail.com') >= 0, 'privacy.html has developer details');
@@ -385,9 +394,10 @@ ok(/\.level-card\.is-offpage\s*\{\s*display:\s*none/.test(css), 'off-page level 
   const manifest = fs.readFileSync(path.join(ROOT, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
   ok(manifest.indexOf('REQUEST_INSTALL_PACKAGES') < 0, 'manifest does not request REQUEST_INSTALL_PACKAGES');
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  eq(pkg.version, '1.3.0', 'package.json version is 1.3.0');
+  eq(pkg.version, '1.3.1', 'package.json version is 1.3.1');
+  ok(pkg.dependencies && /^\^?9\./.test(String(pkg.dependencies['@capacitor-community/admob'] || 'x9')), 'AdMob Capacitor plugin is a dependency');
   const gradle = fs.readFileSync(path.join(ROOT, 'android/app/build.gradle'), 'utf8');
-  ok(/versionCode 4/.test(gradle) && /versionName "1.3"/.test(gradle), 'Android versionCode 4 / versionName 1.3');
+  ok(/versionCode 5/.test(gradle) && /versionName "1.3.1"/.test(gradle), 'Android versionCode 5 / versionName 1.3.1');
   ok(/targetSdkVersion rootProject.ext.targetSdkVersion/.test(gradle), 'Android app applies targetSdkVersion from variables.gradle');
 })();
 

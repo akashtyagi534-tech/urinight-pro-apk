@@ -1126,6 +1126,17 @@ kbd {
 .consent-banner .btn { flex: none; padding: 9px 16px; font-size: 13px; }
 .inline-link { color: #8fe9ff; font-weight: 800; text-decoration: underline; font-size: inherit; }
 
+/* Reserve a native AdMob banner strip so the ad never covers the aim canvas or HUD. */
+body.has-native-banner { --native-ad-h: 56px; }
+body.has-native-banner .stage-wrap,
+body.has-native-banner .stage,
+body.has-native-banner #gameCanvas { height: calc(100vh - var(--native-ad-h)); }
+body.has-native-banner .hint-pill { bottom: calc(20px + var(--sab) + var(--native-ad-h)); }
+body.has-native-banner .title-screen { padding-bottom: calc(58px + var(--sab)); }
+body.has-native-banner .modal-screen,
+body.has-native-banner .result-screen { padding-bottom: calc(58px + var(--sab)); }
+body.has-native-banner .consent-banner { bottom: calc(12px + var(--sab) + var(--native-ad-h)); }
+
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
   .shop-grid { grid-template-columns: 1fr; }
