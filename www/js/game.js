@@ -385,11 +385,14 @@
      ========================================================= */
   function maybeShowConsent() {
     if (!el.consentBanner) return;
-    el.consentBanner.classList.toggle('is-hidden', !!Store.state.privacyAccepted);
+    const accepted = !!Store.state.privacyAccepted;
+    el.consentBanner.classList.toggle('is-hidden', accepted);
+    if (document.body) document.body.classList.toggle('has-consent', !accepted);
   }
   function acceptPrivacy() {
     Store.acceptPrivacy();
     if (el.consentBanner) el.consentBanner.classList.add('is-hidden');
+    if (document.body) document.body.classList.remove('has-consent');
     sound.click();
     showToast('✓ Privacy & Terms accepted', 1400);
   }

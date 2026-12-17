@@ -1113,18 +1113,22 @@ kbd {
 .boost-panel .btn { margin-top: 8px; }
 .boost-panel .ad-slot { min-height: 44px; font-size: 10px; }
 
-/* ---------- first-launch consent banner ---------- */
+/* ---------- first-launch consent banner (slim bottom bar) ---------- */
 .consent-banner {
-  position: fixed; z-index: 40; left: 50%; bottom: calc(12px + var(--sab)); transform: translateX(-50%);
-  width: min(760px, calc(100% - 20px)); display: flex; align-items: center; gap: 12px;
-  padding: 11px 13px; border-radius: 16px;
-  background: linear-gradient(180deg, rgba(18, 50, 78, .97), rgba(8, 26, 44, .98));
-  border: 2px solid rgba(255, 210, 63, .55); box-shadow: 0 10px 30px rgba(0, 0, 0, .55);
+  position: fixed; z-index: 40; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; gap: 10px;
+  padding: 5px 14px calc(5px + var(--sab));
+  background: linear-gradient(180deg, rgba(8, 26, 44, .92), rgba(5, 18, 32, .98));
+  border-top: 1.5px solid rgba(255, 210, 63, .45);
+  box-shadow: 0 -8px 20px rgba(0, 0, 0, .35);
 }
-.consent-banner p { flex: 1; font-size: 11.5px; line-height: 1.45; color: #d9eefb; font-weight: 600; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.consent-banner p svg { width: 16px; height: 16px; color: var(--gold); flex: none; }
-.consent-banner .btn { flex: none; padding: 9px 16px; font-size: 13px; }
+.consent-banner p { flex: 1; min-width: 0; margin: 0; font-size: 11px; line-height: 1.2; color: #d9eefb; font-weight: 600; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; }
+.consent-banner p svg { width: 14px; height: 14px; color: var(--gold); flex: none; }
+.consent-banner .btn { flex: none; padding: 5px 14px; font-size: 12px; min-height: 28px; border-radius: 9px; }
 .inline-link { color: #8fe9ff; font-weight: 800; text-decoration: underline; font-size: inherit; }
+
+/* While the consent bar is up, lift the hint pill so the bar never covers it. */
+body.has-consent .hint-pill { bottom: calc(46px + var(--sab)); }
 
 /* Reserve a native AdMob banner strip so the ad never covers the aim canvas or HUD. */
 body.has-native-banner { --native-ad-h: 56px; }
@@ -1135,7 +1139,7 @@ body.has-native-banner .hint-pill { bottom: calc(20px + var(--sab) + var(--nativ
 body.has-native-banner .title-screen { padding-bottom: calc(58px + var(--sab)); }
 body.has-native-banner .modal-screen,
 body.has-native-banner .result-screen { padding-bottom: calc(58px + var(--sab)); }
-body.has-native-banner .consent-banner { bottom: calc(12px + var(--sab) + var(--native-ad-h)); }
+body.has-native-banner .consent-banner { bottom: var(--native-ad-h); }
 
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
@@ -1149,8 +1153,9 @@ body.has-native-banner .consent-banner { bottom: calc(12px + var(--sab) + var(--
   .coin-chip b { font-size: 12px; }
   .pause-extra { grid-template-columns: 1fr; }
   .legal-actions .btn { flex: 1 1 130px; justify-content: center; }
-  .consent-banner { flex-direction: column; align-items: stretch; gap: 8px; }
-  .consent-banner .btn { width: 100%; }
+  .consent-banner { gap: 8px; padding-left: 10px; padding-right: 10px; }
+  .consent-banner p { font-size: 10px; }
+  .consent-banner .btn { padding: 5px 10px; font-size: 11px; }
   .shop-upi { flex-direction: column; align-items: stretch; text-align: center; }
   .sync-actions { grid-template-columns: 1fr; }
 }

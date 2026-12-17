@@ -412,10 +412,10 @@
    */
   /* ---------- expression head sprites (assets/character/head-*.png) ---------- */
   const HEAD_SRC = {
-    idle: 'assets/character/head-idle.png?v=1.3.8',
-    aim: 'assets/character/head-aim.png?v=1.3.8',
-    win: 'assets/character/head-win.png?v=1.3.8',
-    spill: 'assets/character/head-spill.png?v=1.3.8'
+    idle: 'assets/character/head-idle.png?v=1.3.9',
+    aim: 'assets/character/head-aim.png?v=1.3.9',
+    win: 'assets/character/head-win.png?v=1.3.9',
+    spill: 'assets/character/head-spill.png?v=1.3.9'
   };
   A.headSprites = {};
   (function loadHeadSprites() {
@@ -437,10 +437,11 @@
     const img = A.headSprites[headSpriteKey(state)];
     return img && (img.width || img.naturalWidth) ? img : null;
   }
-  /* The bust sprite is drawn at its natural aspect ratio. 410 keeps the
-     mouth, chin and neck fully above the collar lapels (444) and red tee
-     (~442); the body neck below is extended up to meet it. */
-  A.headFit = { w: 150, bottom: 410 };
+  /* The bust sprite is drawn at its natural aspect ratio with the bottom of
+     the PNG tucked just under the collar line (445): the mouth and chin stay
+     above the red tee, and the collar lapels are redrawn over the cut edge so
+     the head sits flush in the jacket instead of floating above it. */
+  A.headFit = { w: 150, bottom: 445 };
   function drawHeadSprite(ctx, img) {
     const w = A.headFit.w, bottom = A.headFit.bottom;
     const h = w * (img.height / img.width);
@@ -873,6 +874,13 @@
       drawHeadSprite(ctx, headImg);
       if (pal.crown) crown(ctx, t, stateTime);
       ctx.restore();
+      /* Collar lapels back on top: they tuck the cut bottom edge of the head
+         PNG into the jacket so no rectangular seam shows. */
+      if (!pal.bubble) {
+        ctx.fillStyle = pal.jacket[0]; ctx.strokeStyle = INK; ctx.lineWidth = 5.5; ctx.lineJoin = 'round';
+        A.poly(ctx, [[176, 446], [190, 444], [180, 468], [170, 462]]); ctx.fill(); ctx.stroke();
+        A.poly(ctx, [[222, 446], [208, 444], [218, 466], [230, 460]]); ctx.fill(); ctx.stroke();
+      }
     }
 
     ctx.restore(); /* end upper body group */

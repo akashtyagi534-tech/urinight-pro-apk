@@ -513,12 +513,14 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   /* ---------- 7. consent, coins, shop, save/sync, legal, boost ---------- */
   // first-launch privacy banner
   ok(!$('consentBanner').classList.contains('is-hidden'), 'privacy consent banner shows on first launch');
+  ok(win.document.body.classList.contains('has-consent'), 'consent bar state is applied to the body');
   click('btnConsentPolicy'); frames(1);
   ok(visible('legalScreen'), 'consent policy link opens the legal modal');
   click('btnLegalAccept'); frames(1);
   ok(!visible('legalScreen'), 'legal modal closes after accept');
   eq(S.state.privacyAccepted, true, 'privacy acceptance is saved');
   ok($('consentBanner').classList.contains('is-hidden'), 'consent banner hidden after accept');
+  ok(!win.document.body.classList.contains('has-consent'), 'consent bar state cleared after accept');
 
   // coins + Pro Shop
   UP.game.goTitle(); frames(2);
