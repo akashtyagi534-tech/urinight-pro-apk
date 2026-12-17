@@ -412,10 +412,10 @@
    */
   /* ---------- expression head sprites (assets/character/head-*.png) ---------- */
   const HEAD_SRC = {
-    idle: 'assets/character/head-idle.png?v=1.3.9',
-    aim: 'assets/character/head-aim.png?v=1.3.9',
-    win: 'assets/character/head-win.png?v=1.3.9',
-    spill: 'assets/character/head-spill.png?v=1.3.9'
+    idle: 'assets/character/head-idle.png?v=1.3.10',
+    aim: 'assets/character/head-aim.png?v=1.3.10',
+    win: 'assets/character/head-win.png?v=1.3.10',
+    spill: 'assets/character/head-spill.png?v=1.3.10'
   };
   A.headSprites = {};
   (function loadHeadSprites() {
@@ -449,8 +449,322 @@
     ctx.drawImage(img, 0, 0, img.width, img.height, 208 - w / 2, bottom - h, w, h);
   }
 
+  /* ---------- Saris: the munda sniper (bald, winking, olive zip hoodie) ---------- */
+  const SARIS = {
+    skin: '#d99a63', light: '#f2c08d', shade: '#a86a3c', deep: '#7c4e2e',
+    line: 'rgba(120,66,32,.6)', blush: 'rgba(214,96,74,.3)',
+    hood: ['#93a356', '#6f7d3c', '#4b5626'], hoodLight: 'rgba(219,238,146,.45)',
+    hoodShade: 'rgba(30,40,10,.4)', tee: '#e85a2a', teeShade: 'rgba(140,40,10,.35)',
+    pants: ['#3d4655', '#2b313d', '#1b202a'], pantsLight: 'rgba(190,210,235,.22)',
+    wrist: '#ef7a2e', bead: '#7d4c23'
+  };
+
+  function sarisNeck(ctx) {
+    /* Neck reaches from behind the chin down into the collar: no gap, no clip. */
+    A.rr(ctx, 190, 422, 38, 58, 12);
+    const g = ctx.createLinearGradient(190, 422, 228, 480);
+    g.addColorStop(0, SARIS.skin); g.addColorStop(1, SARIS.shade);
+    ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6.5; ctx.stroke();
+    ctx.fillStyle = 'rgba(84,44,22,.26)'; A.rr(ctx, 190, 422, 38, 16, 10); ctx.fill();
+  }
+
+  function sarisEyeOpen(ctx, x, y, rx, ry, lookX, lookY) {
+    A.ell(ctx, x, y, rx, ry, 0); ctx.fillStyle = '#fdf8ef'; ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
+    A.ell(ctx, x + (lookX || 0), y + (lookY || 0), rx * 0.44, ry * 0.5, 0); ctx.fillStyle = '#6b4423'; ctx.fill();
+    A.ell(ctx, x + (lookX || 0), y + (lookY || 0), rx * 0.2, ry * 0.24, 0); ctx.fillStyle = '#1a1208'; ctx.fill();
+    A.ell(ctx, x + (lookX || 0) - rx * 0.22, y + (lookY || 0) - ry * 0.24, rx * 0.12, ry * 0.14, 0); ctx.fillStyle = '#ffffff'; ctx.fill();
+  }
+
+  function sarisHead(ctx, expr, opts) {
+    opts = opts || {};
+    const profile = !!opts.profile;
+    ctx.save();
+    ctx.translate(opts.x || 208, opts.y || 388);
+    if (opts.tilt) ctx.rotate(opts.tilt);
+    const skinG = ctx.createLinearGradient(-58, -62, 58, 62);
+    skinG.addColorStop(0, SARIS.light); skinG.addColorStop(0.55, SARIS.skin); skinG.addColorStop(1, SARIS.shade);
+
+    if (profile) {
+      /* side profile facing right */
+      ctx.beginPath();
+      ctx.moveTo(-54, -6);
+      ctx.bezierCurveTo(-60, -52, -22, -68, 8, -60);
+      ctx.bezierCurveTo(42, -50, 56, -20, 52, 8);
+      ctx.bezierCurveTo(50, 22, 44, 30, 36, 36);
+      ctx.quadraticCurveTo(28, 54, 6, 58);
+      ctx.bezierCurveTo(-28, 62, -54, 34, -54, -6);
+      ctx.closePath();
+      ctx.fillStyle = skinG; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.stroke();
+      /* nose + brow ridge */
+      ctx.beginPath(); ctx.moveTo(50, -8); ctx.quadraticCurveTo(72, 4, 64, 18); ctx.quadraticCurveTo(58, 28, 46, 24);
+      ctx.fillStyle = SARIS.light; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
+      /* ear */
+      A.ell(ctx, -24, 6, 14, 18, -0.12); ctx.fillStyle = SARIS.shade; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
+      A.ell(ctx, -23, 7, 6, 9, -0.2); ctx.fillStyle = SARIS.line; ctx.fill();
+      /* one determined eye + brow */
+      sarisEyeOpen(ctx, 22, -6, 15, 12, 6, 0);
+      ctx.strokeStyle = '#241a12'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(2, -28); ctx.lineTo(40, -22); ctx.stroke();
+      /* mouth */
+      ctx.strokeStyle = INK; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(30, 32); ctx.quadraticCurveTo(40, 34, 46, 28); ctx.stroke();
+      /* goatee stubble */
+      ctx.fillStyle = 'rgba(40,26,16,.22)';
+      A.ell(ctx, 26, 46, 18, 8, 0.1); ctx.fill();
+      /* scalp shine */
+      A.ell(ctx, -14, -46, 20, 8, -0.45); ctx.fillStyle = 'rgba(255,240,220,.35)'; ctx.fill();
+    } else {
+      A.ell(ctx, 0, 0, 60, 64, 0); ctx.fillStyle = skinG; ctx.fill();
+      ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.stroke();
+      /* ears */
+      A.ell(ctx, -59, 8, 12, 17, -0.16); ctx.fillStyle = SARIS.shade; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
+      A.ell(ctx, 59, 8, 12, 17, 0.16); ctx.fillStyle = SARIS.shade; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
+      /* bald scalp shine */
+      A.ell(ctx, -20, -44, 24, 10, -0.5); ctx.fillStyle = 'rgba(255,240,220,.3)'; ctx.fill();
+      /* brows */
+      ctx.strokeStyle = '#241a12'; ctx.lineWidth = 8.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-42, -22); ctx.quadraticCurveTo(-28, -30, -10, -24); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(12, -26); ctx.quadraticCurveTo(30, -32, 44, -22); ctx.stroke();
+      /* left eye open, right eye a confident wink */
+      if (expr === 'shock') {
+        sarisEyeOpen(ctx, -26, -2, 16, 19, -2, 0);
+        sarisEyeOpen(ctx, 26, -2, 16, 19, 2, 0);
+      } else {
+        sarisEyeOpen(ctx, -26, -2, 15, 13, -4, 1);
+        ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(12, -2); ctx.quadraticCurveTo(26, -10, 40, -1); ctx.stroke();
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(38, 0); ctx.lineTo(45, 4); ctx.stroke();
+      }
+      /* nose */
+      ctx.strokeStyle = SARIS.line; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(2, 10); ctx.quadraticCurveTo(-4, 22, 4, 25); ctx.quadraticCurveTo(10, 27, 14, 23); ctx.stroke();
+      A.ell(ctx, 4, 22, 11, 7, 0.1); ctx.fillStyle = SARIS.light; ctx.fill();
+      /* mouth */
+      if (expr === 'grin') {
+        ctx.beginPath(); ctx.moveTo(-20, 30); ctx.quadraticCurveTo(0, 54, 24, 28); ctx.quadraticCurveTo(2, 44, -20, 30);
+        ctx.fillStyle = '#4e1724'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5.5; ctx.stroke();
+        ctx.save(); ctx.beginPath(); ctx.moveTo(-20, 30); ctx.quadraticCurveTo(0, 54, 24, 28); ctx.quadraticCurveTo(2, 44, -20, 30); ctx.clip();
+        A.rr(ctx, -18, 28, 42, 8, 3); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.restore();
+      } else if (expr === 'shock') {
+        A.ell(ctx, 2, 36, 12, 15, 0.05); ctx.fillStyle = '#4e1724'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
+      } else {
+        ctx.strokeStyle = INK; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-18, 32); ctx.quadraticCurveTo(0, 40, 22, 28); ctx.stroke();
+        ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(22, 28); ctx.quadraticCurveTo(27, 26, 28, 21); ctx.stroke();
+      }
+      /* stubble goatee + soul patch */
+      ctx.fillStyle = 'rgba(40,26,16,.2)';
+      A.ell(ctx, 2, 46, 22, 9, 0); ctx.fill();
+      A.rr(ctx, -4, 40, 12, 8, 3); ctx.fillStyle = 'rgba(30,20,12,.45)'; ctx.fill();
+      /* blush */
+      A.ell(ctx, -42, 20, 12, 6, -0.1); ctx.fillStyle = SARIS.blush; ctx.fill();
+      A.ell(ctx, 44, 20, 12, 6, 0.1); ctx.fillStyle = SARIS.blush; ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function sarisLegs(ctx, mode) {
+    if (mode === 'lunge') {
+      limb(ctx, [[196, 590], [172, 652], [150, 698]], SARIS.pants[1], 34);
+      limb(ctx, [[224, 590], [248, 646], [260, 690]], SARIS.pants[0], 36);
+      A.rr(ctx, 136, 690, 28, 14, 6); ctx.fillStyle = SARIS.pants[2]; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4.5; ctx.stroke();
+      A.rr(ctx, 247, 682, 28, 14, 6); ctx.fillStyle = SARIS.pants[2]; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4.5; ctx.stroke();
+      sneaker(ctx, 150, 702, 0.98);
+      sneaker(ctx, 262, 694, 1.03);
+      return;
+    }
+    limb(ctx, [[196, 590], [186, 654], [180, 700]], SARIS.pants[1], 34);
+    limb(ctx, [[224, 590], [232, 652], [230, 698]], SARIS.pants[0], 36);
+    /* cargo pockets + rolled cuffs */
+    A.rr(ctx, 162, 636, 24, 26, 5); ctx.fillStyle = SARIS.pants[0]; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4.5; ctx.stroke();
+    A.rr(ctx, 216, 632, 24, 26, 5); ctx.fillStyle = SARIS.pants[0]; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4.5; ctx.stroke();
+    A.line(ctx, 164, 642, 184, 642, 'rgba(0,0,0,.35)', 3);
+    A.line(ctx, 218, 638, 238, 638, 'rgba(0,0,0,.35)', 3);
+    A.rr(ctx, 168, 692, 26, 14, 6); ctx.fillStyle = SARIS.pants[2]; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4.5; ctx.stroke();
+    A.rr(ctx, 217, 690, 28, 14, 6); ctx.fillStyle = SARIS.pants[2]; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4.5; ctx.stroke();
+    sneaker(ctx, 180, 702, 1);
+    sneaker(ctx, 232, 700, 1.04);
+  }
+
+  function sarisHoodie(ctx, opts) {
+    opts = opts || {};
+    /* hood bunched behind the neck */
+    ctx.beginPath();
+    ctx.moveTo(142, 500);
+    ctx.bezierCurveTo(126, 470, 140, 440, 172, 432);
+    ctx.quadraticCurveTo(208, 420, 244, 432);
+    ctx.bezierCurveTo(276, 440, 290, 470, 274, 500);
+    ctx.quadraticCurveTo(246, 486, 208, 486);
+    ctx.quadraticCurveTo(170, 486, 142, 500);
+    ctx.closePath();
+    const hg = ctx.createLinearGradient(140, 424, 276, 500);
+    hg.addColorStop(0, SARIS.hood[0]); hg.addColorStop(0.55, SARIS.hood[1]); hg.addColorStop(1, SARIS.hood[2]);
+    ctx.fillStyle = hg; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.lineJoin = 'round'; ctx.stroke();
+    /* hood inner shadow */
+    ctx.beginPath(); ctx.moveTo(168, 452); ctx.quadraticCurveTo(208, 438, 248, 452); ctx.quadraticCurveTo(228, 476, 208, 478); ctx.quadraticCurveTo(188, 476, 168, 452);
+    ctx.fillStyle = 'rgba(20,28,10,.35)'; ctx.fill();
+
+    /* orange tee at the neckline */
+    ctx.beginPath(); ctx.moveTo(180, 452); ctx.quadraticCurveTo(208, 486, 236, 452);
+    ctx.lineTo(236, 468); ctx.quadraticCurveTo(208, 500, 180, 468); ctx.closePath();
+    ctx.fillStyle = SARIS.tee; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
+
+    /* zip-up hoodie body */
+    const body = new Path2D();
+    body.moveTo(138, 566);
+    body.bezierCurveTo(126, 528, 130, 484, 148, 464);
+    body.quadraticCurveTo(172, 446, 200, 446);
+    body.quadraticCurveTo(236, 446, 258, 466);
+    body.bezierCurveTo(272, 492, 272, 532, 258, 566);
+    body.quadraticCurveTo(228, 578, 198, 574);
+    body.quadraticCurveTo(164, 578, 138, 566);
+    body.closePath();
+    const bg = ctx.createLinearGradient(126, 446, 274, 576);
+    bg.addColorStop(0, SARIS.hood[0]); bg.addColorStop(0.55, SARIS.hood[1]); bg.addColorStop(1, SARIS.hood[2]);
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.save(); ctx.clip(body);
+    ctx.fillStyle = SARIS.hoodLight;
+    ctx.beginPath(); ctx.moveTo(150, 470); ctx.bezierCurveTo(142, 500, 144, 534, 152, 560); ctx.lineTo(162, 556); ctx.bezierCurveTo(154, 530, 154, 500, 162, 474); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = SARIS.hoodShade;
+    ctx.beginPath(); ctx.moveTo(244, 470); ctx.bezierCurveTo(258, 500, 258, 540, 246, 568); ctx.lineTo(262, 568); ctx.lineTo(262, 462); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.lineJoin = 'round'; ctx.stroke(body);
+
+    /* zip line + pull */
+    A.line(ctx, 208, 462, 208, 572, 'rgba(20,28,10,.65)', 3.5);
+    ctx.strokeStyle = '#d8e2b0'; ctx.lineWidth = 2;
+    for (let zy = 468; zy <= 568; zy += 7) { ctx.beginPath(); ctx.moveTo(205, zy); ctx.lineTo(211, zy + 3); ctx.stroke(); }
+    A.rr(ctx, 204, 480, 9, 16, 3); ctx.fillStyle = '#c9d4a4'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+
+    /* drawstrings */
+    ctx.strokeStyle = '#e9efcf'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(190, 474); ctx.quadraticCurveTo(186, 496, 190, 512); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(226, 474); ctx.quadraticCurveTo(230, 496, 226, 512); ctx.stroke();
+    A.rr(ctx, 187, 510, 6, 10, 3); ctx.fillStyle = '#c9d4a4'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+    A.rr(ctx, 223, 510, 6, 10, 3); ctx.fillStyle = '#c9d4a4'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+
+    /* kangaroo pocket seams */
+    ctx.strokeStyle = 'rgba(20,28,10,.55)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(168, 536); ctx.lineTo(204, 548); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(248, 536); ctx.lineTo(212, 548); ctx.stroke();
+
+    /* ribbed hem */
+    A.rr(ctx, 140, 560, 116, 14, 7); ctx.fillStyle = SARIS.hood[2]; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
+    ctx.strokeStyle = 'rgba(233,239,207,.35)'; ctx.lineWidth = 2.5;
+    for (let rx = 148; rx < 252; rx += 9) { ctx.beginPath(); ctx.moveTo(rx, 562); ctx.lineTo(rx, 572); ctx.stroke(); }
+  }
+
+  function sarisPoint(ctx, x, y) {
+    A.ell(ctx, x, y, 12, 11, 0); ctx.fillStyle = SARIS.skin; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5.5; ctx.stroke();
+    A.rr(ctx, x + 6, y - 5, 20, 9, 4.5); ctx.fillStyle = SARIS.skin; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
+    A.rr(ctx, x + 20, y - 4, 10, 8, 4); ctx.fillStyle = SARIS.light; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
+  }
+
+  const SARIS_WIN_LINE = 'SARIS SNIPER!';
+  function sarisCelebrationText(ctx, stateTime) {
+    const pop = A.easeOutBack(Math.min(1, stateTime / 0.3));
+    ctx.save();
+    ctx.translate(344, 244); ctx.rotate(-0.07); ctx.scale(pop, pop);
+    A.starPath(ctx, 0, 0, 86, 62, 14, -Math.PI / 2);
+    const sg = ctx.createLinearGradient(0, -60, 0, 60);
+    sg.addColorStop(0, '#fff3a8'); sg.addColorStop(0.6, '#ffd23f'); sg.addColorStop(1, '#ff9a1f');
+    ctx.fillStyle = sg; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.font = '900 27px ' + (A.FONT_DISPLAY || 'sans-serif');
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.strokeStyle = INK; ctx.lineWidth = 8;
+    const words = SARIS_WIN_LINE.split(' ');
+    ctx.strokeText(words[0], 0, -14); ctx.strokeText(words[1], 0, 16);
+    ctx.fillStyle = '#ffffff'; ctx.fillText(words[0], 0, -14); ctx.fillText(words[1], 0, 16);
+    ctx.restore();
+  }
+
+  function drawSaris(ctx, state, t, stateTime, opts) {
+    opts = opts || {};
+    const aim = state === 'aiming' || state === 'firing';
+    const win = state === 'win';
+    const lose = state === 'lose';
+    const bob = aim ? 4 + Math.sin(t * 3.2) * 1.5 : (win ? -Math.abs(Math.sin(t * 4.4)) * 5 : Math.sin(t * 2.1) * 1.8);
+    const lean = aim ? 0.09 : (win ? -0.02 : 0.004);
+    const profileHead = aim;
+
+    ctx.save();
+    /* floor shadow */
+    A.ell(ctx, 196, 757, 92, 17, 0); ctx.fillStyle = 'rgba(7,20,36,.27)'; ctx.fill();
+
+    /* legs / sneakers first */
+    sarisLegs(ctx, aim ? 'lunge' : 'stand');
+
+    /* upper body group */
+    ctx.save();
+    ctx.translate(194, 600); ctx.rotate(lean); ctx.translate(-194, -600 + bob);
+
+    /* hood + neck: neck first so the collar can wrap it, head last */
+    sarisNeck(ctx);
+    sarisHoodie(ctx, {});
+
+    /* arms */
+    if (aim) {
+      limb(ctx, [[160, 476], [150, 512], [176, 522]], SARIS.hood[1], 26);
+      cuff(ctx, [150, 512], [176, 522], SARIS.hood[2], 26);
+      hand(ctx, 178, 524, 15, true);
+      limb(ctx, [[246, 472], [290, 456], [326, 444]], SARIS.hood[1], 27);
+      cuff(ctx, [290, 456], [326, 444], SARIS.hood[2], 27);
+      /* orange wristband */
+      A.rr(ctx, 310, 438, 14, 10, 4); ctx.fillStyle = SARIS.wrist; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+      sarisPoint(ctx, 330, 442);
+    } else if (win) {
+      limb(ctx, [[150, 474], [132, 516], [166, 548]], SARIS.hood[1], 27);
+      cuff(ctx, [132, 516], [166, 548], SARIS.hood[2], 27);
+      hand(ctx, 168, 550, 15, false);
+      limb(ctx, [[248, 470], [284, 432], [298, 398]], SARIS.hood[1], 27);
+      cuff(ctx, [284, 432], [298, 398], SARIS.hood[2], 27);
+      A.rr(ctx, 292, 404, 13, 10, 4); ctx.fillStyle = SARIS.wrist; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+      hand(ctx, 300, 394, 17, true, true);
+    } else {
+      limb(ctx, [[150, 474], [132, 518], [142, 558]], SARIS.hood[1], 27);
+      cuff(ctx, [132, 518], [142, 558], SARIS.hood[2], 27);
+      /* beaded bracelet on the hanging wrist */
+      for (let i = 0; i < 4; i++) { A.ell(ctx, 138 + i * 3.4, 548 + (i % 2) * 3, 3.6, 3.6, 0); ctx.fillStyle = SARIS.bead; ctx.fill(); ctx.strokeStyle = '#2a1608'; ctx.lineWidth = 1.6; ctx.stroke(); }
+      hand(ctx, 144, 566, 15, false);
+      limb(ctx, [[248, 474], [266, 516], [242, 544]], SARIS.hood[1], 27);
+      cuff(ctx, [266, 516], [242, 544], SARIS.hood[2], 27);
+      hand(ctx, 240, 548, 15, true);
+    }
+
+    /* head LAST: always on top of neck, hood and collar */
+    if (lose) {
+      sarisHead(ctx, 'shock', { tilt: -0.03 });
+      /* sweat drop */
+      sweatDrop(ctx, 286, 338, 7, 0.5, 0.9);
+      ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(120, 330); ctx.lineTo(108, 314); ctx.moveTo(280, 320); ctx.lineTo(294, 306); ctx.stroke();
+    } else if (win) {
+      sarisHead(ctx, 'grin', { tilt: -0.02 });
+      /* sunglasses perched on the bald head */
+      ctx.save(); ctx.translate(208, 336); ctx.rotate(-0.03);
+      A.rr(ctx, -44, -9, 34, 18, 7); ctx.fillStyle = '#0a0c12'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
+      A.rr(ctx, 10, -9, 34, 18, 7); ctx.fillStyle = '#0a0c12'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
+      A.rr(ctx, -10, -5, 20, 6, 3); ctx.fillStyle = '#0a0c12'; ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(-38, -5, 8, 4); ctx.fillRect(16, -5, 8, 4);
+      ctx.restore();
+    } else if (profileHead) {
+      sarisHead(ctx, 'focus', { profile: true, x: 220, y: 382, tilt: 0.02 });
+    } else {
+      sarisHead(ctx, 'wink', { tilt: 0.01 });
+    }
+
+    ctx.restore(); /* end upper body group */
+
+    if (win) sarisCelebrationText(ctx, stateTime);
+    ctx.restore();
+  }
+
   A.drawCharacter = function (ctx, state, t, stateTime, opts) {
     opts = opts || {};
+    const characterId = opts.character || (UP.Store && UP.Store.state && UP.Store.state.character) || 'amit';
+    if (characterId === 'saris') { drawSaris(ctx, state, t, stateTime, opts); return; }
     const aim = state === 'aiming';
     const firing = state === 'firing';
     const win = state === 'win';

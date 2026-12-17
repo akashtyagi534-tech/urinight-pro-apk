@@ -174,6 +174,15 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   eq(G.modal, 'outfits', 'outfits modal state');
   eq($('outfitList').querySelectorAll('.cosmetic-card').length, 3, '3 Amit outfits listed');
   eq($('trailList').querySelectorAll('.cosmetic-card').length, 3, '3 stream trails listed');
+  eq($('characterList').querySelectorAll('.cosmetic-card').length, 2, '2 playable characters listed');
+  ok($('characterList').querySelector('[data-id="amit"]').classList.contains('equipped'), 'Amit equipped by default');
+  $('characterList').querySelector('[data-id="saris"]').click(); frames(1);
+  eq(S.state.character, 'saris', 'Saris character equipped on tap');
+  ok($('characterList').querySelector('[data-id="saris"]').classList.contains('equipped'), 'Saris card shows equipped');
+  $('characterList').querySelector('[data-id="amit"]').click(); frames(1);
+  eq(S.state.character, 'amit', 'Amit can be re-equipped');
+  $('characterList').querySelector('[data-id="saris"]').click(); frames(1);
+  eq(S.state.character, 'saris', 'Saris stays equipped for the Level 01 gameplay run');
   ok($('outfitList').querySelector('[data-id="olive"]').classList.contains('equipped'), 'olive overshirt equipped by default');
   ok($('outfitList').querySelector('[data-id="golden"]').classList.contains('locked'), 'golden outfit locked at 0 points');
   ok($('trailList').querySelector('[data-id="neon"]').classList.contains('locked'), 'neon trail locked at 0 points');

@@ -45,6 +45,7 @@
       privacyAccepted: false,
       outfit: 'olive',
       trail: 'gold',
+      character: 'amit',
       reels: false
     };
   }
@@ -106,6 +107,7 @@
     // outfits & trails: only keep a selection the player has actually unlocked
     out.outfit = (hasItem(OUTFITS, raw.outfit) && itemCost(OUTFITS, raw.outfit) <= out.points) ? raw.outfit : 'olive';
     out.trail = (hasItem(TRAILS, raw.trail) && (itemCost(TRAILS, raw.trail) <= out.points || out.shop[raw.trail])) ? raw.trail : 'gold';
+    out.character = raw.character === 'saris' ? 'saris' : 'amit';
     out.reels = !!raw.reels;
     return out;
   }
@@ -243,6 +245,7 @@
         gifts: state.gifts,
         outfit: state.outfit,
         trail: state.trail,
+        character: state.character,
         profile: state.profile,
         privacyAccepted: state.privacyAccepted
       };
@@ -302,6 +305,9 @@
     selectTrail(id) {
       if (!this.trailUnlocked(id)) return false;
       state.trail = id; persist(); return true;
+    },
+    selectCharacter(id) {
+      state.character = id === 'saris' ? 'saris' : 'amit'; persist(); return true;
     },
 
     recordLevel(id, stars, meta) {

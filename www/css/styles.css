@@ -718,6 +718,7 @@ kbd {
 .cosmetic-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .cosmetic-dot.olive { background: #a9bd52; box-shadow: 0 0 0 3px rgba(169, 189, 82, .22); }
 .cosmetic-dot.gold { background: #ffd23f; box-shadow: 0 0 0 3px rgba(255, 210, 63, .22); }
+.cosmetic-dot.orange { background: #ef7a2e; box-shadow: 0 0 0 3px rgba(239, 122, 46, .22); }
 .cosmetic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .cosmetic-card {
   position: relative; display: flex; align-items: center; gap: 11px; text-align: left; padding: 11px 12px 11px 11px;

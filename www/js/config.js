@@ -3,7 +3,7 @@
   'use strict';
   const UP = (root.UP = root.UP || {});
 
-  UP.APP_VERSION = '1.3.9';
+  UP.APP_VERSION = '1.3.10';
   UP.APP_EDITION = 'Amit Edition';
   UP.APP_NAME = 'Urinight Pro: Bathroom Aim Master';
   UP.DEVELOPER_NAME = 'Akash Tyagi';
@@ -40,6 +40,12 @@
     { id: 'gold', name: 'Golden Stream', sub: 'Classic warm gold', cost: 0, color: '#ffbe2a', badge: '💛' },
     { id: 'neon', name: 'Neon Stream', sub: 'Cyber cyan + magenta', cost: 4000, color: '#39f5ff', badge: '💠' },
     { id: 'fire', name: 'Fire Stream', sub: 'Blazing hot streak', cost: 12000, color: '#ff7a1a', badge: '🔥' }
+  ];
+
+  /* Playable characters: Amit (original) and Saris (munda sniper). */
+  UP.CHARACTERS = [
+    { id: 'amit', name: 'Amit', sub: 'Original hero · full hair', color: '#7f8f3f', badge: '🎯' },
+    { id: 'saris', name: 'Saris', sub: 'Munda sniper · winking', color: '#e8732a', badge: '🧢' }
   ];
 
   UP.WORLD = {

@@ -43,7 +43,7 @@
     levelSelect: $('levelSelect'), btnLevelsBack: $('btnLevelsBack'), levelsStarTotal: $('levelsStarTotal'),
     chapterStrip: $('chapterStrip'), levelGrid: $('levelGrid'), levelPager: $('levelPager'),
     outfitsScreen: $('outfitsScreen'), btnOutfitsBack: $('btnOutfitsBack'), outfitsPoints: $('outfitsPoints'),
-    outfitList: $('outfitList'), trailList: $('trailList'),
+    outfitList: $('outfitList'), trailList: $('trailList'), characterList: $('characterList'),
     shopScreen: $('shopScreen'), btnShopBack: $('btnShopBack'), shopCoins: $('shopCoins'), shopList: $('shopList'),
     shopUpi: $('shopUpi'), shopUpiId: $('shopUpiId'), shopUpiPrice: $('shopUpiPrice'), btnShopUpi: $('btnShopUpi'), shopFootCoins: $('shopFootCoins'),
     accountScreen: $('accountScreen'), btnAccountBack: $('btnAccountBack'), accountName: $('accountName'), accountEmail: $('accountEmail'),
@@ -166,6 +166,11 @@
         (equipped ? '<em class="cc-state">EQUIPPED</em>' : '') + '</span>' +
         '<small>' + (item.sub || '') + '</small>' + costHtml + '</span></button>';
     }
+    if (el.characterList) {
+      let html = '';
+      (UP.CHARACTERS || []).forEach(function (ch) { html += cardHtml(ch, 'character', (st.character || 'amit') === ch.id, true); });
+      el.characterList.innerHTML = html;
+    }
     if (el.outfitList) {
       let html = '';
       (UP.OUTFITS || []).forEach(function (o) { html += cardHtml(o, 'outfit', st.outfit === o.id, Store.outfitUnlocked(o.id)); });
@@ -178,7 +183,7 @@
     }
   }
   function findCosmetic(kind, id) {
-    const list = kind === 'outfit' ? (UP.OUTFITS || []) : (UP.TRAILS || []);
+    const list = kind === 'character' ? (UP.CHARACTERS || []) : (kind === 'outfit' ? (UP.OUTFITS || []) : (UP.TRAILS || []));
     for (let i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
   }
@@ -1361,7 +1366,7 @@
     if (el.statCoins) el.statCoins.textContent = fmtInt(st.coins || 0);
     if (el.statEndless) el.statEndless.textContent = fmtInt(st.endlessBest);
     if (el.levelsSub) el.levelsSub.textContent = '1–' + Store.LEVEL_COUNT;
-    if (el.outfitsSub) el.outfitsSub.textContent = 'Style Amit · ' + fmtInt(st.points || 0) + ' pts';
+    if (el.outfitsSub) el.outfitsSub.textContent = 'Style your sniper · ' + fmtInt(st.points || 0) + ' pts';
     if (el.shopSub) el.shopSub.textContent = '🪙 ' + fmtInt(st.coins || 0) + ' coins';
     const unlocked = !!st.endlessUnlocked;
     el.btnEndless.classList.toggle('is-locked', !unlocked);
@@ -1529,10 +1534,11 @@
     A.drawPuddle(ctx, fx.puddleX, engine.spill, level.spillLimit, t, theme, fx.splashes);
     const trailStyle = (Store && Store.state && Store.state.trail) || 'gold';
     const outfitStyle = (Store && Store.state && Store.state.outfit) || 'olive';
+    const characterStyle = (Store && Store.state && Store.state.character) || 'amit';
     A.drawDroplets(ctx, engine.droplets, t, trailStyle);
     A.drawCharacter(ctx, characterStateFor(engine), t, engine.stateTime, {
       pressure: engine.effectivePressure(), wind: engine.wind, loseReason: engine.loseReason,
-      outfit: outfitStyle
+      outfit: outfitStyle, character: characterStyle
     });
     A.drawShowerCurtain(ctx, engine, t, theme);
     A.drawWindArrows(ctx, engine, t, theme);
@@ -1786,12 +1792,12 @@
         showToast('Earn more Aim Points to unlock ' + (item ? item.name : 'this style') + '!', 1900);
         return;
       }
-      const ok = kind === 'outfit' ? Store.selectOutfit(id) : Store.selectTrail(id);
+      const ok = kind === 'character' ? Store.selectCharacter(id) : (kind === 'outfit' ? Store.selectOutfit(id) : Store.selectTrail(id));
       if (ok) {
         sound.click();
         buildCosmetics();
         refreshTitle();
-        showToast((kind === 'outfit' ? 'Outfit equipped: ' : 'Stream trail equipped: ') + (item ? item.name : id), 1500);
+        showToast((kind === 'character' ? 'Character equipped: ' : (kind === 'outfit' ? 'Outfit equipped: ' : 'Stream trail equipped: ')) + (item ? item.name : id), 1500);
       }
     });
     if (el.btnShop) el.btnShop.addEventListener('click', function () { unlockAudio(); sound.click(); openOverlay('shop'); });

@@ -37,7 +37,7 @@ eq(UP.LEVELS.length, 40, '40 campaign levels');
 eq(UP.LEVEL_COUNT, UP.LEVELS.length, 'dynamic LEVEL_COUNT matches LEVELS.length');
 eq(UP.FINAL_LEVEL_ID, UP.LEVEL_COUNT, 'FINAL_LEVEL_ID is the last level');
 eq(UP.TOTAL_STARS, UP.LEVEL_COUNT * 3, 'TOTAL_STARS scales with level count');
-eq(UP.APP_VERSION, '1.3.9', 'APP_VERSION is 1.3.9');
+eq(UP.APP_VERSION, '1.3.10', 'APP_VERSION is 1.3.10');
 ok(UP.APP_EDITION.indexOf('Amit') >= 0, 'edition is Amit Edition');
 ok(!UP.UPDATE_API && !UP.RELEASE_PAGE, 'no in-app update endpoint in config');
 ok(UP.DEVELOPER_EMAIL === 'akashtyagioffice@gmail.com' && UP.DEVELOPER_NAME === 'Akash Tyagi', 'developer contact details set for store listings');
@@ -46,6 +46,7 @@ ok(['laser', 'tank', 'skins', 'vip'].every(function (id) { return UP.SHOP_ITEMS.
 ok(Array.isArray(UP.OUTFITS) && UP.OUTFITS.length >= 3, 'outfits defined');
 ok(UP.OUTFITS.some(function (o) { return o.cost === 8000; }) && UP.OUTFITS.some(function (o) { return o.cost === 20000; }), 'golden outfit at 8000 and astronaut at 20000');
 ok(Array.isArray(UP.TRAILS) && UP.TRAILS.length >= 3, 'trails defined');
+ok(UP.CHARACTERS && UP.CHARACTERS.length === 2 && UP.CHARACTERS[0].id === 'amit' && UP.CHARACTERS[1].id === 'saris', 'Amit and Saris are the two playable characters');
 UP.LEVELS.forEach(function (l, i) {
   eq(l.id, i + 1, 'level id order ' + (i + 1));
   ok(typeof l.name === 'string' && l.name.length > 2, 'L' + l.id + ' name');
@@ -400,6 +401,10 @@ ok(/\.level-card\.is-offpage\s*\{\s*display:\s*none/.test(css), 'off-page level 
     eq(fb, 445, 'head bust is tucked into the collar line');
   }
   ok(/A\.rr\(ctx, 191, neckTop, 42, 466 - neckTop, 12\)/.test(artChar), 'neck is extended up to the head sprite and ends at y=466');
+  ok(/function drawSaris/.test(artChar) && /SARIS SNIPER!/.test(artChar), 'Saris character art exists with the SARIS SNIPER! celebration');
+  const sarisStart = artChar.indexOf('function drawSaris');
+  const sarisSrc = artChar.slice(sarisStart, artChar.indexOf('A.drawCharacter = function', sarisStart));
+  ok(sarisSrc.indexOf('sarisNeck(ctx)') < sarisSrc.indexOf('sarisHoodie(ctx') && sarisSrc.indexOf('sarisHoodie(ctx') < sarisSrc.indexOf('sarisHead(ctx'), 'Saris draws neck, hoodie collar, then head last (no clipping)');
   function pngSize(file) { const b = fs.readFileSync(file); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; }
   [['head-idle.png', 606, 568], ['head-aim.png', 612, 511], ['head-win.png', 607, 545], ['head-spill.png', 662, 618]].forEach(function (row) {
     const sz = pngSize(path.join(WEB, 'assets/character', row[0]));
@@ -411,8 +416,8 @@ ok(/\.level-card\.is-offpage\s*\{\s*display:\s*none/.test(css), 'off-page level 
   ok(/android\.permission\.INTERNET/.test(manifestAds) && !/android\.permission\.ACCESS_NETWORK_STATE/.test(manifestAds) && !/com\.google\.android\.gms\.permission\.AD_ID/.test(manifestAds), 'manifest keeps INTERNET and has no ads permissions');
   const proguard = fs.readFileSync(path.join(ROOT, 'android/app/proguard-rules.pro'), 'utf8');
   ok(!/com\.google\.android\.gms\.ads|AndroidAdsBridge|com\.getcapacitor\.community\.admob/.test(proguard), 'diagnostic ProGuard has no ads keeps');
-  ok((html.match(/\?v=1\.3\.9/g) || []).length >= 10, 'index.html cache-busts scripts and CSS with ?v=1.3.9');
-  ok(/head-idle\.png\?v=1\.3\.9/.test(artChar) && /head-spill\.png\?v=1\.3\.9/.test(artChar), 'head PNG URLs are cache-busted with ?v=1.3.9');
+  ok((html.match(/\?v=1\.3\.10/g) || []).length >= 10, 'index.html cache-busts scripts and CSS with ?v=1.3.10');
+  ok(/head-idle\.png\?v=1\.3\.10/.test(artChar) && /head-spill\.png\?v=1\.3\.10/.test(artChar), 'head PNG URLs are cache-busted with ?v=1.3.10');
   ok(/function initAdMobNow/.test(game), 'AdMob initialization runs through the guarded bridge');
   ok(html.indexOf('monetization-config.js') >= 0 && html.indexOf('monetization-config.js') < html.indexOf('js/config.js'), 'monetization config loads before the game');
   const privacy = fs.readFileSync(path.join(WEB, 'privacy.html'), 'utf8');
@@ -427,14 +432,14 @@ ok(/\.level-card\.is-offpage\s*\{\s*display:\s*none/.test(css), 'off-page level 
   const manifest = fs.readFileSync(path.join(ROOT, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
   ok(manifest.indexOf('REQUEST_INSTALL_PACKAGES') < 0, 'manifest does not request REQUEST_INSTALL_PACKAGES');
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  eq(pkg.version, '1.3.9', 'package.json version is 1.3.9');
+  eq(pkg.version, '1.3.10', 'package.json version is 1.3.10');
   ok(!pkg.dependencies || !pkg.dependencies['@capacitor-community/admob'], 'Next-Gen AdMob Capacitor plugin is removed');
   ok(!/play-services-ads/.test(fs.readFileSync(path.join(ROOT, 'android/app/build.gradle'), 'utf8')), 'diagnostic build packages no ads SDK');
   ok(!/capacitor-community-admob/.test(fs.readFileSync(path.join(ROOT, 'android/capacitor.settings.gradle'), 'utf8')), 'AdMob plugin is gone from Gradle settings');
   ok(!fs.existsSync(path.join(ROOT, 'android/app/src/main/java/com/urinightpro/game/AndroidAdsBridge.java')), 'AndroidAdsBridge.java is not part of the diagnostic build');
   ok(mainActivity.indexOf('addJavascriptInterface') < 0, 'MainActivity registers no JavaScript ads interface');
   const gradle = fs.readFileSync(path.join(ROOT, 'android/app/build.gradle'), 'utf8');
-  ok(/versionCode 13/.test(gradle) && /versionName "1.3.9"/.test(gradle), 'Android versionCode 13 / versionName 1.3.9');
+  ok(/versionCode 14/.test(gradle) && /versionName "1.3.10"/.test(gradle), 'Android versionCode 14 / versionName 1.3.10');
   ok(/minifyEnabled false/.test(gradle), 'release build has R8/minify disabled for the diagnostic');
   ok(/targetSdkVersion rootProject.ext.targetSdkVersion/.test(gradle), 'Android app applies targetSdkVersion from variables.gradle');
 })();
