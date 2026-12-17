@@ -3,7 +3,7 @@
   'use strict';
   const UP = (root.UP = root.UP || {});
 
-  UP.APP_VERSION = '1.3.6';
+  UP.APP_VERSION = '1.3.7';
   UP.APP_EDITION = 'Amit Edition';
   UP.APP_NAME = 'Urinight Pro: Bathroom Aim Master';
   UP.DEVELOPER_NAME = 'Akash Tyagi';

@@ -412,10 +412,10 @@
    */
   /* ---------- expression head sprites (assets/character/head-*.png) ---------- */
   const HEAD_SRC = {
-    idle: 'assets/character/head-idle.png?v=1.3.6',
-    aim: 'assets/character/head-aim.png?v=1.3.6',
-    win: 'assets/character/head-win.png?v=1.3.6',
-    spill: 'assets/character/head-spill.png?v=1.3.6'
+    idle: 'assets/character/head-idle.png?v=1.3.7',
+    aim: 'assets/character/head-aim.png?v=1.3.7',
+    win: 'assets/character/head-win.png?v=1.3.7',
+    spill: 'assets/character/head-spill.png?v=1.3.7'
   };
   A.headSprites = {};
   (function loadHeadSprites() {
@@ -437,12 +437,15 @@
     const img = A.headSprites[headSpriteKey(state)];
     return img && (img.width || img.naturalWidth) ? img : null;
   }
-  A.headFit = { w: 150, bottom: 420 };
+  /* The bust sprite is drawn at its natural aspect ratio and anchored on the
+     neck bottom (466), so the collar in the PNG meets the game collar and the
+     face sits fully above both. */
+  A.headFit = { w: 150, bottom: 466 };
   function drawHeadSprite(ctx, img) {
-    /* The chin sits ~45px above the neck top so the head is clearly above the collar. */
     const w = A.headFit.w, bottom = A.headFit.bottom;
     const h = w * (img.height / img.width);
-    ctx.drawImage(img, 208 - w / 2, bottom - h, w, h);
+    /* Full source rect: the whole PNG, no horizontal or vertical cropping. */
+    ctx.drawImage(img, 0, 0, img.width, img.height, 208 - w / 2, bottom - h, w, h);
   }
 
   A.drawCharacter = function (ctx, state, t, stateTime, opts) {
@@ -666,10 +669,7 @@
     }
 
     const headImg = !pal.bubble ? headSpriteFor(state) : null;
-    if (headImg) {
-      drawHeadSprite(ctx, headImg);
-      if (pal.crown) crown(ctx, t, stateTime);
-    } else {
+    if (!headImg) {
     // ears (back / right behind the head)
     A.ell(ctx, 148, 399, 17, 21, -0.15); ctx.fillStyle = SKIN.base; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.stroke();
     A.ell(ctx, 148, 400, 7, 10, -0.2); ctx.fillStyle = SKIN.line; ctx.fill();
@@ -836,8 +836,7 @@
       }
       if (pal.crown) crown(ctx, t, stateTime);
     }
-
-    }
+    } /* end vector face fallback */
 
     // bubble glass front glint
     if (pal.bubble) {
@@ -864,6 +863,15 @@
     else if (lose && !dry) hand(ctx, armFront[2][0] + 4, armFront[2][1] - 5, 20, false);
     else if (lose) hand(ctx, armFront[2][0] + 2, armFront[2][1] + 14, 18, false);
     else hand(ctx, armFront[2][0] - 1, armFront[2][1] + 5, 18, true);
+
+    /* ---------- head sprite drawn LAST, on top of neck/jacket/collar ---------- */
+    if (headImg) {
+      ctx.save();
+      ctx.translate(206, 440); ctx.rotate(headTilt); ctx.translate(-206, -440);
+      drawHeadSprite(ctx, headImg);
+      if (pal.crown) crown(ctx, t, stateTime);
+      ctx.restore();
+    }
 
     ctx.restore(); /* end upper body group */
 
