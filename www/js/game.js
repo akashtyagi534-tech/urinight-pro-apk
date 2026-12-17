@@ -84,7 +84,7 @@
     previewInfo: null, resultSerial: 0,
     levelPage: 1,
     overlayReturn: null, boost: null, boostRetry: false,
-    admobReady: false, admobInitScheduled: false, nativeBannerOn: false, admobBannerFailed: false
+    admobReady: false, admobInitScheduled: false, nativeBannerOn: false, admobBannerFailed: false, rewardCallback: null
   };
 
   function makeFx() {
@@ -439,17 +439,13 @@
   function tryRewardedAd(onReward) {
     const ac = adsConfig();
     if (!ac.enabled) return false;
-    const mob = admobPlugin();
-    if (mob && ac.rewardedId) {
+    const bridge = androidAds();
+    if (bridge && typeof bridge.showRewarded === 'function') {
       try {
-        const prep = typeof mob.prepareRewardVideoAd === 'function'
-          ? mob.prepareRewardVideoAd({ adId: ac.rewardedId, isTesting: ac.testMode })
-          : Promise.resolve();
-        Promise.resolve(prep).then(function () {
-          return typeof mob.showRewardVideoAd === 'function' ? mob.showRewardVideoAd() : null;
-        }).then(onReward, function () {});
+        state.rewardCallback = onReward;
+        bridge.showRewarded();
         return true;
-      } catch (e) {}
+      } catch (e) { state.rewardCallback = null; }
     }
     if (typeof root.adBreak === 'function') {
       try { root.adBreak({ type: 'reward', name: 'free-boost', adBreakDone: onReward }); return true; } catch (e) {}
@@ -519,67 +515,49 @@
       adsenseSlot: s.bannerSlotId || cfg.adsenseBannerSlotId || ''
     };
   }
-  function admobPlugin() {
-    const cap = root.Capacitor;
-    if (!cap || !cap.Plugins || !cap.Plugins.AdMob) return null;
-    if (typeof cap.isNativePlatform === 'function' && !cap.isNativePlatform()) return null;
-    return cap.Plugins.AdMob;
+  /* Native Android bridge (window.AndroidAds from AndroidAdsBridge.java). */
+  function androidAds() {
+    const bridge = root.AndroidAds;
+    return bridge && typeof bridge.showBanner === 'function' ? bridge : null;
   }
+  root.__onAndroidReward = function () {
+    const cb = state.rewardCallback;
+    state.rewardCallback = null;
+    if (typeof cb === 'function') { try { cb(); } catch (e) {} }
+  };
   /* The native banner sits in a reserved strip below the canvas, so it never covers it. */
   function syncNativeBanner(want) {
-    const mob = admobPlugin(), ac = adsConfig();
-    if (!mob || !ac.enabled || !ac.bannerId || !state.admobReady || state.admobBannerFailed) return;
+    const bridge = androidAds(), ac = adsConfig();
+    if (!bridge || !ac.enabled || !state.admobReady || state.admobBannerFailed) return;
     if (want === state.nativeBannerOn) return;
     state.nativeBannerOn = want;
     if (doc.body) doc.body.classList.toggle('has-native-banner', want);
     try {
-      const req = want
-        ? mob.showBanner({ adId: ac.bannerId, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0, isTesting: ac.testMode })
-        : mob.hideBanner();
-      if (req && typeof req.catch === 'function') req.catch(function () {
-        state.admobBannerFailed = true; state.nativeBannerOn = false;
-        if (doc.body) doc.body.classList.remove('has-native-banner');
-        try { mob.hideBanner(); } catch (e) {}
-      });
+      if (want) bridge.showBanner(); else bridge.hideBanner();
     } catch (e) {
       state.admobBannerFailed = true; state.nativeBannerOn = false;
       if (doc.body) doc.body.classList.remove('has-native-banner');
     }
   }
   function initAdMob() {
-    const mob = admobPlugin(), ac = adsConfig();
-    if (!mob || !ac.enabled || !ac.appId || state.admobInitScheduled) return;
+    const bridge = androidAds(), ac = adsConfig();
+    if (!bridge || !ac.enabled || state.admobInitScheduled) return;
     state.admobInitScheduled = true;
-    /* Delay the native SDK until the WebView and bridge are fully up. */
     const arm = function () {
       doc.removeEventListener('pointerdown', arm, true);
       doc.removeEventListener('keydown', arm, true);
       setTimeout(function () {
-        try { initAdMobNow(mob, ac); } catch (e) {}
+        try { initAdMobNow(bridge); } catch (e) {}
       }, 3000);
     };
     /* Never touch the native ads SDK during cold boot: wait for a real tap/key. */
     doc.addEventListener('pointerdown', arm, true);
     doc.addEventListener('keydown', arm, true);
   }
-  function initAdMobNow(mob, ac) {
-    if (!mob || !ac.enabled || !ac.appId || state.admobReady) return;
-    try {
-      if (typeof mob.addListener === 'function') {
-        mob.addListener('bannerAdFailedToLoad', function () {
-          state.admobBannerFailed = true; state.nativeBannerOn = false;
-          if (doc.body) doc.body.classList.remove('has-native-banner');
-          try { mob.hideBanner(); } catch (e) {}
-        });
-      }
-    } catch (e) {}
-    try {
-      const ready = typeof mob.initialize === 'function' ? mob.initialize({}) : Promise.resolve();
-      Promise.resolve(ready).then(function () {
-        state.admobReady = true;
-        syncNativeBanner(true);
-      }).catch(function () {});
-    } catch (e) {}
+  function initAdMobNow(bridge) {
+    if (!bridge || state.admobReady) return;
+    state.admobReady = true;
+    syncNativeBanner(true);
   }
   function initMonetization() {
     const ac = adsConfig();

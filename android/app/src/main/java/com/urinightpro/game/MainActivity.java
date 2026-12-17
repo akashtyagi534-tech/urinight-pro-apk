@@ -29,6 +29,7 @@ public class MainActivity extends BridgeActivity {
     private static final String TAG = "UrinightPro";
 
     private OnBackPressedCallback backCallback;
+    private AndroidAdsBridge adsBridge;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,7 +75,7 @@ public class MainActivity extends BridgeActivity {
             if (name.startsWith("com.google.android.gms.ads.")
                 || name.startsWith("com.google.android.libraries.ads.")
                 || name.startsWith("com.google.android.ump.")
-                || name.startsWith("com.getcapacitor.community.admob.")) return true;
+                || name.startsWith("com.urinightpro.game.AndroidAdsBridge")) return true;
             String msg = t.getMessage();
             if (msg != null && (msg.contains("Mobile Ads") || msg.contains("AdMob"))) return true;
         }
@@ -92,6 +93,11 @@ public class MainActivity extends BridgeActivity {
                 hideSystemBars();
                 WebView webView = getBridge() != null ? getBridge().getWebView() : null;
                 if (webView != null) webView.resumeTimers();
+            }
+
+            @Override
+            public void onDestroy(LifecycleOwner owner) {
+                if (adsBridge != null) adsBridge.destroy();
             }
 
             @Override
@@ -166,6 +172,10 @@ public class MainActivity extends BridgeActivity {
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setTextZoom(100);
         s.setSafeBrowsingEnabled(false);
+
+        // Native AdMob bridge used by www/js/game.js as window.AndroidAds.
+        adsBridge = new AndroidAdsBridge(this, webView);
+        webView.addJavascriptInterface(adsBridge, "AndroidAds");
     }
 
     /**

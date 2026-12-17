@@ -437,11 +437,12 @@
     const img = A.headSprites[headSpriteKey(state)];
     return img && (img.width || img.naturalWidth) ? img : null;
   }
+  A.headFit = { w: 150, bottom: 466 };
   function drawHeadSprite(ctx, img) {
-    /* Fitted over the vector head so the chin meets the existing neck. */
-    const w = 116;
+    /* The sprite's bottom edge rests on the neck/collar line (neckY = 466). */
+    const w = A.headFit.w, bottom = A.headFit.bottom;
     const h = w * (img.height / img.width);
-    ctx.drawImage(img, 208 - w / 2, 474 - h, w, h);
+    ctx.drawImage(img, 208 - w / 2, bottom - h, w, h);
   }
 
   A.drawCharacter = function (ctx, state, t, stateTime, opts) {
@@ -894,5 +895,6 @@
     }
 
     ctx.restore();
+    ctx.restore(); /* balance the outer save so the canvas state stack never leaks */
   };
 })(typeof window !== 'undefined' ? window : globalThis);

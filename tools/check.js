@@ -37,7 +37,7 @@ eq(UP.LEVELS.length, 40, '40 campaign levels');
 eq(UP.LEVEL_COUNT, UP.LEVELS.length, 'dynamic LEVEL_COUNT matches LEVELS.length');
 eq(UP.FINAL_LEVEL_ID, UP.LEVEL_COUNT, 'FINAL_LEVEL_ID is the last level');
 eq(UP.TOTAL_STARS, UP.LEVEL_COUNT * 3, 'TOTAL_STARS scales with level count');
-eq(UP.APP_VERSION, '1.3.4', 'APP_VERSION is 1.3.4');
+eq(UP.APP_VERSION, '1.3.5', 'APP_VERSION is 1.3.5');
 ok(UP.APP_EDITION.indexOf('Amit') >= 0, 'edition is Amit Edition');
 ok(!UP.UPDATE_API && !UP.RELEASE_PAGE, 'no in-app update endpoint in config');
 ok(UP.DEVELOPER_EMAIL === 'akashtyagioffice@gmail.com' && UP.DEVELOPER_NAME === 'Akash Tyagi', 'developer contact details set for store listings');
@@ -392,10 +392,23 @@ ok(/\.level-card\.is-offpage\s*\{\s*display:\s*none/.test(css), 'off-page level 
   const mainActivity = fs.readFileSync(path.join(ROOT, 'android/app/src/main/java/com/urinightpro/game/MainActivity.java'), 'utf8');
   ok(/installAdCrashGuard/.test(mainActivity) && /isAdSdkFailure/.test(mainActivity) && /setDefaultUncaughtExceptionHandler/.test(mainActivity), 'MainActivity guards ad-SDK crashes');
   ok(/doc\.addEventListener\('pointerdown', arm, true\)/.test(game) && /\}, 3000\);/.test(game), 'AdMob initializes 3s after the first user interaction');
-  ok(/const w = 116;/.test(artChar) && /474 - h/.test(artChar), 'head sprites are 116px wide and anchored at the neck');
+  ok(/A\.headFit = \{ w: (\d+), bottom: (\d+) \}/.test(artChar), 'head sprite fit is configurable');
+  const fit = artChar.match(/A\.headFit = \{ w: (\d+), bottom: (\d+) \}/);
+  if (fit) {
+    const fw = parseInt(fit[1], 10), fb = parseInt(fit[2], 10);
+    ok(fw >= 110 && fw <= 150, 'head width is in the natural range (' + fw + ')');
+    eq(fb, 466, 'head bottom sits on neckY (430 + 36)');
+  }
+  const neck = artChar.match(/A\.rr\(ctx, 191, (\d+), 42, (\d+), 12\)/);
+  ok(!!neck && parseInt(neck[1], 10) + parseInt(neck[2], 10) === 466, 'neck rectangle ends at y=466');
+  function pngSize(file) { const b = fs.readFileSync(file); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; }
+  [['head-idle.png', 594, 437], ['head-aim.png', 600, 393], ['head-win.png', 594, 419], ['head-spill.png', 650, 476]].forEach(function (row) {
+    const sz = pngSize(path.join(WEB, 'assets/character', row[0]));
+    ok(sz.w === row[1] && sz.h === row[2], row[0] + ' is the 22%-bottom-trimmed head (' + sz.w + 'x' + sz.h + ')');
+  });
   ok(/android\.permission\.INTERNET/.test(manifestAds) && /android\.permission\.ACCESS_NETWORK_STATE/.test(manifestAds) && /com\.google\.android\.gms\.permission\.AD_ID/.test(manifestAds), 'manifest has INTERNET, ACCESS_NETWORK_STATE and AD_ID');
   const proguard = fs.readFileSync(path.join(ROOT, 'android/app/proguard-rules.pro'), 'utf8');
-  ok(/libraries\.ads\.mobile\.sdk/.test(proguard) && /com\.google\.android\.ump/.test(proguard) && /webview_native_ui/.test(proguard), 'release ProGuard keeps AdMob, UMP and native UI engine classes');
+  ok(/com\.google\.android\.gms\.ads/.test(proguard) && /AndroidAdsBridge/.test(proguard) && /JavascriptInterface/.test(proguard), 'release ProGuard keeps the ads SDK and JS bridge');
   ok(/function initAdMobNow/.test(game), 'AdMob initialization runs through the guarded bridge');
   ok(html.indexOf('monetization-config.js') >= 0 && html.indexOf('monetization-config.js') < html.indexOf('js/config.js'), 'monetization config loads before the game');
   const privacy = fs.readFileSync(path.join(WEB, 'privacy.html'), 'utf8');
@@ -410,10 +423,17 @@ ok(/\.level-card\.is-offpage\s*\{\s*display:\s*none/.test(css), 'off-page level 
   const manifest = fs.readFileSync(path.join(ROOT, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
   ok(manifest.indexOf('REQUEST_INSTALL_PACKAGES') < 0, 'manifest does not request REQUEST_INSTALL_PACKAGES');
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  eq(pkg.version, '1.3.4', 'package.json version is 1.3.4');
-  ok(pkg.dependencies && /^\^?9\./.test(String(pkg.dependencies['@capacitor-community/admob'] || 'x9')), 'AdMob Capacitor plugin is a dependency');
+  eq(pkg.version, '1.3.5', 'package.json version is 1.3.5');
+  ok(!pkg.dependencies || !pkg.dependencies['@capacitor-community/admob'], 'Next-Gen AdMob Capacitor plugin is removed');
+  ok(/com\.google\.android\.gms:play-services-ads:23\.6\.0/.test(fs.readFileSync(path.join(ROOT, 'android/app/build.gradle'), 'utf8')), 'classic play-services-ads 23.6.0 is the ad SDK');
+  ok(!/capacitor-community-admob/.test(fs.readFileSync(path.join(ROOT, 'android/capacitor.settings.gradle'), 'utf8')), 'AdMob plugin is gone from Gradle settings');
+  const adsBridge = fs.readFileSync(path.join(ROOT, 'android/app/src/main/java/com/urinightpro/game/AndroidAdsBridge.java'), 'utf8');
+  ['@JavascriptInterface', 'showBanner', 'hideBanner', 'showRewarded', 'ca-app-pub-8854269216923512/2086753929', 'ca-app-pub-8854269216923512/8307538184', 'runOnUiThread', 'MobileAds.initialize', '__onAndroidReward'].forEach(function (tok) {
+    ok(adsBridge.indexOf(tok) >= 0, 'AndroidAdsBridge includes ' + tok);
+  });
+  ok(/addJavascriptInterface\(adsBridge, "AndroidAds"\)/.test(mainActivity), 'MainActivity exposes window.AndroidAds');
   const gradle = fs.readFileSync(path.join(ROOT, 'android/app/build.gradle'), 'utf8');
-  ok(/versionCode 8/.test(gradle) && /versionName "1.3.4"/.test(gradle), 'Android versionCode 8 / versionName 1.3.4');
+  ok(/versionCode 9/.test(gradle) && /versionName "1.3.5"/.test(gradle), 'Android versionCode 9 / versionName 1.3.5');
   ok(/targetSdkVersion rootProject.ext.targetSdkVersion/.test(gradle), 'Android app applies targetSdkVersion from variables.gradle');
 })();
 

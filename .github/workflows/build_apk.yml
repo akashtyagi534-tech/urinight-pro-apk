@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  APK_NAME: UrinightPro-v1.3.4.apk
+  APK_NAME: UrinightPro-v1.3.5.apk
 
 jobs:
   build-apk:
@@ -127,10 +127,10 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: UrinightPro-v1.3.4-apk
+          name: UrinightPro-v1.3.5-apk
           path: |
-            dist/UrinightPro-v1.3.4.apk
-            dist/UrinightPro-v1.3.4.apk.sha256
+            dist/UrinightPro-v1.3.5.apk
+            dist/UrinightPro-v1.3.5.apk.sha256
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -138,18 +138,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="v1.3.4"
+          TAG="v1.3.5"
           NOTES=$(cat <<'EOF'
-          ## Urinight Pro: Bathroom Aim Master — Android v1.3.4 (Head Fit + Startup Fix)
+          ## Urinight Pro: Bathroom Aim Master — Android v1.3.5 (Face Restored + Stable Ads)
 
           **Real AdMob ads, app-ads.txt, coins, the Pro Shop, save/cloud progress, legal pages and store compliance.** All 40 levels, cartoon visuals, Amit expressions, short aim arrow, drag-release physics and Capacitor full-screen scaling are intact.
 
-          ### What's new in v1.3.4
+          ### What's new in v1.3.5
+          - **Next-Gen AdMob plugin removed:** replaced with a small native AndroidAds bridge on the classic stable play-services-ads 23.6.0 SDK, so the launch crash is gone.
+          - **Amit's face restored:** the head sprites are the un-mutilated crops with only the bottom 22% (collar) trimmed, drawn with the chin on the neck line.
           - **Startup crash hardening:** AdMob only initializes 3 seconds after the first tap/key, the ads SDK measurement init is delayed, and an ad-only uncaught-exception guard keeps the game alive if the SDK still throws.
           - **Head sprite fit:** the four expression heads are re-cropped above the collar, trimmed, and drawn at 116 px so the chin rests on the neck and the red tee / olive jacket stay visible.
           - **Amit head sprites:** idle, aiming, win and spill faces from the 2x2 character sheet are cropped into transparent PNGs and drawn over the existing body, with the vector face kept as a safe fallback.
           - **Android startup crash fix:** AdMob APPLICATION_ID verified inside <application>, added ACCESS_NETWORK_STATE + AD_ID permissions, R8 keeps for the Mobile Ads SDK / UMP / plugin / native UI engine, and AdMob now initializes 800 ms after the WebView is ready with every native call guarded.
-          - **Real AdMob integration:** Google Mobile Ads SDK wired through @capacitor-community/admob with the production app id, bottom banner and rewarded video unit.
+          - **Rock-solid AdMob integration:** the unstable Next-Gen Capacitor plugin is gone; a small native window.AndroidAds bridge runs the classic Google Mobile Ads SDK (play-services-ads 23.6.0) with the production app id, bottom banner and rewarded video unit.
           - **app-ads.txt:** `google.com, pub-8854269216923512, DIRECT, f08c47fec0942fa0` published with the web game for AdMob app verification.
           - **Safe ad fallback:** if AdMob has no fill or is still under review, the Free Boost falls back to the 5-second sponsor-tip countdown and no empty ad boxes appear.
           - **Coin economy + Pro Shop:** earn 🪙 coins for clears, stars and low spills; spend them on Laser Precision Sight, Mega Tank (+25% stream), Golden Royal & Neon skins and the VIP Pro Pack (all skins + 2,500 bonus coins).
@@ -160,23 +162,23 @@ jobs:
           - **Same signing key:** installs straight over v1.0 / v1.1 / v1.2 / v1.3 — progress kept.
 
           ### Download
-          - **UrinightPro-v1.3.4.apk** — signed release APK, Android 8.0+ (API 26+), works offline.
+          - **UrinightPro-v1.3.5.apk** — signed release APK, Android 8.0+ (API 26+), works offline.
 
           ### Install / Update
           1. Download the APK below (or update through the app store).
           2. If prompted, allow "Install unknown apps" for your browser or file manager.
           3. Open the APK and install. Progress and stars carry over.
 
-          SHA-256 checksum: **UrinightPro-v1.3.4.apk.sha256**
+          SHA-256 checksum: **UrinightPro-v1.3.5.apk.sha256**
           EOF
           )
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "dist/$APK_NAME" "dist/$APK_NAME.sha256" --clobber
-            gh release edit "$TAG" --title "Urinight Pro v1.3.4 — Head Fit + Startup Fix (40 Levels)" --notes "$NOTES" --latest
+            gh release edit "$TAG" --title "Urinight Pro v1.3.5 — Head Fit + Startup Fix (40 Levels)" --notes "$NOTES" --latest
           else
             gh release create "$TAG" "dist/$APK_NAME" "dist/$APK_NAME.sha256" \
               --target "$GITHUB_SHA" \
-              --title "Urinight Pro v1.3.4 — Head Fit + Startup Fix (40 Levels)" \
+              --title "Urinight Pro v1.3.5 — Head Fit + Startup Fix (40 Levels)" \
               --notes "$NOTES" \
               --latest
           fi

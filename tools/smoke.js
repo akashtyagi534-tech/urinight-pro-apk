@@ -589,53 +589,32 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   ok(G.engine.bladder > bladderBefore || G.engine.bladder === G.engine.maxBladder, 'boost adds +30% stream');
   ok(!visible('pauseScreen'), 'pause closes after boost claim');
 
-  // native AdMob bridge (stubbed Capacitor plugin)
+  // native AdMob bridge (stubbed window.AndroidAds JavaScript interface)
   click('btnHome'); frames(1); // menus are allowed to show the native banner
   const admobCalls = [];
-  win.Capacitor = {
-    isNativePlatform: function () { return true; },
-    Plugins: {
-      AdMob: {
-        initialize: function (o) { admobCalls.push(['init', o]); return Promise.resolve(); },
-        addListener: function (ev, cb) { admobCalls.push(['listen', ev, cb]); return Promise.resolve({ remove: function () {} }); },
-        showBanner: function (o) { admobCalls.push(['banner', o]); return Promise.resolve(); },
-        hideBanner: function () { admobCalls.push(['hide']); return Promise.resolve(); },
-        prepareRewardVideoAd: function (o) { admobCalls.push(['prep', o]); return Promise.resolve({}); },
-        showRewardVideoAd: function () { admobCalls.push(['show']); return Promise.resolve({}); }
-      }
-    }
+  win.AndroidAds = {
+    showBanner: function () { admobCalls.push(['banner']); },
+    hideBanner: function () { admobCalls.push(['hide']); },
+    showRewarded: function () { admobCalls.push(['rewarded']); }
   };
   UP.game.initMonetization();
-  ok(!admobCalls.some(c => c[0] === 'init'), 'native AdMob init is deferred past boot');
+  ok(!admobCalls.length, 'native ads are not touched at boot');
   await wait(900); frames(2);
-  ok(!admobCalls.some(c => c[0] === 'init'), 'native AdMob still waits for a user gesture');
+  ok(!admobCalls.length, 'native ads still wait for a user gesture');
   fire($('gameCanvas'), 'pointerdown', 300, 300, 21); frames(1);
   fire($('gameCanvas'), 'pointerup', 300, 300, 21); frames(1);
   await wait(3100); frames(2);
-  ok(admobCalls.some(c => c[0] === 'init'), 'native AdMob initializes 3s after the first interaction');
-  const bannerCall = admobCalls.find(c => c[0] === 'banner');
-  ok(!!bannerCall, 'native banner is shown on the menu');
-  if (bannerCall) {
-    eq(bannerCall[1].adId, 'ca-app-pub-8854269216923512/2086753929', 'banner uses the real unit id');
-    eq(bannerCall[1].position, 'BOTTOM_CENTER', 'banner sits at the bottom');
-    eq(bannerCall[1].isTesting, false, 'banner is not a test ad');
-  }
+  ok(admobCalls.some(c => c[0] === 'banner'), 'native banner is shown 3s after the first interaction');
   ok(win.document.body.classList.contains('has-native-banner'), 'layout reserves space for the native banner');
   click('btnBoost'); await wait(10); frames(2);
-  ok(admobCalls.some(c => c[0] === 'prep' && c[1].adId === 'ca-app-pub-8854269216923512/8307538184'), 'rewarded video preloads the real unit id');
-  ok(admobCalls.some(c => c[0] === 'show'), 'rewarded video shows for Free Boost');
+  ok(admobCalls.some(c => c[0] === 'rewarded'), 'rewarded video requested for Free Boost');
+  win.__onAndroidReward(); frames(1);
+  ok(G.boost && G.boost.ready, 'reward callback grants the boost');
   G.boost.remaining = 0.01; frames(2);
   click('btnBoostClaim'); await wait(10); frames(3);
   ok(!admobCalls.some(c => c[0] === 'hide'), 'banner stays visible during gameplay');
   ok(win.document.body.classList.contains('has-native-banner'), 'reserved banner strip stays below the canvas');
-  // no-fill / not-yet-reviewed fallback: the failure event hides the banner and frees the strip
-  const failedCb = admobCalls.filter(c => c[0] === 'listen' && c[1] === 'bannerAdFailedToLoad').map(c => c[2])[0];
-  ok(typeof failedCb === 'function', 'banner failure listener registered');
-  if (typeof failedCb === 'function') failedCb();
-  await wait(5); frames(2);
-  ok(admobCalls.some(c => c[0] === 'hide'), 'banner failure hides the ad');
-  ok(!win.document.body.classList.contains('has-native-banner'), 'banner failure restores full-screen canvas');
-  delete win.Capacitor;
+  delete win.AndroidAds;
 
   // legal from title footer, no updater anywhere
   UP.game.goTitle(); frames(2);
