@@ -412,10 +412,10 @@
    */
   /* ---------- expression head sprites (assets/character/head-*.png) ---------- */
   const HEAD_SRC = {
-    idle: 'assets/character/head-idle.png?v=1.3.7',
-    aim: 'assets/character/head-aim.png?v=1.3.7',
-    win: 'assets/character/head-win.png?v=1.3.7',
-    spill: 'assets/character/head-spill.png?v=1.3.7'
+    idle: 'assets/character/head-idle.png?v=1.3.8',
+    aim: 'assets/character/head-aim.png?v=1.3.8',
+    win: 'assets/character/head-win.png?v=1.3.8',
+    spill: 'assets/character/head-spill.png?v=1.3.8'
   };
   A.headSprites = {};
   (function loadHeadSprites() {
@@ -437,10 +437,10 @@
     const img = A.headSprites[headSpriteKey(state)];
     return img && (img.width || img.naturalWidth) ? img : null;
   }
-  /* The bust sprite is drawn at its natural aspect ratio and anchored on the
-     neck bottom (466), so the collar in the PNG meets the game collar and the
-     face sits fully above both. */
-  A.headFit = { w: 150, bottom: 466 };
+  /* The bust sprite is drawn at its natural aspect ratio. 410 keeps the
+     mouth, chin and neck fully above the collar lapels (444) and red tee
+     (~442); the body neck below is extended up to meet it. */
+  A.headFit = { w: 150, bottom: 410 };
   function drawHeadSprite(ctx, img) {
     const w = A.headFit.w, bottom = A.headFit.bottom;
     const h = w * (img.height / img.width);
@@ -459,6 +459,8 @@
     const wind = opts.wind || 0;
     const outfitId = opts.outfit || (UP.Store && UP.Store.state && UP.Store.state.outfit) || 'olive';
     const pal = outfitPalette(outfitId);
+    /* Resolved once: the sprite replaces the vector face and raises the neck. */
+    const headImg = !pal.bubble ? headSpriteFor(state) : null;
 
     // animation offsets
     let bob = 0, lean = 0, shakeX = 0, shakeY = 0, hipTilt = 0;
@@ -542,10 +544,11 @@
     ctx.save();
     ctx.translate(194, 600); ctx.rotate(lean); ctx.translate(-194, -600 + bob);
 
-    // neck
-    A.rr(ctx, 191, 430, 42, 36, 12);
+    // neck (raised to meet the head sprite so no gap shows under the chin)
+    const neckTop = headImg ? A.headFit.bottom : 430;
+    A.rr(ctx, 191, neckTop, 42, 466 - neckTop, 12);
     ctx.fillStyle = SKIN.shade; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.stroke();
-    ctx.fillStyle = 'rgba(84,44,22,.3)'; A.rr(ctx, 191, 430, 42, 15, 10); ctx.fill();
+    ctx.fillStyle = 'rgba(84,44,22,.3)'; A.rr(ctx, 191, neckTop, 42, 15, 10); ctx.fill();
     // collar bone hint
     ctx.strokeStyle = 'rgba(96,52,26,.45)'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(204, 452); ctx.quadraticCurveTo(210, 458, 220, 452); ctx.stroke();
@@ -668,7 +671,6 @@
       A.rr(ctx, 222, 454, 28, 10, 5); ctx.fillStyle = '#39f5ff'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
     }
 
-    const headImg = !pal.bubble ? headSpriteFor(state) : null;
     if (!headImg) {
     // ears (back / right behind the head)
     A.ell(ctx, 148, 399, 17, 21, -0.15); ctx.fillStyle = SKIN.base; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.stroke();

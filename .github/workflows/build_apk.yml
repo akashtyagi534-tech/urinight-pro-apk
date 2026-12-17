@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  APK_NAME: UrinightPro-v1.3.7.apk
+  APK_NAME: UrinightPro-v1.3.8.apk
 
 jobs:
   build-apk:
@@ -127,10 +127,10 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: UrinightPro-v1.3.7-apk
+          name: UrinightPro-v1.3.8-apk
           path: |
-            dist/UrinightPro-v1.3.7.apk
-            dist/UrinightPro-v1.3.7.apk.sha256
+            dist/UrinightPro-v1.3.8.apk
+            dist/UrinightPro-v1.3.8.apk.sha256
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -138,39 +138,39 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="v1.3.7"
+          TAG="v1.3.8"
           NOTES=$(cat <<'EOF'
-          ## Urinight Pro: Bathroom Aim Master — Android v1.3.7 (Full Head + No-Ads Diagnostic)
+          ## Urinight Pro: Bathroom Aim Master — Android v1.3.8 (Full Head + No-Ads Diagnostic)
 
           **Diagnostic release: the ads SDK is completely removed from this build to isolate the launch crash.** All 40 levels, cartoon visuals, Amit expressions, coins, Pro Shop, save/cloud progress and legal pages are intact.
 
-          ### What's new in v1.3.7
+          ### What's new in v1.3.8
           - **Launch-crash isolation:** the native AndroidAds bridge is not registered and MobileAds is never called. This build is the bare Capacitor/WebView shell + game files, matching the v1.3 Android setup that worked.
           - **No ads SDK:** play-services-ads and every AdMob manifest entry/permission are removed, so no Google Mobile Ads class can run on startup. Banner and rewarded video no-op; the Free Boost falls back to the 5-second sponsor-tip countdown.
           - **R8 disabled:** minifyEnabled false, so release shrinking cannot strip Capacitor or WebView classes at runtime.
-          - **Amit's head 100% complete:** the original full head/neck/collar sprites are back (no trimming), drawn at full aspect ratio with no horizontal or vertical cropping, and drawn last so nothing covers the face.
-          - **Cache-busting:** every script/CSS tag in index.html and every head PNG URL carries ?v=1.3.7, so the phone browser stops serving cached v1.3.3/v1.3.4 assets.
+          - **Amit's head 100% complete:** the original full head/neck/collar sprites are back (no trimming), drawn at full aspect ratio with no horizontal or vertical cropping, and drawn last so nothing covers the face. The bust is anchored at y=410 and the body neck is raised to meet it, so the mouth, jaw, chin and neck sit clearly above the collar lapels (444) and red tee (~442).
+          - **Cache-busting:** every script/CSS tag in index.html and every head PNG URL carries ?v=1.3.8, so the phone browser stops serving cached v1.3.3/v1.3.4 assets.
           - **Store compliance:** targetSdk 36, no REQUEST_INSTALL_PACKAGES permission and no in-app APK updater.
-          - **Same signing key:** installs straight over v1.0 – v1.3.6, progress kept.
+          - **Same signing key:** installs straight over v1.0 – v1.3.7, progress kept.
 
           ### Download
-          - **UrinightPro-v1.3.7.apk** — signed release APK, Android 8.0+ (API 26+), works offline.
+          - **UrinightPro-v1.3.8.apk** — signed release APK, Android 8.0+ (API 26+), works offline.
 
           ### Install / Update
           1. Download the APK below (or update through the app store).
           2. If prompted, allow "Install unknown apps" for your browser or file manager.
           3. Open the APK and install. Progress and stars carry over.
 
-          SHA-256 checksum: **UrinightPro-v1.3.7.apk.sha256**
+          SHA-256 checksum: **UrinightPro-v1.3.8.apk.sha256**
           EOF
           )
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "dist/$APK_NAME" "dist/$APK_NAME.sha256" --clobber
-            gh release edit "$TAG" --title "Urinight Pro v1.3.7 — Full Head + No-Ads Diagnostic (40 Levels)" --notes "$NOTES" --latest
+            gh release edit "$TAG" --title "Urinight Pro v1.3.8 — Full Head + No-Ads Diagnostic (40 Levels)" --notes "$NOTES" --latest
           else
             gh release create "$TAG" "dist/$APK_NAME" "dist/$APK_NAME.sha256" \
               --target "$GITHUB_SHA" \
-              --title "Urinight Pro v1.3.7 — Full Head + No-Ads Diagnostic (40 Levels)" \
+              --title "Urinight Pro v1.3.8 — Full Head + No-Ads Diagnostic (40 Levels)" \
               --notes "$NOTES" \
               --latest
           fi
