@@ -412,10 +412,10 @@
    */
   /* ---------- expression head sprites (assets/character/head-*.png) ---------- */
   const HEAD_SRC = {
-    idle: 'assets/character/head-idle.png',
-    aim: 'assets/character/head-aim.png',
-    win: 'assets/character/head-win.png',
-    spill: 'assets/character/head-spill.png'
+    idle: 'assets/character/head-idle.png?v=1.3.6',
+    aim: 'assets/character/head-aim.png?v=1.3.6',
+    win: 'assets/character/head-win.png?v=1.3.6',
+    spill: 'assets/character/head-spill.png?v=1.3.6'
   };
   A.headSprites = {};
   (function loadHeadSprites() {
@@ -437,9 +437,9 @@
     const img = A.headSprites[headSpriteKey(state)];
     return img && (img.width || img.naturalWidth) ? img : null;
   }
-  A.headFit = { w: 150, bottom: 466 };
+  A.headFit = { w: 150, bottom: 420 };
   function drawHeadSprite(ctx, img) {
-    /* The sprite's bottom edge rests on the neck/collar line (neckY = 466). */
+    /* The chin sits ~45px above the neck top so the head is clearly above the collar. */
     const w = A.headFit.w, bottom = A.headFit.bottom;
     const h = w * (img.height / img.width);
     ctx.drawImage(img, 208 - w / 2, bottom - h, w, h);

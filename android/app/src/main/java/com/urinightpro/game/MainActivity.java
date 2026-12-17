@@ -4,8 +4,6 @@ import android.annotation.SuppressLint;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Looper;
-import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.WebSettings;
@@ -26,60 +24,15 @@ import com.getcapacitor.BridgeActivity;
  */
 public class MainActivity extends BridgeActivity {
 
-    private static final String TAG = "UrinightPro";
-
     private OnBackPressedCallback backCallback;
-    private AndroidAdsBridge adsBridge;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        installAdCrashGuard();
         super.onCreate(savedInstanceState);
         setupWindow();
         setupWebView();
         setupBackHandling();
         setupLifecycle();
-    }
-
-    /**
-     * Belt-and-braces guard for the Google Mobile Ads SDK: an unapproved AdMob account,
-     * missing Play Services or a stripped class must never take the game down. Only
-     * ad-related failures are swallowed (and the main looper is kept alive); everything
-     * else goes to the platform handler so real bugs still crash loudly.
-     */
-    private void installAdCrashGuard() {
-        final Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
-        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
-            if (isAdSdkFailure(error)) {
-                Log.e(TAG, "Ignored AdMob failure so the game keeps running", error);
-                if (thread == Looper.getMainLooper().getThread()) {
-                    // Swallow on the main thread but keep its message loop alive.
-                    while (true) {
-                        try {
-                            Looper.loop();
-                        } catch (Throwable next) {
-                            if (!isAdSdkFailure(next)) throw next;
-                            Log.e(TAG, "Ignored another AdMob failure", next);
-                        }
-                    }
-                }
-                return;
-            }
-            if (previous != null) previous.uncaughtException(thread, error);
-        });
-    }
-
-    private boolean isAdSdkFailure(Throwable error) {
-        for (Throwable t = error; t != null; t = t.getCause()) {
-            String name = t.getClass().getName();
-            if (name.startsWith("com.google.android.gms.ads.")
-                || name.startsWith("com.google.android.libraries.ads.")
-                || name.startsWith("com.google.android.ump.")
-                || name.startsWith("com.urinightpro.game.AndroidAdsBridge")) return true;
-            String msg = t.getMessage();
-            if (msg != null && (msg.contains("Mobile Ads") || msg.contains("AdMob"))) return true;
-        }
-        return false;
     }
 
     /**
@@ -93,11 +46,6 @@ public class MainActivity extends BridgeActivity {
                 hideSystemBars();
                 WebView webView = getBridge() != null ? getBridge().getWebView() : null;
                 if (webView != null) webView.resumeTimers();
-            }
-
-            @Override
-            public void onDestroy(LifecycleOwner owner) {
-                if (adsBridge != null) adsBridge.destroy();
             }
 
             @Override
@@ -172,10 +120,6 @@ public class MainActivity extends BridgeActivity {
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setTextZoom(100);
         s.setSafeBrowsingEnabled(false);
-
-        // Native AdMob bridge used by www/js/game.js as window.AndroidAds.
-        adsBridge = new AndroidAdsBridge(this, webView);
-        webView.addJavascriptInterface(adsBridge, "AndroidAds");
     }
 
     /**
