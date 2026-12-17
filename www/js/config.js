@@ -3,7 +3,7 @@
   'use strict';
   const UP = (root.UP = root.UP || {});
 
-  UP.APP_VERSION = '1.3.10';
+  UP.APP_VERSION = '1.3.11';
   UP.APP_EDITION = 'Amit Edition';
   UP.APP_NAME = 'Urinight Pro: Bathroom Aim Master';
   UP.DEVELOPER_NAME = 'Akash Tyagi';
@@ -45,7 +45,7 @@
   /* Playable characters: Amit (original) and Saris (munda sniper). */
   UP.CHARACTERS = [
     { id: 'amit', name: 'Amit', sub: 'Original hero · full hair', color: '#7f8f3f', badge: '🎯' },
-    { id: 'saris', name: 'Saris', sub: 'Munda sniper · winking', color: '#e8732a', badge: '🧢' }
+    { id: 'saris', name: 'Saris', sub: 'Hoodie sniper · winking', color: '#e8732a', badge: '🧢' }
   ];
 
   UP.WORLD = {

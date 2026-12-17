@@ -412,10 +412,10 @@
    */
   /* ---------- expression head sprites (assets/character/head-*.png) ---------- */
   const HEAD_SRC = {
-    idle: 'assets/character/head-idle.png?v=1.3.10',
-    aim: 'assets/character/head-aim.png?v=1.3.10',
-    win: 'assets/character/head-win.png?v=1.3.10',
-    spill: 'assets/character/head-spill.png?v=1.3.10'
+    idle: 'assets/character/head-idle.png?v=1.3.11',
+    aim: 'assets/character/head-aim.png?v=1.3.11',
+    win: 'assets/character/head-win.png?v=1.3.11',
+    spill: 'assets/character/head-spill.png?v=1.3.11'
   };
   A.headSprites = {};
   (function loadHeadSprites() {
@@ -476,6 +476,36 @@
     A.ell(ctx, x + (lookX || 0) - rx * 0.22, y + (lookY || 0) - ry * 0.24, rx * 0.12, ry * 0.14, 0); ctx.fillStyle = '#ffffff'; ctx.fill();
   }
 
+  function sarisHair(ctx, profile) {
+    ctx.beginPath();
+    if (profile) {
+      ctx.moveTo(-54, -14);
+      ctx.bezierCurveTo(-64, -54, -32, -74, 4, -66);
+      ctx.bezierCurveTo(32, -60, 46, -40, 48, -24);
+      ctx.bezierCurveTo(30, -36, 10, -38, -8, -30);
+      ctx.bezierCurveTo(-26, -22, -40, -8, -44, 4);
+      ctx.bezierCurveTo(-50, -2, -54, -8, -54, -14);
+    } else {
+      ctx.moveTo(-60, -14);
+      ctx.bezierCurveTo(-66, -44, -48, -66, -22, -70);
+      ctx.bezierCurveTo(-10, -80, 8, -80, 20, -70);
+      ctx.bezierCurveTo(44, -66, 62, -44, 60, -12);
+      ctx.bezierCurveTo(52, -30, 40, -36, 28, -34);
+      ctx.bezierCurveTo(16, -44, -6, -44, -16, -34);
+      ctx.bezierCurveTo(-32, -36, -48, -30, -60, -14);
+    }
+    ctx.closePath();
+    const hg = ctx.createLinearGradient(0, -78, 0, -4);
+    hg.addColorStop(0, '#4a3423'); hg.addColorStop(0.45, '#2c1f16'); hg.addColorStop(1, '#16100b');
+    ctx.fillStyle = hg; ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.strokeStyle = 'rgba(150,110,72,.5)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-32, -56); ctx.quadraticCurveTo(-4, -70, 28, -54); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-38, -40); ctx.quadraticCurveTo(-8, -55, 22, -40); ctx.stroke();
+    ctx.strokeStyle = 'rgba(120,88,58,.4)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-50, -22); ctx.quadraticCurveTo(-26, -34, -6, -30); ctx.stroke();
+  }
+
   function sarisHead(ctx, expr, opts) {
     opts = opts || {};
     const profile = !!opts.profile;
@@ -502,6 +532,7 @@
       /* ear */
       A.ell(ctx, -24, 6, 14, 18, -0.12); ctx.fillStyle = SARIS.shade; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
       A.ell(ctx, -23, 7, 6, 9, -0.2); ctx.fillStyle = SARIS.line; ctx.fill();
+      sarisHair(ctx, true);
       /* one determined eye + brow */
       sarisEyeOpen(ctx, 22, -6, 15, 12, 6, 0);
       ctx.strokeStyle = '#241a12'; ctx.lineWidth = 8; ctx.lineCap = 'round';
@@ -512,16 +543,14 @@
       /* goatee stubble */
       ctx.fillStyle = 'rgba(40,26,16,.22)';
       A.ell(ctx, 26, 46, 18, 8, 0.1); ctx.fill();
-      /* scalp shine */
-      A.ell(ctx, -14, -46, 20, 8, -0.45); ctx.fillStyle = 'rgba(255,240,220,.35)'; ctx.fill();
     } else {
       A.ell(ctx, 0, 0, 60, 64, 0); ctx.fillStyle = skinG; ctx.fill();
       ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.stroke();
       /* ears */
       A.ell(ctx, -59, 8, 12, 17, -0.16); ctx.fillStyle = SARIS.shade; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
       A.ell(ctx, 59, 8, 12, 17, 0.16); ctx.fillStyle = SARIS.shade; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
-      /* bald scalp shine */
-      A.ell(ctx, -20, -44, 24, 10, -0.5); ctx.fillStyle = 'rgba(255,240,220,.3)'; ctx.fill();
+      /* thick wavy swept-up hair (matches the reference sheet) */
+      sarisHair(ctx, false);
       /* brows */
       ctx.strokeStyle = '#241a12'; ctx.lineWidth = 8.5; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(-42, -22); ctx.quadraticCurveTo(-28, -30, -10, -24); ctx.stroke();
@@ -610,6 +639,12 @@
     ctx.beginPath(); ctx.moveTo(180, 452); ctx.quadraticCurveTo(208, 486, 236, 452);
     ctx.lineTo(236, 468); ctx.quadraticCurveTo(208, 500, 180, 468); ctx.closePath();
     ctx.fillStyle = SARIS.tee; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
+    /* beaded necklace resting on the tee */
+    for (let i = 0; i < 9; i++) {
+      const bx = 182 + i * 6.6, by = 468 + Math.sin((i / 8) * Math.PI) * 10;
+      A.ell(ctx, bx, by, 3.2, 3.2, 0); ctx.fillStyle = i % 2 ? '#d9b07a' : '#b9854e'; ctx.fill();
+      ctx.strokeStyle = '#553415'; ctx.lineWidth = 1.4; ctx.stroke();
+    }
 
     /* zip-up hoodie body */
     const body = new Path2D();
@@ -743,7 +778,7 @@
     } else if (win) {
       sarisHead(ctx, 'grin', { tilt: -0.02 });
       /* sunglasses perched on the bald head */
-      ctx.save(); ctx.translate(208, 336); ctx.rotate(-0.03);
+      ctx.save(); ctx.translate(208, 326); ctx.rotate(-0.03);
       A.rr(ctx, -44, -9, 34, 18, 7); ctx.fillStyle = '#0a0c12'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
       A.rr(ctx, 10, -9, 34, 18, 7); ctx.fillStyle = '#0a0c12'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
       A.rr(ctx, -10, -5, 20, 6, 3); ctx.fillStyle = '#0a0c12'; ctx.fill();

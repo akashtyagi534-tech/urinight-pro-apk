@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  APK_NAME: UrinightPro-v1.3.10.apk
+  APK_NAME: UrinightPro-v1.3.11.apk
 
 jobs:
   build-apk:
@@ -127,10 +127,10 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: UrinightPro-v1.3.10-apk
+          name: UrinightPro-v1.3.11-apk
           path: |
-            dist/UrinightPro-v1.3.10.apk
-            dist/UrinightPro-v1.3.10.apk.sha256
+            dist/UrinightPro-v1.3.11.apk
+            dist/UrinightPro-v1.3.11.apk.sha256
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -138,14 +138,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="v1.3.10"
+          TAG="v1.3.11"
           NOTES=$(cat <<'EOF'
-          ## Urinight Pro: Bathroom Aim Master — Android v1.3.10 (Saris + Amit)
+          ## Urinight Pro: Bathroom Aim Master — Android v1.3.11 (Saris Matches the Sheet)
 
           **Diagnostic release: the ads SDK is completely removed from this build to isolate the launch crash.** All 40 levels, cartoon visuals, Amit expressions, coins, Pro Shop, save/cloud progress and legal pages are intact.
 
-          ### What's new in v1.3.10
-          - **New playable character — Saris:** the munda sniper (bald head, confident wink) with an olive zip-up hoodie over an orange tee, charcoal cargo pants with rolled cuffs, red-and-white high-tops, beaded bracelet and orange wristband. Pick Amit or Saris in Outfits & Trails.
+          ### What's new in v1.3.11
+          - **New playable character — Saris:** the hoodie sniper (swept-up brown hair, confident wink) with an olive zip-up hoodie over an orange tee, charcoal cargo pants with rolled cuffs, red-and-white high-tops, beaded bracelet and orange wristband. Pick Amit or Saris in Outfits & Trails.
           - **Three Saris poses:** standing idle, side-profile aiming/streaming and a thumbs-up celebration with sunglasses on the head and a "SARIS SNIPER!" callout.
           - **Seamless head/neck:** the head is drawn last over the neck and hoodie collar, so there is no gap or clipping in any pose.
           - **Launch-crash isolation:** the native AndroidAds bridge is not registered and MobileAds is never called. This build is the bare Capacitor/WebView shell + game files, matching the v1.3 Android setup that worked.
@@ -158,23 +158,23 @@ jobs:
           - **Same signing key:** installs straight over v1.0 – v1.3.8, progress kept.
 
           ### Download
-          - **UrinightPro-v1.3.10.apk** — signed release APK, Android 8.0+ (API 26+), works offline.
+          - **UrinightPro-v1.3.11.apk** — signed release APK, Android 8.0+ (API 26+), works offline.
 
           ### Install / Update
           1. Download the APK below (or update through the app store).
           2. If prompted, allow "Install unknown apps" for your browser or file manager.
           3. Open the APK and install. Progress and stars carry over.
 
-          SHA-256 checksum: **UrinightPro-v1.3.10.apk.sha256**
+          SHA-256 checksum: **UrinightPro-v1.3.11.apk.sha256**
           EOF
           )
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "dist/$APK_NAME" "dist/$APK_NAME.sha256" --clobber
-            gh release edit "$TAG" --title "Urinight Pro v1.3.10 — Saris Joins the Game (40 Levels)" --notes "$NOTES" --latest
+            gh release edit "$TAG" --title "Urinight Pro v1.3.11 — Saris Matches the Sheet (40 Levels)" --notes "$NOTES" --latest
           else
             gh release create "$TAG" "dist/$APK_NAME" "dist/$APK_NAME.sha256" \
               --target "$GITHUB_SHA" \
-              --title "Urinight Pro v1.3.10 — Full Head + No-Ads Diagnostic (40 Levels)" \
+              --title "Urinight Pro v1.3.11 — Full Head + No-Ads Diagnostic (40 Levels)" \
               --notes "$NOTES" \
               --latest
           fi
