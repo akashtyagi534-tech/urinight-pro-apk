@@ -442,10 +442,10 @@
    */
   /* ---------- expression head sprites (assets/character/head-*.png) ---------- */
   const HEAD_SRC = {
-    idle: 'assets/character/head-idle.png?v=1.3.15',
-    aim: 'assets/character/head-aim.png?v=1.3.15',
-    win: 'assets/character/head-win.png?v=1.3.15',
-    spill: 'assets/character/head-spill.png?v=1.3.15'
+    idle: 'assets/character/head-idle.png?v=1.3.16',
+    aim: 'assets/character/head-aim.png?v=1.3.16',
+    win: 'assets/character/head-win.png?v=1.3.16',
+    spill: 'assets/character/head-spill.png?v=1.3.16'
   };
   A.headSprites = {};
   (function loadHeadSprites() {
@@ -499,11 +499,15 @@
   }
 
   function sarisEyeOpen(ctx, x, y, rx, ry, lookX, lookY) {
-    A.ell(ctx, x, y, rx, ry, 0); ctx.fillStyle = '#fdf8ef'; ctx.fill();
-    ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
-    A.ell(ctx, x + (lookX || 0), y + (lookY || 0), rx * 0.44, ry * 0.5, 0); ctx.fillStyle = '#6b4423'; ctx.fill();
-    A.ell(ctx, x + (lookX || 0), y + (lookY || 0), rx * 0.2, ry * 0.24, 0); ctx.fillStyle = '#1a1208'; ctx.fill();
-    A.ell(ctx, x + (lookX || 0) - rx * 0.22, y + (lookY || 0) - ry * 0.24, rx * 0.12, ry * 0.14, 0); ctx.fillStyle = '#ffffff'; ctx.fill();
+    A.ell(ctx, x, y, rx, ry, 0); ctx.fillStyle = '#fffdf6'; ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 5.5; ctx.stroke();
+    const ix = x + (lookX || 0), iy = y + (lookY || 0);
+    A.ell(ctx, ix, iy, rx * 0.54, ry * 0.58, 0); ctx.fillStyle = '#6b4423'; ctx.fill();
+    A.ell(ctx, ix, iy + ry * 0.08, rx * 0.26, ry * 0.3, 0); ctx.fillStyle = '#1a1208'; ctx.fill();
+    A.ell(ctx, ix - rx * 0.26, iy - ry * 0.3, rx * 0.18, ry * 0.2, 0); ctx.fillStyle = '#ffffff'; ctx.fill();
+    A.ell(ctx, ix + rx * 0.2, iy + ry * 0.26, rx * 0.09, ry * 0.1, 0); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
   }
 
   function sarisHair(ctx, profile) {
@@ -588,6 +592,10 @@
       /* back hair volume behind the skull (reuses the hero's own wavy hair art) */
       if (!opts.bald) { ctx.save(); ctx.translate(-208, -393); drawHair(ctx, true); ctx.restore(); }
       A.ell(ctx, 0, 0, 60, 64, 0); ctx.fillStyle = skinG; ctx.fill();
+      ctx.save(); A.ell(ctx, 0, 0, 60, 64, 0); ctx.clip();
+      A.ell(ctx, 2, 56, 46, 20, 0); ctx.fillStyle = 'rgba(120,64,30,.16)'; ctx.fill();
+      A.ell(ctx, -16, -44, 20, 9, -0.4); ctx.fillStyle = 'rgba(255,244,220,.22)'; ctx.fill();
+      ctx.restore();
       ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.stroke();
       /* ears */
       A.ell(ctx, -59, 8, 12, 17, -0.16); ctx.fillStyle = SARIS.shade; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
@@ -636,6 +644,23 @@
         ctx.strokeStyle = INK; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(-18, 32); ctx.quadraticCurveTo(0, 40, 22, 28); ctx.stroke();
         ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(22, 28); ctx.quadraticCurveTo(27, 26, 28, 21); ctx.stroke();
+      }
+      if (opts.bald) {
+        /* neat full beard framing the mouth */
+        ctx.beginPath();
+        ctx.moveTo(-48, 16);
+        ctx.quadraticCurveTo(-46, 54, 0, 62);
+        ctx.quadraticCurveTo(46, 54, 48, 14);
+        ctx.quadraticCurveTo(42, 40, 20, 45);
+        ctx.quadraticCurveTo(0, 51, -20, 45);
+        ctx.quadraticCurveTo(-42, 40, -48, 16);
+        ctx.closePath();
+        const bg2 = ctx.createLinearGradient(0, 20, 0, 64);
+        bg2.addColorStop(0, '#3a2a1e'); bg2.addColorStop(1, '#1e140d');
+        ctx.fillStyle = bg2; ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.strokeStyle = 'rgba(120,90,60,.5)'; ctx.lineWidth = 1.6;
+        for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(i * 11, 48); ctx.lineTo(i * 11 + 2, 58); ctx.stroke(); }
       }
       /* mustache + goatee like the photo */
       ctx.fillStyle = '#241a18';
