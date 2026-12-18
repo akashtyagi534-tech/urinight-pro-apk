@@ -442,10 +442,10 @@
    */
   /* ---------- expression head sprites (assets/character/head-*.png) ---------- */
   const HEAD_SRC = {
-    idle: 'assets/character/head-idle.png?v=1.3.14',
-    aim: 'assets/character/head-aim.png?v=1.3.14',
-    win: 'assets/character/head-win.png?v=1.3.14',
-    spill: 'assets/character/head-spill.png?v=1.3.14'
+    idle: 'assets/character/head-idle.png?v=1.3.15',
+    aim: 'assets/character/head-aim.png?v=1.3.15',
+    win: 'assets/character/head-win.png?v=1.3.15',
+    spill: 'assets/character/head-spill.png?v=1.3.15'
   };
   A.headSprites = {};
   (function loadHeadSprites() {
@@ -779,6 +779,74 @@
     ctx.restore();
   }
 
+  /* Extra playable heroes reuse the Saris rig with their own palette + props. */
+  const HERO_VARIANTS = {
+    'college-student': {
+      hood: ['#8fc46a', '#5b8f4e', '#37592f'], hoodLight: 'rgba(224,244,180,.5)', hoodShade: 'rgba(20,45,10,.4)',
+      tee: '#ffd23f', winLine: 'STUDENT SMASH!', back: 'backpack', sweat: true
+    },
+    'gym-bro': {
+      hood: ['#e4ee74', '#bcc93f', '#87922a'], hoodLight: 'rgba(255,255,205,.5)', hoodShade: 'rgba(60,70,10,.35)',
+      tee: '#f4f4f4', winLine: 'GYM BRO SMASH!', front: 'shaker', headband: true, sleeveless: true
+    },
+    'delivery-rider': {
+      hood: ['#ffa552', '#e8732a', '#a84812'], hoodLight: 'rgba(255,226,176,.5)', hoodShade: 'rgba(90,36,0,.42)',
+      tee: '#22303f', winLine: 'RIDER RUSH!', back: 'delivery', helmet: true
+    },
+    'rich-businessman': {
+      hood: ['#4a5f8f', '#2c3e66', '#17233c'], hoodLight: 'rgba(190,210,250,.42)', hoodShade: 'rgba(8,18,38,.42)',
+      tee: '#f4f6fa', winLine: 'BOSS FLUSH!', front: 'gold', shades: true, tie: true
+    }
+  };
+
+  function sarisBackpack(ctx) {
+    A.rr(ctx, 116, 480, 36, 84, 13); ctx.fillStyle = '#8a5a2b'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
+    A.rr(ctx, 121, 500, 26, 30, 8); ctx.fillStyle = '#a97339'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3.5; ctx.stroke();
+    ctx.strokeStyle = '#6b4420'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(150, 470); ctx.quadraticCurveTo(162, 502, 152, 540); ctx.stroke();
+  }
+  function sarisDeliveryBag(ctx) {
+    A.rr(ctx, 104, 468, 46, 80, 10); ctx.fillStyle = '#f08a24'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
+    A.rr(ctx, 111, 486, 32, 24, 6); ctx.fillStyle = '#ffb056'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+    ctx.strokeStyle = '#8a4a10'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(150, 478); ctx.quadraticCurveTo(166, 500, 158, 530); ctx.stroke();
+  }
+  function sarisHelmet(ctx, profile) {
+    const hx = profile ? 224 : 208, hy = profile ? 340 : 340;
+    A.ell(ctx, hx, hy, 74, 52, 0); ctx.fillStyle = '#e8732a'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(hx - 60, hy + 8); ctx.quadraticCurveTo(hx, hy + 46, hx + 60, hy + 8);
+    ctx.quadraticCurveTo(hx + 38, hy - 18, hx - 36, hy - 18); ctx.closePath();
+    ctx.fillStyle = 'rgba(184,232,255,.5)'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
+    A.rr(ctx, hx - 10, hy - 48, 20, 44, 9); ctx.fillStyle = '#fff4e6'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3.5; ctx.stroke();
+    A.ell(ctx, hx - 60, hy, 9, 11, 0); ctx.fillStyle = '#ffd23f'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+  }
+  function sarisHeadband(ctx) {
+    A.rr(ctx, 150, 344, 116, 15, 7); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
+    A.rr(ctx, 150, 344, 12, 15, 6); ctx.fillStyle = '#e8402a'; ctx.fill();
+  }
+  function sarisShades(ctx) {
+    ctx.save(); ctx.translate(208, 386); ctx.rotate(-0.02);
+    A.rr(ctx, -50, -10, 42, 21, 8); ctx.fillStyle = '#0a0c12'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
+    A.rr(ctx, 8, -10, 42, 21, 8); ctx.fillStyle = '#0a0c12'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
+    A.rr(ctx, -10, -6, 20, 6, 3); ctx.fillStyle = '#0a0c12'; ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(-44, -5, 9, 4); ctx.fillRect(14, -5, 9, 4);
+    ctx.restore();
+  }
+  function sarisTie(ctx) {
+    A.poly(ctx, [[204, 468], [212, 468], [216, 486], [208, 512], [200, 486]]);
+    ctx.fillStyle = '#a31f12'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+  }
+  function sarisShaker(ctx) {
+    A.rr(ctx, 232, 518, 20, 36, 7); ctx.fillStyle = '#e8eef4'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
+    A.rr(ctx, 234, 512, 16, 10, 4); ctx.fillStyle = '#e8732a'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+    A.line(ctx, 236, 532, 248, 532, '#b8c6d4', 3); A.line(ctx, 236, 540, 248, 540, '#b8c6d4', 3);
+  }
+  function sarisGoldRoll(ctx) {
+    A.rr(ctx, 224, 528, 36, 18, 8); ctx.fillStyle = '#ffd23f'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
+    A.ell(ctx, 260, 537, 6, 9, 0); ctx.fillStyle = '#ffe98a'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+    A.line(ctx, 230, 532, 252, 532, 'rgba(255,255,255,.65)', 3);
+  }
+
   function drawSaris(ctx, state, t, stateTime, opts) {
     opts = opts || {};
     const characterId = opts.character || (UP.Store && UP.Store.state && UP.Store.state.character) || 'saris';
@@ -790,6 +858,13 @@
       SARIS.hoodLight = 'rgba(255,196,206,.42)';
       SARIS.hoodShade = 'rgba(60,10,20,.38)';
       SARIS.tee = '#e8b23a';
+    }
+    const VARIANT = HERO_VARIANTS[characterId] || null;
+    if (VARIANT) {
+      SARIS.hood = VARIANT.hood;
+      SARIS.hoodLight = VARIANT.hoodLight;
+      SARIS.hoodShade = VARIANT.hoodShade;
+      SARIS.tee = VARIANT.tee;
     }
     if (outfitId === 'champion') {
       SARIS.hood = ['#ff9c8c', '#e8402a', '#9e1d10'];
@@ -818,32 +893,38 @@
     sarisNeck(ctx);
     sarisHoodie(ctx, {});
 
+    if (VARIANT && VARIANT.back === 'backpack') sarisBackpack(ctx);
+    if (VARIANT && VARIANT.back === 'delivery') sarisDeliveryBag(ctx);
+    if (VARIANT && VARIANT.tie) sarisTie(ctx);
+
     /* arms */
+    const sleeveCol = VARIANT && VARIANT.sleeveless ? SARIS.skin : SARIS.hood[1];
+    const sleeveCuff = VARIANT && VARIANT.sleeveless ? SARIS.shade : SARIS.hood[2];
     if (aim) {
-      limb(ctx, [[160, 476], [150, 512], [176, 522]], SARIS.hood[1], 26);
-      cuff(ctx, [150, 512], [176, 522], SARIS.hood[2], 26);
+      limb(ctx, [[160, 476], [150, 512], [176, 522]], sleeveCol, 26);
+      cuff(ctx, [150, 512], [176, 522], sleeveCuff, 26);
       hand(ctx, 178, 524, 15, true);
-      limb(ctx, [[246, 472], [290, 456], [326, 444]], SARIS.hood[1], 27);
-      cuff(ctx, [290, 456], [326, 444], SARIS.hood[2], 27);
+      limb(ctx, [[246, 472], [290, 456], [326, 444]], sleeveCol, 27);
+      cuff(ctx, [290, 456], [326, 444], sleeveCuff, 27);
       /* orange wristband */
       A.rr(ctx, 310, 438, 14, 10, 4); ctx.fillStyle = SARIS.wrist; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
       sarisPoint(ctx, 330, 442);
     } else if (win) {
-      limb(ctx, [[150, 474], [132, 516], [166, 548]], SARIS.hood[1], 27);
-      cuff(ctx, [132, 516], [166, 548], SARIS.hood[2], 27);
+      limb(ctx, [[150, 474], [132, 516], [166, 548]], sleeveCol, 27);
+      cuff(ctx, [132, 516], [166, 548], sleeveCuff, 27);
       hand(ctx, 168, 550, 15, false);
-      limb(ctx, [[248, 470], [284, 432], [298, 398]], SARIS.hood[1], 27);
-      cuff(ctx, [284, 432], [298, 398], SARIS.hood[2], 27);
+      limb(ctx, [[248, 470], [284, 432], [298, 398]], sleeveCol, 27);
+      cuff(ctx, [284, 432], [298, 398], sleeveCuff, 27);
       A.rr(ctx, 292, 404, 13, 10, 4); ctx.fillStyle = SARIS.wrist; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
       hand(ctx, 300, 394, 17, true, true);
     } else {
-      limb(ctx, [[150, 474], [132, 518], [142, 558]], SARIS.hood[1], 27);
-      cuff(ctx, [132, 518], [142, 558], SARIS.hood[2], 27);
+      limb(ctx, [[150, 474], [132, 518], [142, 558]], sleeveCol, 27);
+      cuff(ctx, [132, 518], [142, 558], sleeveCuff, 27);
       /* beaded bracelet on the hanging wrist */
       for (let i = 0; i < 4; i++) { A.ell(ctx, 138 + i * 3.4, 548 + (i % 2) * 3, 3.6, 3.6, 0); ctx.fillStyle = SARIS.bead; ctx.fill(); ctx.strokeStyle = '#2a1608'; ctx.lineWidth = 1.6; ctx.stroke(); }
       hand(ctx, 144, 566, 15, false);
-      limb(ctx, [[248, 474], [266, 516], [242, 544]], SARIS.hood[1], 27);
-      cuff(ctx, [266, 516], [242, 544], SARIS.hood[2], 27);
+      limb(ctx, [[248, 474], [266, 516], [242, 544]], sleeveCol, 27);
+      cuff(ctx, [266, 516], [242, 544], sleeveCuff, 27);
       hand(ctx, 240, 548, 15, true);
     }
 
@@ -869,6 +950,20 @@
       sarisHead(ctx, 'wink', { tilt: 0.01, bald: munda });
     }
 
+    if (VARIANT) {
+      if (VARIANT.helmet) sarisHelmet(ctx, profileHead);
+      if (!profileHead) {
+        if (VARIANT.headband) sarisHeadband(ctx);
+        if (VARIANT.shades) sarisShades(ctx);
+        if (VARIANT.front === 'shaker') sarisShaker(ctx);
+        if (VARIANT.front === 'gold') sarisGoldRoll(ctx);
+      }
+      if (VARIANT.sweat) {
+        sweatDrop(ctx, 288, 340, 6.5, 0.5, 0.9);
+        sweatDrop(ctx, 132, 352, 5.5, -0.4, 0.75);
+      }
+    }
+
     ctx.restore(); /* end upper body group */
 
     if (outfitId === 'champion') {
@@ -879,7 +974,7 @@
       ctx.strokeStyle = '#e8402a'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(224, 545); ctx.lineTo(232, 546); ctx.moveTo(240, 545); ctx.lineTo(232, 546); ctx.stroke();
     }
-    if (win) sarisCelebrationText(ctx, stateTime, munda ? MUNDA_WIN_LINE : SARIS_WIN_LINE);
+    if (win) sarisCelebrationText(ctx, stateTime, VARIANT ? VARIANT.winLine : (munda ? MUNDA_WIN_LINE : SARIS_WIN_LINE));
     SARIS.hood = keep.hood; SARIS.hoodLight = keep.hoodLight; SARIS.hoodShade = keep.hoodShade; SARIS.tee = keep.tee;
     ctx.restore();
   }

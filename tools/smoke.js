@@ -175,7 +175,7 @@ function action(name) { const b = $('resultActions').querySelector('[data-action
   eq($('outfitList').querySelectorAll('.cosmetic-card').length, 4, '4 Amit outfits listed');
   ok($('outfitList').querySelector('[data-id="champion"]').classList.contains('locked'), 'Champion outfit locked before 10 wins');
   eq($('trailList').querySelectorAll('.cosmetic-card').length, 3, '3 stream trails listed');
-  eq($('characterList').querySelectorAll('.cosmetic-card').length, 3, '3 playable characters listed');
+  eq($('characterList').querySelectorAll('.cosmetic-card').length, 7, '7 playable characters listed');
   ok($('characterList').querySelector('[data-id="amit"]').classList.contains('equipped'), 'Amit equipped by default');
   $('characterList').querySelector('[data-id="saris"]').click(); frames(1);
   eq(S.state.character, 'saris', 'Saris character equipped on tap');

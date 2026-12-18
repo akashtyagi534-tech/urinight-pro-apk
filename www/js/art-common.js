@@ -48,6 +48,17 @@
     }
   };
 
+  /* Railway-station restroom: vintage blue tiles over the standard bathroom set. */
+  A.THEMES.station = Object.assign({}, A.THEMES.day, {
+    wallTop: '#d7ecf6', wallBottom: '#a8cadb', grout: '#7ba3b8',
+    tileA: '#cfe6f0', tileB: '#bfdce9', tileC: '#dceff7', tileGloss: 'rgba(255,255,255,.5)',
+    ceiling: '#eef3ee', crown: '#c8d8d2', crownShade: '#9fb5ad',
+    baseboard: '#2a6a80', baseHi: '#6aa8ba',
+    floorA: '#a7c4d0', floorB: '#86a9b8', floorLine: '#658b9c', floorHi: 'rgba(255,255,255,.35)',
+    skyA: '#8fb4c4', skyB: '#d9eaf2', rooftop: '#5b7f8f',
+    frame: '#d8b45a', frameDark: '#a67c2a', accent: '#e8732a'
+  });
+
   /* ---------- math + colour helpers ---------- */
   const clamp = A.clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
   const lerp = A.lerp = function (a, b, t) { return a + (b - a) * t; };
@@ -417,6 +428,61 @@
     A.line(ctx, 604, 336, 884, 336, 'rgba(255,255,255,.9)', 4);
     // little cactus pot on sill
     drawPlant(ctx, 874, 330, 0.62, T, INK);
+    if (theme === 'station') drawStationExtras(ctx, T, INK);
+  }
+
+  /* Railway-station restroom dressing: hanging sign, departures board, queue ropes,
+     flickering tube light, wet-floor puddles and a caution sign. */
+  function drawStationExtras(ctx, T, INK) {
+    ctx.save();
+    /* hanging station sign */
+    A.line(ctx, 640, 0, 640, 94, INK, 6); A.line(ctx, 960, 0, 960, 94, INK, 6);
+    A.rr(ctx, 580, 90, 440, 94, 14); A.paint(ctx, '#123a52', INK, 7);
+    ctx.fillStyle = '#ffd23f'; ctx.font = '900 38px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('RAILWAY STATION', 800, 124);
+    ctx.fillStyle = '#d9eefb'; ctx.font = '700 19px sans-serif';
+    ctx.fillText('PUBLIC RESTROOM · PLATFORM 1', 800, 158);
+
+    /* departures board */
+    A.rr(ctx, 96, 196, 296, 146, 12); A.paint(ctx, '#0d2433', INK, 6);
+    A.rr(ctx, 108, 208, 272, 122, 8); A.paint(ctx, '#0a1c28', '#2b4a5c', 3);
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = i === 1 ? '#ffd23f' : '#6fe3a8';
+      ctx.fillRect(120, 220 + i * 27, 90 + (i % 3) * 18, 8);
+      ctx.fillStyle = '#d9eefb'; ctx.fillRect(228, 220 + i * 27, 60, 8);
+      ctx.fillStyle = '#ff9a6b'; ctx.fillRect(300, 220 + i * 27, 48, 8);
+    }
+
+    /* queue barrier ropes */
+    for (let i = 0; i < 4; i++) {
+      const x = 1010 + i * 150;
+      A.rr(ctx, x - 6, 520, 12, 92, 5); A.paint(ctx, '#d8b45a', INK, 4);
+      A.ell(ctx, x, 512, 11, 11, 0); A.paint(ctx, '#ffd23f', INK, 4);
+      A.ell(ctx, x, 612, 22, 7, 0); A.paint(ctx, '#b08a3a', INK, 4);
+      if (i < 3) {
+        ctx.beginPath(); ctx.moveTo(x + 11, 522); ctx.quadraticCurveTo(x + 86, 560, x + 139, 522);
+        ctx.strokeStyle = '#b8323f'; ctx.lineWidth = 8; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x + 11, 522); ctx.quadraticCurveTo(x + 86, 550, x + 139, 522);
+        ctx.strokeStyle = 'rgba(255,140,150,.5)'; ctx.lineWidth = 3; ctx.stroke();
+      }
+    }
+
+    /* flickering tube light */
+    ctx.globalAlpha = 0.8;
+    A.rr(ctx, 700, 40, 200, 14, 7); A.paint(ctx, '#fff6c9', INK, 4);
+    ctx.globalAlpha = 1;
+
+    /* wet floor puddles */
+    [[380, 720, 120, 22], [1180, 736, 150, 26], [860, 742, 90, 16]].forEach(function (q) {
+      A.ell(ctx, q[0], q[1], q[2], q[3], 0); ctx.fillStyle = 'rgba(150,210,235,.4)'; ctx.fill();
+      A.ell(ctx, q[0] - q[2] * 0.2, q[1] - q[3] * 0.2, q[2] * 0.4, q[3] * 0.3, 0); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fill();
+    });
+
+    /* caution wet-floor sign */
+    A.poly(ctx, [[520, 690], [560, 690], [566, 748], [514, 748]]); A.paint(ctx, '#ffd23f', INK, 5);
+    ctx.fillStyle = INK; ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('CAUTION', 540, 716); ctx.font = '700 10px sans-serif'; ctx.fillText('WET FLOOR', 540, 732);
+    ctx.restore();
   }
 
   function drawMirror(ctx, T, theme, INK) {

@@ -3,7 +3,7 @@
   'use strict';
   const UP = (root.UP = root.UP || {});
 
-  UP.APP_VERSION = '1.3.14';
+  UP.APP_VERSION = '1.3.15';
   UP.APP_EDITION = 'Amit Edition';
   UP.APP_NAME = 'Urinight Pro: Bathroom Aim Master';
   UP.DEVELOPER_NAME = 'Akash Tyagi';
@@ -47,7 +47,11 @@
   UP.CHARACTERS = [
     { id: 'amit', name: 'Amit', sub: 'Original hero · full hair', color: '#7f8f3f', badge: '🎯' },
     { id: 'saris', name: 'Saris', sub: 'Hoodie sniper · wink', color: '#e8732a', badge: '🧢' },
-    { id: 'munda', name: 'Munda', sub: 'Bald · handlebar mustache', color: '#b23a48', badge: '🧔' }
+    { id: 'munda', name: 'Munda', sub: 'Bald · handlebar mustache', color: '#b23a48', badge: '🧔' },
+    { id: 'college-student', name: 'College Student', sub: 'Late for class · heavy bag', color: '#4f7d4a', badge: '🎒' },
+    { id: 'gym-bro', name: 'Gym Bro', sub: 'Protein shake · no legs day', color: '#c9d84a', badge: '💪' },
+    { id: 'delivery-rider', name: 'Delivery Rider', sub: 'Fastest parcel in town', color: '#e8732a', badge: '🛵' },
+    { id: 'rich-businessman', name: 'Rich Businessman', sub: 'Golden roll · boss flush', color: '#2c3e66', badge: '🕴️' }
   ];
 
   UP.WORLD = {
@@ -396,7 +400,7 @@
       tip: 'Overpower the exhaust fan with a high arc, then ride the tail of the wind.'
     },
     {
-      id: 29, name: 'Gale Gallery', theme: 'night',
+      id: 29, name: 'Gale Gallery', theme: 'station',
       toiletX: 1176, spillLimit: 62, proBowl: true, boss: false, fillMult: 2.12, star3: 0.48, star2: 0.8,
       wind: { base: -34, amp: 26, speed: 1.65, phase: 0.5 },
       fans: [
@@ -408,7 +412,7 @@
       tip: 'Fire through the gaps and adjust your angle as the fan head sweeps.'
     },
     {
-      id: 30, name: 'Fanfare Finale', theme: 'night',
+      id: 30, name: 'Fanfare Finale', theme: 'station',
       toiletX: 1180, elevation: 76, spillLimit: 52, proBowl: true, boss: true, sway: 1.1, star3: 0.48, star2: 0.8,
       platform: { x: 1020, w: 312, h: 76, label: 'PRO STEP' },
       wind: { base: 62, amp: 46, speed: 1.7, phase: 0.2 },
@@ -423,7 +427,7 @@
 
     /* ---------- Chapter 9: Trick Shot Alley (31–35) ---------- */
     {
-      id: 31, name: 'Bank Shot Begins', theme: 'dusk',
+      id: 31, name: 'Bank Shot Begins', theme: 'station',
       toiletX: 1290, spillLimit: 56, hidden: true, star3: 0.5, star2: 0.82,
       shower: { x: 1150, w: 320, top: 148 },
       mirrors: [{ kind: 'mirror', x1: 868, y1: 470, x2: 1036, y2: 424, rest: 0.97, thickness: 20 }],
@@ -432,7 +436,7 @@
       tip: 'Read the short orange arc, then plan the trampoline bounce and mirror yourself.'
     },
     {
-      id: 32, name: 'Trampoline Tray', theme: 'dusk',
+      id: 32, name: 'Trampoline Tray', theme: 'station',
       toiletX: 1310, spillLimit: 56, hidden: true, star3: 0.52, star2: 0.82,
       wind: { base: 42, amp: 0, speed: 1, phase: 0 },
       shower: { x: 1160, w: 320, top: 148 },
