@@ -412,10 +412,10 @@
    */
   /* ---------- expression head sprites (assets/character/head-*.png) ---------- */
   const HEAD_SRC = {
-    idle: 'assets/character/head-idle.png?v=1.3.11',
-    aim: 'assets/character/head-aim.png?v=1.3.11',
-    win: 'assets/character/head-win.png?v=1.3.11',
-    spill: 'assets/character/head-spill.png?v=1.3.11'
+    idle: 'assets/character/head-idle.png?v=1.3.12',
+    aim: 'assets/character/head-aim.png?v=1.3.12',
+    win: 'assets/character/head-win.png?v=1.3.12',
+    spill: 'assets/character/head-spill.png?v=1.3.12'
   };
   A.headSprites = {};
   (function loadHeadSprites() {
@@ -454,7 +454,7 @@
     skin: '#d99a63', light: '#f2c08d', shade: '#a86a3c', deep: '#7c4e2e',
     line: 'rgba(120,66,32,.6)', blush: 'rgba(214,96,74,.3)',
     hood: ['#93a356', '#6f7d3c', '#4b5626'], hoodLight: 'rgba(219,238,146,.45)',
-    hoodShade: 'rgba(30,40,10,.4)', tee: '#e85a2a', teeShade: 'rgba(140,40,10,.35)',
+    hoodShade: 'rgba(30,40,10,.4)', tee: '#e8402a', teeShade: 'rgba(140,40,10,.35)',
     pants: ['#3d4655', '#2b313d', '#1b202a'], pantsLight: 'rgba(190,210,235,.22)',
     wrist: '#ef7a2e', bead: '#7d4c23'
   };
@@ -486,24 +486,31 @@
       ctx.bezierCurveTo(-26, -22, -40, -8, -44, 4);
       ctx.bezierCurveTo(-50, -2, -54, -8, -54, -14);
     } else {
-      ctx.moveTo(-60, -14);
-      ctx.bezierCurveTo(-66, -44, -48, -66, -22, -70);
-      ctx.bezierCurveTo(-10, -80, 8, -80, 20, -70);
-      ctx.bezierCurveTo(44, -66, 62, -44, 60, -12);
-      ctx.bezierCurveTo(52, -30, 40, -36, 28, -34);
-      ctx.bezierCurveTo(16, -44, -6, -44, -16, -34);
-      ctx.bezierCurveTo(-32, -36, -48, -30, -60, -14);
+      ctx.moveTo(-62, -10);
+      ctx.bezierCurveTo(-72, -42, -58, -66, -34, -74);
+      ctx.bezierCurveTo(-22, -90, 2, -92, 16, -80);
+      ctx.bezierCurveTo(42, -82, 60, -58, 60, -28);
+      ctx.bezierCurveTo(62, -14, 57, -4, 50, 2);
+      ctx.bezierCurveTo(45, -24, 30, -35, 13, -33);
+      ctx.bezierCurveTo(-3, -43, -27, -39, -39, -22);
+      ctx.bezierCurveTo(-47, -10, -54, -4, -62, -10);
     }
     ctx.closePath();
-    const hg = ctx.createLinearGradient(0, -78, 0, -4);
-    hg.addColorStop(0, '#4a3423'); hg.addColorStop(0.45, '#2c1f16'); hg.addColorStop(1, '#16100b');
+    const hg = ctx.createLinearGradient(0, -84, 0, 0);
+    hg.addColorStop(0, '#3a4150'); hg.addColorStop(0.45, '#1a1d26'); hg.addColorStop(1, '#0b0d12');
     ctx.fillStyle = hg; ctx.fill();
     ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.stroke();
-    ctx.strokeStyle = 'rgba(150,110,72,.5)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-32, -56); ctx.quadraticCurveTo(-4, -70, 28, -54); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-38, -40); ctx.quadraticCurveTo(-8, -55, 22, -40); ctx.stroke();
-    ctx.strokeStyle = 'rgba(120,88,58,.4)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(-50, -22); ctx.quadraticCurveTo(-26, -34, -6, -30); ctx.stroke();
+    /* swept-up wavy locks */
+    ctx.fillStyle = '#0d0f15';
+    ctx.beginPath(); ctx.moveTo(-40, -58); ctx.bezierCurveTo(-18, -84, 10, -86, 32, -70);
+    ctx.bezierCurveTo(10, -70, -12, -60, -26, -44); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-20, -74); ctx.bezierCurveTo(0, -88, 22, -82, 34, -66);
+    ctx.bezierCurveTo(14, -72, -2, -62, -14, -50); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(150,160,190,.5)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-34, -62); ctx.quadraticCurveTo(-6, -80, 26, -64); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-42, -44); ctx.quadraticCurveTo(-16, -62, 18, -48); ctx.stroke();
+    ctx.strokeStyle = 'rgba(110,120,150,.4)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-52, -26); ctx.quadraticCurveTo(-28, -40, -8, -34); ctx.stroke();
   }
 
   function sarisHead(ctx, expr, opts) {
@@ -540,31 +547,42 @@
       /* mouth */
       ctx.strokeStyle = INK; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(30, 32); ctx.quadraticCurveTo(40, 34, 46, 28); ctx.stroke();
+      /* mustache */
+      ctx.fillStyle = '#241a18';
+      ctx.beginPath(); ctx.moveTo(20, 26); ctx.quadraticCurveTo(32, 21, 44, 25);
+      ctx.quadraticCurveTo(33, 32, 20, 26); ctx.fill();
       /* goatee stubble */
       ctx.fillStyle = 'rgba(40,26,16,.22)';
       A.ell(ctx, 26, 46, 18, 8, 0.1); ctx.fill();
     } else {
+      /* back hair volume behind the skull (reuses the hero's own wavy hair art) */
+      ctx.save(); ctx.translate(-208, -393); drawHair(ctx, true); ctx.restore();
       A.ell(ctx, 0, 0, 60, 64, 0); ctx.fillStyle = skinG; ctx.fill();
       ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.stroke();
       /* ears */
       A.ell(ctx, -59, 8, 12, 17, -0.16); ctx.fillStyle = SARIS.shade; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
       A.ell(ctx, 59, 8, 12, 17, 0.16); ctx.fillStyle = SARIS.shade; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
-      /* thick wavy swept-up hair (matches the reference sheet) */
-      sarisHair(ctx, false);
+      /* front hair: the same big swept-up wavy locks as the hero */
+      ctx.save(); ctx.translate(-208, -393); drawHair(ctx, false); ctx.restore();
+      /* stud earring on top of the hair */
+      A.ell(ctx, -61, 20, 5, 5, 0); ctx.fillStyle = '#20242e'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
       /* brows */
       ctx.strokeStyle = '#241a12'; ctx.lineWidth = 8.5; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(-42, -22); ctx.quadraticCurveTo(-28, -30, -10, -24); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(12, -26); ctx.quadraticCurveTo(30, -32, 44, -22); ctx.stroke();
-      /* left eye open, right eye a confident wink */
+      /* both eyes open like the photo; wink only on the celebration */
       if (expr === 'shock') {
         sarisEyeOpen(ctx, -26, -2, 16, 19, -2, 0);
         sarisEyeOpen(ctx, 26, -2, 16, 19, 2, 0);
-      } else {
+      } else if (expr === 'grin') {
         sarisEyeOpen(ctx, -26, -2, 15, 13, -4, 1);
         ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(12, -2); ctx.quadraticCurveTo(26, -10, 40, -1); ctx.stroke();
         ctx.lineWidth = 3.5;
         ctx.beginPath(); ctx.moveTo(38, 0); ctx.lineTo(45, 4); ctx.stroke();
+      } else {
+        sarisEyeOpen(ctx, -26, -2, 15, 13, -4, 1);
+        sarisEyeOpen(ctx, 26, -2, 15, 13, 3, 1);
       }
       /* nose */
       ctx.strokeStyle = SARIS.line; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
@@ -583,6 +601,14 @@
         ctx.beginPath(); ctx.moveTo(-18, 32); ctx.quadraticCurveTo(0, 40, 22, 28); ctx.stroke();
         ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(22, 28); ctx.quadraticCurveTo(27, 26, 28, 21); ctx.stroke();
       }
+      /* mustache + goatee like the photo */
+      ctx.fillStyle = '#241a18';
+      ctx.beginPath();
+      ctx.moveTo(-18, 27); ctx.quadraticCurveTo(-9, 20, 0, 24);
+      ctx.quadraticCurveTo(9, 20, 18, 27);
+      ctx.quadraticCurveTo(8, 34, 0, 29);
+      ctx.quadraticCurveTo(-8, 34, -18, 27);
+      ctx.closePath(); ctx.fill();
       /* stubble goatee + soul patch */
       ctx.fillStyle = 'rgba(40,26,16,.2)';
       A.ell(ctx, 2, 46, 22, 9, 0); ctx.fill();
