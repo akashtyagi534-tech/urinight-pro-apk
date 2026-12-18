@@ -91,6 +91,27 @@
     ctx.restore();
   }
 
+  /* baseball cap for the Champion outfit */
+  function drawCap(ctx, cx, cy, sc, col) {
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc);
+    ctx.beginPath();
+    ctx.moveTo(-34, 8); ctx.quadraticCurveTo(-38, -22, -6, -28);
+    ctx.quadraticCurveTo(24, -34, 34, -6); ctx.quadraticCurveTo(36, 4, 30, 8);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(-30, -28, 30, 8);
+    g.addColorStop(0, col[0]); g.addColorStop(0.6, col[1]); g.addColorStop(1, col[2]);
+    ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.stroke();
+    /* brim */
+    ctx.beginPath(); ctx.moveTo(-30, 4); ctx.quadraticCurveTo(0, 16, 44, 2);
+    ctx.quadraticCurveTo(46, 12, 38, 14); ctx.quadraticCurveTo(-2, 26, -34, 12);
+    ctx.closePath(); ctx.fillStyle = col[2]; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
+    /* button + seam */
+    A.ell(ctx, 0, -28, 4, 4, 0); ctx.fillStyle = col[2]; ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.3)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(0, -26); ctx.quadraticCurveTo(-2, -8, 0, 6); ctx.stroke();
+    ctx.restore();
+  }
+
   function sweatDrop(ctx, x, y, s, rot, alpha) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0); ctx.globalAlpha = alpha == null ? 1 : alpha;
     A.dropPath(ctx, 0, 0, s); ctx.fillStyle = '#8fe9ff'; ctx.fill();
@@ -421,10 +442,10 @@
    */
   /* ---------- expression head sprites (assets/character/head-*.png) ---------- */
   const HEAD_SRC = {
-    idle: 'assets/character/head-idle.png?v=1.3.13',
-    aim: 'assets/character/head-aim.png?v=1.3.13',
-    win: 'assets/character/head-win.png?v=1.3.13',
-    spill: 'assets/character/head-spill.png?v=1.3.13'
+    idle: 'assets/character/head-idle.png?v=1.3.14',
+    aim: 'assets/character/head-aim.png?v=1.3.14',
+    win: 'assets/character/head-win.png?v=1.3.14',
+    spill: 'assets/character/head-spill.png?v=1.3.14'
   };
   A.headSprites = {};
   (function loadHeadSprites() {
@@ -740,7 +761,8 @@
   }
 
   const SARIS_WIN_LINE = 'SARIS SNIPER!';
-  function sarisCelebrationText(ctx, stateTime) {
+  const MUNDA_WIN_LINE = 'MUNDA SNIPER!';
+  function sarisCelebrationText(ctx, stateTime, line) {
     const pop = A.easeOutBack(Math.min(1, stateTime / 0.3));
     ctx.save();
     ctx.translate(344, 244); ctx.rotate(-0.07); ctx.scale(pop, pop);
@@ -751,7 +773,7 @@
     ctx.font = '900 27px ' + (A.FONT_DISPLAY || 'sans-serif');
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.strokeStyle = INK; ctx.lineWidth = 8;
-    const words = SARIS_WIN_LINE.split(' ');
+    const words = (line || SARIS_WIN_LINE).split(' ');
     ctx.strokeText(words[0], 0, -14); ctx.strokeText(words[1], 0, 16);
     ctx.fillStyle = '#ffffff'; ctx.fillText(words[0], 0, -14); ctx.fillText(words[1], 0, 16);
     ctx.restore();
@@ -850,13 +872,14 @@
     ctx.restore(); /* end upper body group */
 
     if (outfitId === 'champion') {
+      if (munda) drawCap(ctx, 208, 328, 0.95, ['#ff8a70', '#e8402a', '#a31f12']);
       /* gold winner medal */
       A.ell(ctx, 232, 556, 13, 13, 0); ctx.fillStyle = '#ffd23f'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
       A.starPath(ctx, 232, 556, 7, 3, 5, -Math.PI / 2); ctx.fillStyle = '#b8860b'; ctx.fill();
       ctx.strokeStyle = '#e8402a'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(224, 545); ctx.lineTo(232, 546); ctx.moveTo(240, 545); ctx.lineTo(232, 546); ctx.stroke();
     }
-    if (win) sarisCelebrationText(ctx, stateTime);
+    if (win) sarisCelebrationText(ctx, stateTime, munda ? MUNDA_WIN_LINE : SARIS_WIN_LINE);
     SARIS.hood = keep.hood; SARIS.hoodLight = keep.hoodLight; SARIS.hoodShade = keep.hoodShade; SARIS.tee = keep.tee;
     ctx.restore();
   }
@@ -1256,6 +1279,7 @@
     } /* end vector face fallback */
 
     // bubble glass front glint
+    if (pal.cap) drawCap(ctx, 208, 276, 1.12, ['#ff8a70', '#e8402a', '#a31f12']);
     if (pal.bubble) {
       ctx.save();
       ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 7; ctx.lineCap = 'round';
@@ -1286,6 +1310,7 @@
       ctx.save();
       ctx.translate(206, 440); ctx.rotate(headTilt); ctx.translate(-206, -440);
       drawHeadSprite(ctx, headImg);
+      if (pal.cap) drawCap(ctx, 208, 332, 1, ['#ff8a70', '#e8402a', '#a31f12']);
       if (pal.crown) crown(ctx, t, stateTime);
       ctx.restore();
       /* Collar lapels back on top: they tuck the cut bottom edge of the head
