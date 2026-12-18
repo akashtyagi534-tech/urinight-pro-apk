@@ -3,7 +3,7 @@
   'use strict';
   const UP = (root.UP = root.UP || {});
 
-  UP.APP_VERSION = '1.3.12';
+  UP.APP_VERSION = '1.3.13';
   UP.APP_EDITION = 'Amit Edition';
   UP.APP_NAME = 'Urinight Pro: Bathroom Aim Master';
   UP.DEVELOPER_NAME = 'Akash Tyagi';
@@ -34,7 +34,8 @@
   UP.OUTFITS = [
     { id: 'olive', name: 'Olive Overshirt', sub: 'Default Amit', cost: 0, color: '#7f8f3f', badge: '🧥' },
     { id: 'golden', name: 'Golden King Amit', sub: 'Crown + gold fit', cost: 8000, color: '#ffd23f', badge: '👑' },
-    { id: 'astronaut', name: 'Astronaut Amit', sub: 'Zero-gravity drip', cost: 20000, color: '#e8f1fb', badge: '🚀' }
+    { id: 'astronaut', name: 'Astronaut Amit', sub: 'Zero-gravity drip', cost: 20000, color: '#e8f1fb', badge: '🚀' },
+    { id: 'champion', name: 'Champion Cap', sub: 'Unlocks after 10 wins', cost: 0, unlockWins: 10, color: '#e8402a', badge: '🧢' }
   ];
   UP.TRAILS = [
     { id: 'gold', name: 'Golden Stream', sub: 'Classic warm gold', cost: 0, color: '#ffbe2a', badge: '💛' },
@@ -45,7 +46,8 @@
   /* Playable characters: Amit (original) and Saris (munda sniper). */
   UP.CHARACTERS = [
     { id: 'amit', name: 'Amit', sub: 'Original hero · full hair', color: '#7f8f3f', badge: '🎯' },
-    { id: 'saris', name: 'Saris', sub: 'Hoodie sniper · winking', color: '#e8732a', badge: '🧢' }
+    { id: 'saris', name: 'Saris', sub: 'Hoodie sniper · wink', color: '#e8732a', badge: '🧢' },
+    { id: 'munda', name: 'Munda', sub: 'Bald · handlebar mustache', color: '#b23a48', badge: '🧔' }
   ];
 
   UP.WORLD = {

@@ -36,6 +36,7 @@
       lastPlayed: 1,
       currentLevel: 1,
       runs: 0,
+      wins: 0,
       points: 0,
       coins: 0,
       shop: {},
@@ -74,6 +75,7 @@
     out.lastPlayed = Math.max(1, Math.min(LEVEL_COUNT, parseInt(raw.lastPlayed, 10) || 1));
     out.currentLevel = clampInt(raw.currentLevel, 1, LEVEL_COUNT, out.lastPlayed);
     out.runs = Math.max(0, Math.floor(Number(raw.runs) || 0));
+    out.wins = Math.max(0, Math.floor(Number(raw.wins) || 0));
     // keep unlock state internally consistent
     for (let i = 2; i <= LEVEL_COUNT; i++) {
       if (out.stars[i - 1]) out.unlocked = Math.max(out.unlocked, i);
@@ -107,7 +109,7 @@
     // outfits & trails: only keep a selection the player has actually unlocked
     out.outfit = (hasItem(OUTFITS, raw.outfit) && itemCost(OUTFITS, raw.outfit) <= out.points) ? raw.outfit : 'olive';
     out.trail = (hasItem(TRAILS, raw.trail) && (itemCost(TRAILS, raw.trail) <= out.points || out.shop[raw.trail])) ? raw.trail : 'gold';
-    out.character = raw.character === 'saris' ? 'saris' : 'amit';
+    out.character = (UP.CHARACTERS || []).some(function (ch) { return ch.id === raw.character; }) ? raw.character : 'amit';
     out.reels = !!raw.reels;
     return out;
   }
@@ -246,6 +248,7 @@
         outfit: state.outfit,
         trail: state.trail,
         character: state.character,
+        wins: state.wins,
         profile: state.profile,
         privacyAccepted: state.privacyAccepted
       };
@@ -295,7 +298,11 @@
       return { added: add, points: state.points, pointsAwarded: add, newOutfits: fresh.outfits, newTrails: fresh.trails };
     },
 
-    outfitUnlocked(id) { return hasItem(OUTFITS, id) && itemCost(OUTFITS, id) <= (state.points || 0); },
+    outfitUnlocked(id) {
+      const it = OUTFITS.find(function (o) { return o.id === id; });
+      if (it && it.unlockWins) return (state.wins || 0) >= it.unlockWins;
+      return hasItem(OUTFITS, id) && itemCost(OUTFITS, id) <= (state.points || 0);
+    },
     trailUnlocked(id) { return (hasItem(TRAILS, id) && itemCost(TRAILS, id) <= (state.points || 0)) || !!(state.shop && state.shop[id]); },
 
     selectOutfit(id) {
@@ -307,7 +314,8 @@
       state.trail = id; persist(); return true;
     },
     selectCharacter(id) {
-      state.character = id === 'saris' ? 'saris' : 'amit'; persist(); return true;
+      state.character = (UP.CHARACTERS || []).some(function (ch) { return ch.id === id; }) ? id : 'amit';
+      persist(); return true;
     },
 
     recordLevel(id, stars, meta) {
@@ -327,6 +335,7 @@
       state.lastPlayed = id < LEVEL_COUNT ? id + 1 : id;
       state.currentLevel = state.lastPlayed;
       state.runs = (state.runs || 0) + 1;
+      state.wins = (state.wins || 0) + 1;
       // Aim Points: 100 for a first clear + 150 for every new star earned
       const awarded = (wasCleared ? 0 : 100) + (newStars - prevStars) * 150;
       if (awarded > 0) state.points = prevPoints + awarded;
@@ -353,7 +362,9 @@
         coinsAwarded: coinAward,
         coins: state.coins,
         newOutfits: fresh.outfits,
-        newTrails: fresh.trails
+        newTrails: fresh.trails,
+        wins: state.wins || 0,
+        championJustUnlocked: (state.wins || 0) === 10
       };
     },
 

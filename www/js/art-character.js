@@ -196,6 +196,15 @@
         cuffCol: '#ffb02e', joggers: ['#dfe8f2', '#bccbdc', '#94a7bd'], jogLight: 'rgba(255,255,255,.5)'
       };
     }
+    if (id === 'champion') {
+      return {
+        id: 'champion', crown: false, bubble: false, suit: false, cap: true,
+        jacket: ['#ffb3a8', '#e8402a', '#a31f12'], jacketShade: 'rgba(90,10,0,.35)',
+        jacketLight: 'rgba(255,214,180,.5)', jacketStroke: INK,
+        tee: '#ffe9c2', teeShade: 'rgba(150,90,20,.22)', sleeve: '#d63a24',
+        cuffCol: '#ffd23f', joggers: ['#2c2f3a', '#22242e', '#161820'], jogLight: 'rgba(255,220,140,.22)'
+      };
+    }
     return {
       id: 'olive', crown: false, bubble: false, suit: false,
       jacket: ['#aebd5e', '#7f8f3f', '#56642a'], jacketShade: 'rgba(38,50,10,.38)',
@@ -412,10 +421,10 @@
    */
   /* ---------- expression head sprites (assets/character/head-*.png) ---------- */
   const HEAD_SRC = {
-    idle: 'assets/character/head-idle.png?v=1.3.12',
-    aim: 'assets/character/head-aim.png?v=1.3.12',
-    win: 'assets/character/head-win.png?v=1.3.12',
-    spill: 'assets/character/head-spill.png?v=1.3.12'
+    idle: 'assets/character/head-idle.png?v=1.3.13',
+    aim: 'assets/character/head-aim.png?v=1.3.13',
+    win: 'assets/character/head-win.png?v=1.3.13',
+    spill: 'assets/character/head-spill.png?v=1.3.13'
   };
   A.headSprites = {};
   (function loadHeadSprites() {
@@ -539,7 +548,7 @@
       /* ear */
       A.ell(ctx, -24, 6, 14, 18, -0.12); ctx.fillStyle = SARIS.shade; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
       A.ell(ctx, -23, 7, 6, 9, -0.2); ctx.fillStyle = SARIS.line; ctx.fill();
-      sarisHair(ctx, true);
+      if (!opts.bald) sarisHair(ctx, true);
       /* one determined eye + brow */
       sarisEyeOpen(ctx, 22, -6, 15, 12, 6, 0);
       ctx.strokeStyle = '#241a12'; ctx.lineWidth = 8; ctx.lineCap = 'round';
@@ -556,14 +565,20 @@
       A.ell(ctx, 26, 46, 18, 8, 0.1); ctx.fill();
     } else {
       /* back hair volume behind the skull (reuses the hero's own wavy hair art) */
-      ctx.save(); ctx.translate(-208, -393); drawHair(ctx, true); ctx.restore();
+      if (!opts.bald) { ctx.save(); ctx.translate(-208, -393); drawHair(ctx, true); ctx.restore(); }
       A.ell(ctx, 0, 0, 60, 64, 0); ctx.fillStyle = skinG; ctx.fill();
       ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.stroke();
       /* ears */
       A.ell(ctx, -59, 8, 12, 17, -0.16); ctx.fillStyle = SARIS.shade; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
       A.ell(ctx, 59, 8, 12, 17, 0.16); ctx.fillStyle = SARIS.shade; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
       /* front hair: the same big swept-up wavy locks as the hero */
-      ctx.save(); ctx.translate(-208, -393); drawHair(ctx, false); ctx.restore();
+      if (!opts.bald) { ctx.save(); ctx.translate(-208, -393); drawHair(ctx, false); ctx.restore(); }
+      if (opts.bald) {
+        /* shaved head shine + gold hoop earring */
+        A.ell(ctx, -18, -42, 22, 9, -0.5); ctx.fillStyle = 'rgba(255,240,220,.35)'; ctx.fill();
+        A.ell(ctx, 20, -46, 12, 6, -0.3); ctx.fillStyle = 'rgba(255,240,220,.25)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(-61, 28, 9, 0, Math.PI * 2); ctx.strokeStyle = '#e8b23a'; ctx.lineWidth = 4; ctx.stroke();
+      }
       /* stud earring on top of the hair */
       A.ell(ctx, -61, 20, 5, 5, 0); ctx.fillStyle = '#20242e'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
       /* brows */
@@ -603,11 +618,12 @@
       }
       /* mustache + goatee like the photo */
       ctx.fillStyle = '#241a18';
+      const mw = opts.bald ? 1.35 : 1, my = opts.bald ? 2 : 0;
       ctx.beginPath();
-      ctx.moveTo(-18, 27); ctx.quadraticCurveTo(-9, 20, 0, 24);
-      ctx.quadraticCurveTo(9, 20, 18, 27);
-      ctx.quadraticCurveTo(8, 34, 0, 29);
-      ctx.quadraticCurveTo(-8, 34, -18, 27);
+      ctx.moveTo(-18 * mw, 27 + my); ctx.quadraticCurveTo(-9 * mw, 20 + my, 0, 24 + my);
+      ctx.quadraticCurveTo(9 * mw, 20 + my, 18 * mw, 27 + my);
+      ctx.quadraticCurveTo(8 * mw, 34 + my, 0, 29 + my);
+      ctx.quadraticCurveTo(-8 * mw, 34 + my, -18 * mw, 27 + my);
       ctx.closePath(); ctx.fill();
       /* stubble goatee + soul patch */
       ctx.fillStyle = 'rgba(40,26,16,.2)';
@@ -743,6 +759,21 @@
 
   function drawSaris(ctx, state, t, stateTime, opts) {
     opts = opts || {};
+    const characterId = opts.character || (UP.Store && UP.Store.state && UP.Store.state.character) || 'saris';
+    const munda = characterId === 'munda';
+    const outfitId = opts.outfit || (UP.Store && UP.Store.state && UP.Store.state.outfit) || 'olive';
+    const keep = { hood: SARIS.hood, hoodLight: SARIS.hoodLight, hoodShade: SARIS.hoodShade, tee: SARIS.tee };
+    if (munda) {
+      SARIS.hood = ['#c47686', '#96455a', '#632b3a'];
+      SARIS.hoodLight = 'rgba(255,196,206,.42)';
+      SARIS.hoodShade = 'rgba(60,10,20,.38)';
+      SARIS.tee = '#e8b23a';
+    }
+    if (outfitId === 'champion') {
+      SARIS.hood = ['#ff9c8c', '#e8402a', '#9e1d10'];
+      SARIS.hoodLight = 'rgba(255,224,170,.5)';
+      SARIS.hoodShade = 'rgba(90,10,0,.4)';
+    }
     const aim = state === 'aiming' || state === 'firing';
     const win = state === 'win';
     const lose = state === 'lose';
@@ -796,13 +827,13 @@
 
     /* head LAST: always on top of neck, hood and collar */
     if (lose) {
-      sarisHead(ctx, 'shock', { tilt: -0.03 });
+      sarisHead(ctx, 'shock', { tilt: -0.03, bald: munda });
       /* sweat drop */
       sweatDrop(ctx, 286, 338, 7, 0.5, 0.9);
       ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(120, 330); ctx.lineTo(108, 314); ctx.moveTo(280, 320); ctx.lineTo(294, 306); ctx.stroke();
     } else if (win) {
-      sarisHead(ctx, 'grin', { tilt: -0.02 });
+      sarisHead(ctx, 'grin', { tilt: -0.02, bald: munda });
       /* sunglasses perched on the bald head */
       ctx.save(); ctx.translate(208, 326); ctx.rotate(-0.03);
       A.rr(ctx, -44, -9, 34, 18, 7); ctx.fillStyle = '#0a0c12'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
@@ -811,21 +842,29 @@
       ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(-38, -5, 8, 4); ctx.fillRect(16, -5, 8, 4);
       ctx.restore();
     } else if (profileHead) {
-      sarisHead(ctx, 'focus', { profile: true, x: 220, y: 382, tilt: 0.02 });
+      sarisHead(ctx, 'focus', { profile: true, x: 220, y: 382, tilt: 0.02, bald: munda });
     } else {
-      sarisHead(ctx, 'wink', { tilt: 0.01 });
+      sarisHead(ctx, 'wink', { tilt: 0.01, bald: munda });
     }
 
     ctx.restore(); /* end upper body group */
 
+    if (outfitId === 'champion') {
+      /* gold winner medal */
+      A.ell(ctx, 232, 556, 13, 13, 0); ctx.fillStyle = '#ffd23f'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
+      A.starPath(ctx, 232, 556, 7, 3, 5, -Math.PI / 2); ctx.fillStyle = '#b8860b'; ctx.fill();
+      ctx.strokeStyle = '#e8402a'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(224, 545); ctx.lineTo(232, 546); ctx.moveTo(240, 545); ctx.lineTo(232, 546); ctx.stroke();
+    }
     if (win) sarisCelebrationText(ctx, stateTime);
+    SARIS.hood = keep.hood; SARIS.hoodLight = keep.hoodLight; SARIS.hoodShade = keep.hoodShade; SARIS.tee = keep.tee;
     ctx.restore();
   }
 
   A.drawCharacter = function (ctx, state, t, stateTime, opts) {
     opts = opts || {};
     const characterId = opts.character || (UP.Store && UP.Store.state && UP.Store.state.character) || 'amit';
-    if (characterId === 'saris') { drawSaris(ctx, state, t, stateTime, opts); return; }
+    if (characterId !== 'amit') { drawSaris(ctx, state, t, stateTime, opts); return; }
     const aim = state === 'aiming';
     const firing = state === 'firing';
     const win = state === 'win';

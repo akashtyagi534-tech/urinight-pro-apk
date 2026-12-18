@@ -154,10 +154,14 @@
     function cardHtml(item, kind, equipped, unlocked) {
       const cost = item.cost || 0;
       const pct = cost > 0 ? Math.max(0, Math.min(100, Math.round((pts / cost) * 100))) : 100;
+      const wins = st.wins || 0;
       const costHtml = unlocked
-        ? '<span class="cc-cost free">' + (cost > 0 ? '✓ Unlocked' : '✓ Free') + '</span>'
-        : '<span class="cc-cost">🔒 ' + fmtInt(cost) + ' pts · ' + fmtInt(Math.min(pts, cost)) + '/' + fmtInt(cost) + '</span>' +
-          '<span class="cc-bar"><i style="--p:' + pct + '%"></i></span>';
+        ? '<span class="cc-cost free">' + (cost > 0 || item.unlockWins ? '✓ Unlocked' : '✓ Free') + '</span>'
+        : item.unlockWins
+          ? '<span class="cc-cost">🔒 ' + item.unlockWins + ' wins · ' + Math.min(wins, item.unlockWins) + '/' + item.unlockWins + '</span>' +
+            '<span class="cc-bar"><i style="--p:' + Math.round(Math.min(1, wins / item.unlockWins) * 100) + '%"></i></span>'
+          : '<span class="cc-cost">🔒 ' + fmtInt(cost) + ' pts · ' + fmtInt(Math.min(pts, cost)) + '/' + fmtInt(cost) + '</span>' +
+            '<span class="cc-bar"><i style="--p:' + pct + '%"></i></span>';
       return '<button class="cosmetic-card' + (equipped ? ' equipped' : '') + (unlocked ? '' : ' locked') + '" type="button"' +
         ' data-kind="' + kind + '" data-id="' + item.id + '" aria-pressed="' + (equipped ? 'true' : 'false') + '"' +
         (unlocked ? '' : ' aria-disabled="true"') + '>' +
@@ -972,6 +976,7 @@
       if (info.endlessJustUnlocked) notes.push('Endless Arcade unlocked! Find it on the title screen.');
       (info.newOutfits || []).forEach(function (o) { notes.push('New outfit unlocked: ' + o.name + '! Equip it from Outfits & Trails.'); });
       (info.newTrails || []).forEach(function (tr) { notes.push('New stream trail unlocked: ' + tr.name + '! Equip it from Outfits & Trails.'); });
+      if (info.championJustUnlocked) notes.push('🧢 Champion outfit unlocked at 10 wins! Equip it from Outfits & Trails.');
       if (isFinal && info.allClearedNow) notes.push('Crown claimed — all ' + maxLevel + ' levels cleared with ' + info.totalStars + ' / ' + Store.TOTAL_STARS + ' stars!');
     }
     if (notes.length) {
